@@ -1,4 +1,4 @@
-import OpenAI from "openai";
+import OpenAI, { toFile } from "openai";
 import { TEMPLATES, SYSTEM_PROMPT_TEMPLATE } from "@/lib/templates";
 import { PostGenerationData, GeneratedPostResponse } from "@/types";
 
@@ -35,56 +35,6 @@ export async function validateApiKey(): Promise<boolean> {
 }
 
 /**
- * Uses GPT-4o-mini to analyze the product photo and generate a precise text description.
- * This is crucial because DALL-E 3 cannot take an image as direct input, but can
- * recreate it accurately if described in high detail.
- * 
- * @param base64Image The image represented as a base64 string (including data:image/... prefix)
- */
-export async function describeProductImage(base64Image: string): Promise<string> {
-  const openai = getOpenAIClient();
-
-  try {
-    const response = await openai.chat.completions.create({
-      model: "gpt-4o-mini",
-      messages: [
-        {
-          role: "system",
-          content:
-            "Você é um especialista em visão computacional e fotografia de produtos. Analise a imagem fornecida e gere uma descrição física extremamente detalhada do produto principal. Foque em aspectos como: categoria do objeto, formato exato, cores exatas, texturas, rótulos, inscrições de texto visíveis, material e detalhes únicos do design. Esta descrição será usada para recriar o produto em um gerador de imagens por IA. Não inclua detalhes sobre o fundo original da foto, apenas o produto em si.",
-        },
-        {
-          role: "user",
-          content: [
-            {
-              type: "text",
-              text: "Descreva este produto com máximo de detalhes físicos e fidelidade visual para que ele possa ser recriado fielmente.",
-            },
-            {
-              type: "image_url",
-              image_url: {
-                url: base64Image,
-              },
-            },
-          ],
-        },
-      ],
-      max_tokens: 300,
-    });
-
-    const description = response.choices[0]?.message?.content;
-    if (!description) {
-      throw new Error("Não foi possível gerar a descrição do produto a partir da imagem.");
-    }
-
-    return description.trim();
-  } catch (error: any) {
-    console.error("Erro ao analisar imagem com GPT-4o-mini:", error);
-    throw new Error(`Falha na análise da imagem: ${error.message || error}`);
-  }
-}
-
-/**
  * Generates the full detailed prompt for DALL-E 3 based on input fields and product description.
  */
 export function generatePrompt(
@@ -107,19 +57,32 @@ export function generatePrompt(
 }
 
 /**
- * Generates the final image using DALL-E 3.
+ * Edits the product image to integrate it into the post template using gpt-image-2.
  */
-export async function generateImage(prompt: string): Promise<string> {
+export async function editImage(prompt: string, base64Image: string): Promise<string> {
   const openai = getOpenAIClient();
 
   try {
-    const response = await openai.images.generate({
-      model: "gpt-image-2", // Use gpt-image-2 since dall-e-3 is not available on this API key
+    // Extract mimetype and base64 content
+    const match = base64Image.match(/^data:image\/([a-zA-Z0-9-.+]+);base64,(.+)$/);
+    if (!match) {
+      throw new Error("Formato de imagem base64 inválido.");
+    }
+    const type = match[1]; // e.g. png, jpeg, webp
+    const base64Data = match[2];
+    const buffer = Buffer.from(base64Data, "base64");
+    
+    // Create uploadable file object
+    const file = await toFile(buffer, `product.${type}`, {
+      type: `image/${type}`,
+    });
+
+    const response = await openai.images.edit({
+      model: "gpt-image-2",
+      image: file,
       prompt: prompt,
       n: 1,
       size: "1024x1024",
-      // Note: response_format and quality "standard" are not supported by gpt-image-2.
-      // We omit quality to let the API default to its standard/auto behavior.
     });
 
     const b64Json = response.data?.[0]?.b64_json;
@@ -134,9 +97,10 @@ export async function generateImage(prompt: string): Promise<string> {
     }
 
     return imageUrl;
-  } catch (error: any) {
-    console.error("Erro ao gerar imagem:", error);
-    throw new Error(`Falha na geração da imagem: ${error.message || error}`);
+  } catch (error) {
+    console.error("Erro ao editar imagem:", error);
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    throw new Error(`Falha na geração da imagem por edição: ${errorMessage}`);
   }
 }
 
@@ -145,10 +109,7 @@ export async function generateImage(prompt: string): Promise<string> {
  */
 export async function generatePost(data: PostGenerationData): Promise<GeneratedPostResponse> {
   try {
-    // 1. Analyze the product image using Vision
-    const productDescription = await describeProductImage(data.productImage);
-    
-    // 2. Build the final structured prompt for Image Generation
+    // 1. Build the final structured prompt for Image Generation
     const finalPrompt = generatePrompt(
       {
         productName: data.productName,
@@ -159,19 +120,19 @@ export async function generatePost(data: PostGenerationData): Promise<GeneratedP
         cta: data.cta,
         templateId: data.templateId,
       },
-      productDescription
+      "Use o produto da imagem enviada (image) como o produto principal."
     );
 
-    console.log("Prompt gerado para a geração da imagem:\n", finalPrompt);
+    console.log("Prompt gerado para a edição da imagem:\n", finalPrompt);
 
-    // 3. Generate the image
-    const imageUrl = await generateImage(finalPrompt);
+    // 2. Generate the image using editImage
+    const imageUrl = await editImage(finalPrompt, data.productImage);
 
     return {
       imageUrl,
       revisedPrompt: finalPrompt,
     };
-  } catch (error: any) {
+  } catch (error) {
     console.error("Erro no fluxo generatePost:", error);
     throw error;
   }

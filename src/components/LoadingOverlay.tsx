@@ -9,10 +9,9 @@ interface LoadingOverlayProps {
 }
 
 const STAGES = [
-  { progress: 15, text: "Analisando imagem do produto com visão computacional...", icon: Image },
-  { progress: 35, text: "Identificando detalhes físicos do produto...", icon: FileText },
-  { progress: 55, text: "Gerando prompt do designer otimizado...", icon: Sparkles },
-  { progress: 75, text: "Desenhando layout 1080x1080 com DALL-E 3...", icon: Palette },
+  { progress: 15, text: "Processando imagem do produto...", icon: Image },
+  { progress: 40, text: "Gerando prompt do designer otimizado...", icon: Sparkles },
+  { progress: 75, text: "Criando post publicitário com GPT Image 2...", icon: Palette },
   { progress: 90, text: "Renderizando textos e ajustando tipografia...", icon: FileText },
   { progress: 98, text: "Aplicando cores da marca e finalizando imagem...", icon: Sparkles },
 ];
@@ -20,17 +19,23 @@ const STAGES = [
 export function LoadingOverlay({ isLoading }: LoadingOverlayProps) {
   const [progress, setProgress] = useState(0);
   const [stageText, setStageText] = useState("Iniciando geração...");
-  const [ActiveIcon, setActiveIcon] = useState<any>(Sparkles);
+  const [ActiveIcon, setActiveIcon] = useState<React.ComponentType<{ className?: string }>>(Sparkles);
 
   useEffect(() => {
     if (!isLoading) {
-      setProgress(0);
-      setStageText("Iniciando geração...");
-      setActiveIcon(Sparkles);
-      return;
+      const timer = setTimeout(() => {
+        setProgress(0);
+        setStageText("Iniciando geração...");
+        setActiveIcon(Sparkles);
+      }, 0);
+      return () => clearTimeout(timer);
     }
 
-    setProgress(5);
+    const startTimer = setTimeout(() => {
+      setProgress(5);
+      setStageText("Processando imagem do produto...");
+      setActiveIcon(Image);
+    }, 0);
 
     let currentProgress = 5;
     const interval = setInterval(() => {
@@ -64,7 +69,10 @@ export function LoadingOverlay({ isLoading }: LoadingOverlayProps) {
       setProgress(Math.floor(currentProgress));
     }, 150);
 
-    return () => clearInterval(interval);
+    return () => {
+      clearTimeout(startTimer);
+      clearInterval(interval);
+    };
   }, [isLoading]);
 
   if (!isLoading) return null;
