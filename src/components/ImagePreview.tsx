@@ -1,0 +1,151 @@
+"use client";
+
+import React, { useState } from "react";
+import Image from "next/image";
+import { Download, RotateCcw, Edit, Eye, EyeOff, Clipboard, Check } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
+
+interface ImagePreviewProps {
+  imageUrl?: string;
+  revisedPrompt?: string;
+  onGenerateAgain: () => void;
+  onModifyPrompt: () => void;
+  isGenerating: boolean;
+}
+
+export function ImagePreview({
+  imageUrl,
+  revisedPrompt,
+  onGenerateAgain,
+  onModifyPrompt,
+  isGenerating,
+}: ImagePreviewProps) {
+  const [showPrompt, setShowPrompt] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  const handleDownload = () => {
+    if (!imageUrl) return;
+    
+    // Use our server-side download API to avoid CORS issues
+    const downloadUrl = `/api/download?url=${encodeURIComponent(imageUrl)}`;
+    
+    // Create an anchor element and trigger download
+    const link = document.createElement("a");
+    link.href = downloadUrl;
+    link.download = "post-gerado.png";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    
+    toast.success("Download iniciado com sucesso!");
+  };
+
+  const copyToClipboard = () => {
+    if (!revisedPrompt) return;
+    navigator.clipboard.writeText(revisedPrompt);
+    setCopied(true);
+    toast.success("Prompt copiado para a área de transferência!");
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  if (!imageUrl && !isGenerating) {
+    return (
+      <div className="h-full min-h-[350px] flex flex-col items-center justify-center border-2 border-dashed border-muted rounded-2xl bg-card p-6 text-center space-y-3">
+        <div className="size-12 rounded-xl bg-muted flex items-center justify-center text-muted-foreground">
+          <Image
+            src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='currentColor'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z'/%3E%3C/svg%3E"
+            alt="Image placeholder"
+            width={24}
+            height={24}
+            className="opacity-40"
+          />
+        </div>
+        <div className="space-y-1 max-w-sm">
+          <h4 className="text-sm font-semibold">Aguardando geração do post</h4>
+          <p className="text-xs text-muted-foreground">
+            Preencha os dados do produto no formulário e clique em "Gerar Post" para ver o resultado aqui.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="relative aspect-square w-full overflow-hidden rounded-2xl border bg-stone-100 shadow-md">
+        {imageUrl && (
+          <Image
+            src={imageUrl}
+            alt="Post Gerado por IA"
+            fill
+            className="object-contain"
+            priority
+            unoptimized
+          />
+        )}
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+        <Button
+          onClick={handleDownload}
+          disabled={!imageUrl || isGenerating}
+          className="bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer font-medium"
+        >
+          <Download className="size-4 mr-2" />
+          Download
+        </Button>
+
+        <Button
+          onClick={onGenerateAgain}
+          disabled={isGenerating}
+          variant="outline"
+          className="cursor-pointer font-medium"
+        >
+          <RotateCcw className="size-4 mr-2" />
+          Gerar Novamente
+        </Button>
+
+        <Button
+          onClick={onModifyPrompt}
+          disabled={isGenerating}
+          variant="outline"
+          className="cursor-pointer font-medium"
+        >
+          <Edit className="size-4 mr-2" />
+          Alterar Dados
+        </Button>
+      </div>
+
+      {revisedPrompt && (
+        <div className="border rounded-xl p-3 bg-muted/40 space-y-2">
+          <div className="flex items-center justify-between">
+            <button
+              onClick={() => setShowPrompt(!showPrompt)}
+              className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+            >
+              {showPrompt ? <EyeOff className="size-3.5" /> : <Eye className="size-3.5" />}
+              {showPrompt ? "Ocultar Prompt da Imagem" : "Visualizar Prompt da Imagem"}
+            </button>
+            
+            {showPrompt && (
+              <button
+                onClick={copyToClipboard}
+                className="text-muted-foreground hover:text-foreground transition-colors p-1 rounded hover:bg-muted cursor-pointer"
+                title="Copiar prompt"
+              >
+                {copied ? <Check className="size-3.5 text-emerald-600" /> : <Clipboard className="size-3.5" />}
+              </button>
+            )}
+          </div>
+
+          {showPrompt && (
+            <p className="text-xs text-muted-foreground font-mono leading-relaxed bg-background p-2.5 rounded border max-h-40 overflow-y-auto whitespace-pre-wrap">
+              {revisedPrompt}
+            </p>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
