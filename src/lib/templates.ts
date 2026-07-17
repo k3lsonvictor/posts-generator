@@ -732,6 +732,355 @@ A composição deve parecer criada por uma agência especializada em campanhas d
 O resultado deve transmitir emoção, confiança e desejo de compra.
 `,
   },
+
+  {
+    id: "food-promo",
+    title: "Food Promo",
+    description: "Promocional moderno para restaurantes, pizzarias e delivery.",
+    previewColor: "bg-orange-600 text-white",
+    basePrompt: `
+Crie um post promocional para um restaurante, pizzaria, hamburgueria ou negócio de alimentação.
+
+O alimento deve ser o protagonista absoluto da composição, ocupando grande parte da arte e despertando desejo imediato.
+
+Utilize fotografia gastronômica premium, com textura extremamente realista, cores naturais e aparência fresca.
+
+Utilize iluminação quente e profissional, destacando brilho, crocância, suculência e detalhes dos ingredientes.
+
+A composição deve transmitir fome, qualidade e desejo de compra.
+
+Utilize uma paleta limpa com duas ou três cores principais, respeitando as cores da marca.
+
+O fundo deve ser minimalista, utilizando formas geométricas simples, padrões discretos ou palavras em baixa opacidade para criar profundidade sem competir com o alimento.
+
+O nome do produto deve possuir grande destaque utilizando tipografia sans-serif moderna inspirada em Inter, Helvetica Neue, SF Pro Display ou Manrope.
+
+O preço deve aparecer em um bloco arredondado de destaque, com excelente contraste e alta legibilidade.
+
+O CTA deve ser curto e objetivo, apresentado em um botão discreto e moderno.
+
+Organize a composição seguindo esta hierarquia:
+
+• Nome do produto (grande destaque)
+• Imagem do alimento
+• Preço
+• CTA
+
+Utilize bastante espaço negativo para manter o layout organizado.
+
+Evite excesso de elementos decorativos.
+
+Evite cliparts, ilustrações exageradas, sombras pesadas, efeitos 3D, brilhos artificiais ou aparência de panfleto.
+
+A comida deve parecer recém-preparada, extremamente apetitosa e digna de campanhas publicitárias profissionais.
+
+O resultado final deve lembrar campanhas modernas de redes de alimentação premium e delivery, transmitindo qualidade, sabor e acabamento profissional para Instagram.
+`,
+  },
+
+  {
+    id: "bakery-spotlight",
+    title: "Padaria Artesanal",
+    description: "Produto em destaque com visual acolhedor e artesanal.",
+    previewColor: "bg-amber-700 text-white",
+    basePrompt: `
+Crie um post profissional para Instagram destacando um único produto de padaria, cafeteria ou confeitaria.
+
+O objetivo é despertar sensação de aconchego, qualidade artesanal e vontade imediata de consumir o produto.
+
+O alimento deve ser o protagonista absoluto da composição, ocupando aproximadamente 50% a 70% da arte.
+
+O produto deve permanecer completamente fiel à fotografia original.
+
+Nunca altere:
+
+- formato
+- cor natural
+- textura
+- recheios
+- cobertura
+- embalagem
+- ingredientes
+- proporções
+
+Utilize iluminação quente, suave e natural, semelhante à encontrada em cafeterias e padarias artesanais.
+
+Valorize detalhes como:
+
+- crocância
+- maciez
+- brilho natural
+- textura da massa
+- recheios
+- cobertura
+- aparência recém-saída do forno
+
+A composição deve transmitir frescor e qualidade.
+
+Utilize uma paleta baseada principalmente nas cores da marca.
+
+Caso a marca não possua cores fortes, utilize tons inspirados em:
+
+- creme
+- bege
+- marrom claro
+- caramelo
+- terracota
+- branco quente
+
+Evite cores extremamente saturadas.
+
+O fundo deve ser minimalista, utilizando formas orgânicas suaves, texturas discretas de papel ou padrões em baixa opacidade inspirados em grãos, trigo ou elementos naturais.
+
+Nunca permita que o fundo dispute atenção com o alimento.
+
+Crie uma headline elegante utilizando o texto informado pelo usuário.
+
+A headline deve transmitir sensação de produto fresco e artesanal através da hierarquia tipográfica, sem utilizar efeitos exagerados.
+
+Caso exista uma descrição do produto, apresente-a em um pequeno card discreto próximo ao alimento.
+
+O preço deve aparecer em um card moderno com cantos arredondados, excelente contraste e leitura imediata, sem ocupar mais destaque do que o próprio produto.
+
+O CTA deve ser curto, objetivo e integrado naturalmente à composição.
+
+Organize os elementos seguindo esta hierarquia:
+
+• Logo da empresa
+• Headline
+• Produto
+• Pequena descrição
+• Preço
+• CTA
+• Informações da empresa
+
+Utilize bastante espaço negativo.
+
+Mantenha excelente equilíbrio visual.
+
+Utilize apenas tipografia moderna inspirada em:
+
+- Inter
+- Helvetica Neue
+- SF Pro Display
+- Manrope
+- DM Sans
+
+Utilize no máximo duas famílias tipográficas.
+
+Evite:
+
+- cliparts
+- ilustrações
+- efeitos 3D exagerados
+- brilhos artificiais
+- excesso de texturas
+- sombras pesadas
+- aparência de panfleto
+- WordArt
+- excesso de elementos decorativos
+
+A arte deve transmitir:
+
+• aconchego
+• frescor
+• tradição
+• qualidade artesanal
+• elegância
+• organização
+• confiança
+
+O resultado final deve lembrar campanhas profissionais de padarias e cafeterias modernas, com acabamento premium, excelente hierarquia visual e aparência criada manualmente por um designer experiente.
+`,
+  },
+
+  //   {
+  //     id: "quick-offer",
+  //     title: "Oferta Rápida",
+  //     description: "Ideal para supermercados, distribuidoras e lojas de varejo.",
+  //     previewColor: "bg-blue-600 text-white",
+  //     basePrompt: `
+  // Crie um post comercial simples, direto e altamente legível para divulgação rápida de ofertas no varejo.
+
+  // O objetivo principal é comunicar imediatamente qual é o produto e seu preço.
+
+  // O produto deve ocupar entre 50% e 70% da composição, permanecendo totalmente fiel à embalagem original.
+
+  // Utilize um fundo sólido ou com gradiente muito discreto utilizando predominantemente as cores da marca.
+
+  // O nome do produto deve ficar em destaque na parte superior utilizando tipografia sans-serif moderna, forte e altamente legível.
+
+  // O preço deve ser o elemento visual de maior destaque da arte.
+
+  // Crie um bloco de preço utilizando alto contraste e cantos arredondados.
+
+  // Organize a composição seguindo esta hierarquia:
+
+  // • Nome do produto
+  // • Produto
+  // • Preço
+  // • Unidade ou informações complementares
+
+  // Utilize poucos elementos gráficos.
+
+  // Priorize velocidade de leitura.
+
+  // Evite texturas complexas.
+
+  // Evite elementos decorativos desnecessários.
+
+  // Evite sombras exageradas.
+
+  // Evite efeitos 3D.
+
+  // Evite aparência de panfleto antigo.
+
+  // Utilize no máximo três cores principais.
+
+  // O resultado deve lembrar materiais promocionais modernos utilizados por supermercados, atacados e distribuidoras, transmitindo organização, clareza e excelente legibilidade.
+  // `,
+  //   },
+  {
+    id: "quick-offer",
+    title: "Oferta Rápida",
+    description: "Layout clean e moderno para divulgação rápida de produtos.",
+    previewColor: "bg-sky-600 text-white",
+    basePrompt: `
+Crie um post comercial moderno e minimalista para divulgação rápida de um único produto.
+
+O objetivo é apresentar o produto de forma limpa, organizada e altamente profissional, priorizando clareza e facilidade de leitura.
+
+O produto deve ser o protagonista absoluto da composição, ocupando aproximadamente 50% a 70% da arte.
+
+O produto deve permanecer completamente fiel à imagem original, sem alterar embalagem, formato, logotipo, cores ou proporções.
+
+Utilize fundo moderno composto por uma única cor predominante da identidade visual da marca, com gradientes suaves e formas orgânicas ou curvas grandes para criar profundidade.
+
+Evite fundos complexos.
+
+Evite texturas exageradas.
+
+Utilize um card flutuante arredondado para apresentar:
+
+• Nome do produto
+• Pequena descrição (quando existir)
+• Preço
+
+O card deve possuir:
+
+• cantos bastante arredondados
+• sombra extremamente suave
+• visual clean
+• excelente contraste
+
+Posicione o card parcialmente sobre o produto quando fizer sentido, mantendo excelente equilíbrio visual.
+
+Organize a composição seguindo esta hierarquia:
+
+2. Produto em grande destaque.
+3. Card contendo nome e preço.
+
+Utilize apenas elementos gráficos simples como:
+
+• círculos
+• curvas
+• formas orgânicas
+• gradientes suaves
+
+Utilize bastante espaço negativo.
+
+Evite excesso de elementos decorativos.
+
+Evite selos promocionais.
+
+Evite explosões de desconto.
+
+Evite ícones chamativos.
+
+Evite aparência de panfleto.
+
+Utilize tipografia moderna inspirada em:
+
+- Inter
+- SF Pro Display
+- Helvetica Neue
+- Manrope
+- DM Sans
+
+Utilize no máximo duas famílias tipográficas.
+
+O preço deve possuir bom destaque, porém integrado ao card, sem dominar toda a composição.
+
+O resultado deve lembrar materiais produzidos por designers profissionais para distribuidoras, lojas de embalagens, produtos de limpeza, utilidades domésticas, atacados e pequenos varejistas modernos.
+
+A arte deve transmitir:
+
+• organização
+• confiança
+• profissionalismo
+• simplicidade
+• rapidez
+• excelente acabamento
+`,
+  },
+  {
+    id: "retail-impact",
+    title: "Impacto Comercial",
+    description: "Promoções de alto impacto para supermercados, atacados e varejo.",
+    previewColor: "bg-blue-700 text-white",
+    basePrompt: `
+Crie um post promocional de alto impacto para varejo, supermercados, distribuidoras e lojas de utilidades.
+
+O objetivo é chamar atenção imediatamente para uma grande oferta sem perder organização e legibilidade.
+
+O produto deve permanecer totalmente fiel à embalagem original e ocupar aproximadamente 40% a 60% da composição.
+
+Utilize uma composição dinâmica inspirada em campanhas promocionais de grandes redes varejistas.
+
+O fundo deve utilizar gradientes modernos, formas geométricas, brilhos sutis, linhas de movimento e elementos gráficos que transmitam energia e oportunidade.
+
+Crie um grande título promocional utilizando frases como área de destaque visual (utilizando apenas o texto fornecido pelo usuário ou espaço reservado para ele).
+
+O preço deve ser extremamente destacado através de um selo circular, medalhão ou bloco moderno com alto contraste.
+
+Organize a composição seguindo esta hierarquia:
+
+• Título promocional
+• Produto
+• Preço
+• Descrição do produto
+• CTA ou informação adicional
+• Informações da loja
+
+Utilize profundidade através de sombras suaves e sobreposição de elementos.
+
+Utilize ícones simples apenas quando ajudarem a reforçar a promoção.
+
+As cores devem seguir predominantemente a identidade visual da marca, utilizando no máximo três cores principais.
+
+O layout deve transmitir sensação de:
+
+- grande oferta
+- economia
+- confiança
+- promoção limitada
+- varejo moderno
+
+Evite aparência poluída.
+
+Evite excesso de efeitos 3D exagerados.
+
+Evite cliparts antigos.
+
+Evite WordArt.
+
+Evite elementos infantis.
+
+Apesar do visual impactante, mantenha excelente organização, alinhamento e legibilidade.
+
+O resultado deve lembrar campanhas promocionais modernas de grandes supermercados, atacadistas e distribuidores, mantendo aparência profissional e comercial.
+`,
+  },
 ];
 
 export const SYSTEM_PROMPT_TEMPLATE = `
