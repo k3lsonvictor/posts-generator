@@ -3,46 +3,67 @@
 import React, { useRef, useState } from "react";
 import Image from "next/image";
 import { UploadCloud, Trash2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
 
 interface ImageUploaderProps {
-  value?: string; // Base64 string
-  onChange: (base64: string) => void;
+  value?: string[]; // Array of base64 strings
+  onChange: (base64List: string[]) => void;
+  maxImages: number;
 }
 
-export function ImageUploader({ value, onChange }: ImageUploaderProps) {
+export function ImageUploader({ value = [], onChange, maxImages }: ImageUploaderProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isDragActive, setIsDragActive] = useState(false);
-  const [fileName, setFileName] = useState<string>("");
 
-  const processFile = (file: File) => {
-    // Validate file type
+  const processFiles = (files: FileList | File[]) => {
     const validTypes = ["image/jpeg", "image/png", "image/webp"];
-    if (!validTypes.includes(file.type)) {
-      alert("Por favor, envie apenas imagens JPG, PNG ou WEBP.");
+    const currentImages = value;
+    const remainingSlots = maxImages - currentImages.length;
+
+    if (remainingSlots <= 0) {
+      alert(`Você já atingiu o limite de ${maxImages} imagens.`);
       return;
     }
 
-    // Limit size to 4MB for faster base64 transmission
-    if (file.size > 4 * 1024 * 1024) {
-      alert("A imagem deve ter no máximo 4MB para processamento rápido.");
-      return;
+    const filesToProcess = Array.from(files).slice(0, remainingSlots);
+
+    if (files.length > remainingSlots) {
+      alert(`Apenas as primeiras ${remainingSlots} imagens serão adicionadas devido ao limite.`);
     }
 
-    setFileName(file.name);
-
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      if (e.target?.result && typeof e.target.result === "string") {
-        onChange(e.target.result);
+    const newImages = [...currentImages];
+    let loadedCount = 0;
+    const targetsToLoad = filesToProcess.filter(file => {
+      if (!validTypes.includes(file.type)) {
+        alert(`O arquivo "${file.name}" não é uma imagem suportada. Envie apenas JPG, PNG ou WEBP.`);
+        return false;
       }
-    };
-    reader.readAsDataURL(file);
+      if (file.size > 4 * 1024 * 1024) {
+        alert(`A imagem "${file.name}" deve ter no máximo 4MB para processamento rápido.`);
+        return false;
+      }
+      return true;
+    });
+
+    if (targetsToLoad.length === 0) return;
+
+    targetsToLoad.forEach((file) => {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        if (e.target?.result && typeof e.target.result === "string") {
+          newImages.push(e.target.result);
+          loadedCount++;
+          if (loadedCount === targetsToLoad.length) {
+            onChange(newImages);
+          }
+        }
+      };
+      reader.readAsDataURL(file);
+    });
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files[0]) {
-      processFile(e.target.files[0]);
+    if (e.target.files && e.target.files.length > 0) {
+      processFiles(e.target.files);
     }
   };
 
@@ -61,15 +82,14 @@ export function ImageUploader({ value, onChange }: ImageUploaderProps) {
     e.stopPropagation();
     setIsDragActive(false);
 
-    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-      processFile(e.dataTransfer.files[0]);
+    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+      processFiles(e.dataTransfer.files);
     }
   };
 
-  const handleRemove = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    onChange("");
-    setFileName("");
+  const handleRemove = (index: number) => {
+    const newList = value.filter((_, i) => i !== index);
+    onChange(newList);
     if (fileInputRef.current) {
       fileInputRef.current.value = "";
     }
@@ -83,39 +103,57 @@ export function ImageUploader({ value, onChange }: ImageUploaderProps) {
         ref={fileInputRef}
         onChange={handleFileChange}
         accept=".jpg,.jpeg,.png,.webp"
+        multiple={maxImages > 1}
         className="hidden"
       />
 
-      {value ? (
-        <div
-          className="relative flex flex-col items-center justify-center border-2 border-dashed rounded-xl p-6 transition-all min-h-[180px] border-emerald-500/30 bg-emerald-500/5 dark:bg-emerald-500/2"
-        >
-          <div className="relative w-full flex flex-col items-center gap-3">
-            <div className="relative w-32 h-32 rounded-lg overflow-hidden border bg-stone-100 shadow-sm">
+      {value.length > 0 ? (
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 p-4 border border-muted/60 bg-muted/5 rounded-xl">
+          {value.map((imgBase64, index) => (
+            <div
+              key={index}
+              className="relative aspect-square rounded-lg overflow-hidden border bg-stone-100 dark:bg-stone-900 group shadow-sm"
+            >
               <Image
-                src={value}
-                alt="Preview do Produto"
+                src={imgBase64}
+                alt={`Produto ${index + 1}`}
                 fill
-                className="object-contain p-1"
-                unoptimized // Since it's a base64 image data url
+                className="object-contain p-1.5"
+                unoptimized
               />
-            </div>
-            <div className="text-center">
-              <p className="text-xs text-muted-foreground truncate max-w-[200px] font-medium">
-                {fileName || "imagem-do-produto.png"}
-              </p>
-              <Button
+              <button
                 type="button"
-                variant="destructive"
-                size="sm"
-                className="mt-2"
-                onClick={handleRemove}
+                onClick={() => handleRemove(index)}
+                className="absolute top-1.5 right-1.5 p-1.5 bg-destructive/90 hover:bg-destructive text-destructive-foreground rounded-md shadow-sm transition-all opacity-0 group-hover:opacity-100 focus:opacity-100"
+                title="Remover imagem"
               >
-                <Trash2 className="size-3.5 mr-1" />
-                Remover foto
-              </Button>
+                <Trash2 className="size-3.5" />
+              </button>
+              <div className="absolute bottom-1 left-1 bg-black/60 text-[10px] text-white px-1.5 py-0.5 rounded font-mono">
+                #{index + 1}
+              </div>
             </div>
-          </div>
+          ))}
+
+          {value.length < maxImages && (
+            <label
+              htmlFor="product-image-upload"
+              onDragEnter={handleDrag}
+              onDragOver={handleDrag}
+              onDragLeave={handleDrag}
+              onDrop={handleDrop}
+              className={`relative aspect-square flex flex-col items-center justify-center border-2 border-dashed rounded-lg transition-all cursor-pointer ${
+                isDragActive
+                  ? "border-primary bg-primary/10"
+                  : "border-muted-foreground/20 hover:border-primary/50 hover:bg-muted/50"
+              }`}
+            >
+              <UploadCloud className="size-5 text-primary mb-1" />
+              <span className="text-[10px] font-medium text-center px-1">
+                Adicionar ({value.length}/{maxImages})
+              </span>
+            </label>
+          )}
         </div>
       ) : (
         <label
@@ -136,10 +174,13 @@ export function ImageUploader({ value, onChange }: ImageUploaderProps) {
             </div>
             <div className="space-y-1">
               <p className="text-sm font-medium">
-                Arraste a foto do produto ou <span className="text-primary underline">clique para buscar</span>
+                Arraste a(s) foto(s) do produto ou <span className="text-primary underline">clique para buscar</span>
               </p>
               <p className="text-xs text-muted-foreground">
-                Suporta JPG, PNG e WEBP (Máx. 4MB)
+                Suporta JPG, PNG e WEBP (Máx. 4MB por imagem)
+              </p>
+              <p className="text-[11px] font-semibold text-primary/80">
+                Limite para este template: {maxImages} {maxImages > 1 ? "fotos" : "foto"}
               </p>
             </div>
           </div>

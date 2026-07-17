@@ -13,6 +13,7 @@ import { ImageUploader } from "./ImageUploader";
 import { TemplateSelector } from "./TemplateSelector";
 import { ColorPicker } from "./ColorPicker";
 import { GenerateButton } from "./GenerateButton";
+import { TEMPLATES } from "@/lib/templates";
 import {
   Select,
   SelectContent,
@@ -22,7 +23,7 @@ import {
 } from "@/components/ui/select";
 
 export const postFormSchema = z.object({
-  productImage: z.string().min(1, "A foto do produto é obrigatória."),
+  productImages: z.array(z.string()).min(1, "A foto do produto é obrigatória."),
   productName: z.string().min(2, "O nome do produto deve ter pelo menos 2 caracteres."),
   description: z.string().min(5, "A descrição deve ter pelo menos 5 caracteres."),
   price: z.string().min(1, "O preço é obrigatório."),
@@ -32,6 +33,23 @@ export const postFormSchema = z.object({
   templateId: z.string().min(1, "Selecione um template."),
   hasHumanModel: z.boolean(),
   humanModelGender: z.enum(["man", "woman"]).optional(),
+}).superRefine((data, ctx) => {
+  const template = TEMPLATES.find((t) => t.id === data.templateId);
+  const category = template?.category || "Produto";
+  let max = 1;
+  if (category === "Promoção") {
+    max = 6;
+  } else if (category === "Datas") {
+    max = 3;
+  }
+
+  if (data.productImages.length > max) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: `Para o template selecionado (${category}), o máximo de fotos permitido é ${max}.`,
+      path: ["productImages"],
+    });
+  }
 });
 
 export type PostFormValues = z.infer<typeof postFormSchema>;
@@ -43,7 +61,7 @@ interface PostFormProps {
 }
 
 const DEFAULT_VALUES: PostFormValues = {
-  productImage: "",
+  productImages: [],
   productName: "",
   description: "",
   price: "",
@@ -62,6 +80,7 @@ export function PostForm({ onSubmit, isLoading, initialValues }: PostFormProps) 
     control,
     formState: { errors },
     watch,
+    setValue,
   } = useForm<PostFormValues>({
     resolver: zodResolver(postFormSchema),
     defaultValues: { ...DEFAULT_VALUES, ...initialValues },
@@ -69,6 +88,33 @@ export function PostForm({ onSubmit, isLoading, initialValues }: PostFormProps) 
   });
 
   const hasHumanModel = watch("hasHumanModel");
+  const templateId = watch("templateId");
+  const productImages = watch("productImages");
+
+  React.useEffect(() => {
+    if (!templateId) return;
+    const selectedTemplate = TEMPLATES.find((t) => t.id === templateId);
+    const category = selectedTemplate?.category || "Produto";
+    let max = 1;
+    if (category === "Promoção") {
+      max = 6;
+    } else if (category === "Datas") {
+      max = 3;
+    }
+
+    if (productImages && productImages.length > max) {
+      setValue("productImages", productImages.slice(0, max));
+    }
+  }, [templateId, productImages, setValue]);
+
+  const selectedTemplate = TEMPLATES.find((t) => t.id === templateId);
+  const category = selectedTemplate?.category || "Produto";
+  let maxImages = 1;
+  if (category === "Promoção") {
+    maxImages = 6;
+  } else if (category === "Datas") {
+    maxImages = 3;
+  }
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
@@ -94,17 +140,21 @@ export function PostForm({ onSubmit, isLoading, initialValues }: PostFormProps) 
       <div className="space-y-2">
         <Label className="text-sm font-semibold flex items-center gap-1.5">
           <span className="flex items-center justify-center size-5 rounded-full bg-primary/10 text-primary text-[11px] font-bold">2</span>
-          Foto do Produto
+          Fotos do Produto
         </Label>
         <Controller
-          name="productImage"
+          name="productImages"
           control={control}
           render={({ field }) => (
-            <ImageUploader value={field.value} onChange={field.onChange} />
+            <ImageUploader
+              value={field.value}
+              onChange={field.onChange}
+              maxImages={maxImages}
+            />
           )}
         />
-        {errors.productImage && (
-          <p className="text-xs font-semibold text-destructive">{errors.productImage.message}</p>
+        {errors.productImages && (
+          <p className="text-xs font-semibold text-destructive">{errors.productImages.message}</p>
         )}
       </div>
 

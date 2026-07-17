@@ -2,6 +2,7 @@
 
 import { generatePost, validateApiKey } from "@/services/openai";
 import { PostGenerationData, GeneratedPostResponse } from "@/types";
+import { TEMPLATES } from "@/lib/templates";
 
 export interface ActionResponse<T> {
   success: boolean;
@@ -14,7 +15,7 @@ export async function generatePostAction(
 ): Promise<ActionResponse<GeneratedPostResponse>> {
   try {
     // 1. Basic validation of inputs on server side
-    if (!data.productImage) {
+    if (!data.productImages || data.productImages.length === 0) {
       return { success: false, error: "A imagem do produto é obrigatória." };
     }
     if (!data.productName.trim()) {
@@ -31,6 +32,28 @@ export async function generatePostAction(
     }
     if (!data.templateId) {
       return { success: false, error: "O template é obrigatório." };
+    }
+
+    // Validate images count based on template category
+    const template = TEMPLATES.find((t) => t.id === data.templateId);
+    if (!template) {
+      return { success: false, error: "O template selecionado é inválido." };
+    }
+
+    const category = template.category || "Produto";
+    let min = 1;
+    let max = 1;
+    if (category === "Promoção") {
+      max = 6;
+    } else if (category === "Datas") {
+      max = 3;
+    }
+
+    if (data.productImages.length < min || data.productImages.length > max) {
+      return {
+        success: false,
+        error: `Número de imagens inválido para o template selecionado (${category}). Permitido de ${min} a ${max}.`,
+      };
     }
 
     // 2. Validate API key presence

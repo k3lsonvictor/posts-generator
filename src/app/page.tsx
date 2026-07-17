@@ -22,7 +22,7 @@ export default function Home() {
 
     try {
       const response = await generatePostAction({
-        productImage: data.productImage,
+        productImages: data.productImages,
         productName: data.productName,
         description: data.description,
         price: data.price,

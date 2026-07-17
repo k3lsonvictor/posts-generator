@@ -10,7 +10,7 @@ export interface Template {
 }
 
 export interface PostGenerationData {
-  productImage: string; // Base64 string of the uploaded product photo
+  productImages: string[]; // Array of base64 strings of the uploaded product photos
   productName: string;
   description: string;
   price: string;

@@ -38,7 +38,7 @@ export async function validateApiKey(): Promise<boolean> {
  * Generates the full detailed prompt for DALL-E 3 based on input fields and product description.
  */
 export function generatePrompt(
-  data: Omit<PostGenerationData, "productImage">,
+  data: Omit<PostGenerationData, "productImages">,
   productDescription: string
 ): string {
   const template = TEMPLATES.find((t) => t.id === data.templateId) || TEMPLATES[0];
@@ -139,13 +139,15 @@ export async function generatePost(data: PostGenerationData): Promise<GeneratedP
         hasHumanModel: data.hasHumanModel,
         humanModelGender: data.humanModelGender,
       },
-      "Use o produto da imagem enviada (image) como o produto principal."
+      data.productImages.length > 1
+        ? "Use os produtos das imagens enviadas como os produtos principais na composição."
+        : "Use o produto da imagem enviada (image) como o produto principal."
     );
 
     console.log("Prompt gerado para a edição da imagem:\n", finalPrompt);
 
     // 2. Generate the image using editImage
-    const imageUrl = await editImage(finalPrompt, data.productImage);
+    const imageUrl = await editImage(finalPrompt, data.productImages[0]);
 
     return {
       imageUrl,
