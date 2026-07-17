@@ -322,7 +322,7 @@ O resultado final deve transmitir sofisticação, qualidade, leveza e acabamento
   },
   {
     id: "kids",
-    title: "Kids",
+    title: "Kids Fashion",
     description: "Colorido, delicado e ideal para produtos infantis.",
     previewColor: "bg-pink-200 text-pink-900 border border-pink-300",
     category: "Infantil",
@@ -506,6 +506,154 @@ O resultado deve lembrar campanhas de marcas como:
 - Nike
 
 A arte deve transmitir elegância, modernidade e acabamento editorial de alto padrão, parecendo criada por um diretor de arte profissional.
+`,
+  },
+
+  {
+    id: "kids-promo",
+    title: "Kids Promo",
+    description: "Promoções alegres para lojas de moda infantil.",
+    previewColor: "bg-sky-200 text-pink-700 border border-sky-300",
+    category: "Infantil",
+    subcategory: "promoção",
+    basePrompt: `
+Crie um post promocional para uma loja de moda infantil.
+
+A composição deve transmitir alegria, conforto, carinho e diversão, mantendo aparência profissional.
+
+Utilize um layout leve, colorido e organizado.
+
+Caso exista um modelo infantil utilizando a roupa, ele deve ocupar aproximadamente metade da composição e transmitir espontaneidade através de uma expressão feliz e natural.
+
+Caso o produto seja apresentado separadamente, organize as peças de forma harmoniosa e organizada.
+
+Utilize fundos claros utilizando azul bebê, rosa suave, verde menta, amarelo pastel ou creme, respeitando sempre a identidade visual da marca.
+
+Inclua formas orgânicas suaves como círculos, ondas ou manchas coloridas para estruturar a composição.
+
+Pequenos elementos ilustrativos podem ser utilizados de forma discreta:
+
+• estrelas
+• nuvens
+• arco-íris
+• corações
+• confetes
+• traços desenhados à mão
+
+Nunca permita que esses elementos concorram com o produto.
+
+Utilize tipografia arredondada e amigável inspirada em:
+
+- Nunito
+- Quicksand
+- Fredoka
+- DM Sans Rounded
+
+Mantenha excelente legibilidade.
+
+Hierarquia visual:
+
+• Título promocional grande.
+• Descrição pequena.
+• Desconto extremamente destacado.
+• CTA discreto.
+
+O desconto deve ser um dos elementos de maior impacto visual.
+
+Utilize no máximo quatro cores harmoniosas.
+
+Evite:
+
+- aparência infantil exagerada;
+- cliparts antigos;
+- WordArt;
+- efeitos 3D;
+- sombras pesadas;
+- excesso de elementos gráficos;
+- poluição visual.
+
+A composição deve parecer criada por um designer especializado em marcas infantis modernas.
+
+Inspire-se em campanhas de lojas de moda infantil premium, mantendo acabamento editorial, organização e aparência profissional.
+`,
+  },
+
+  // ---------------------------------------------------------------
+  // DATAS
+  // ---------------------------------------------------------------
+
+  {
+    id: "dia-das-criancas",
+    title: "Dia das Crianças",
+    description: "Datas comemorativas com visual alegre e comercial.",
+    previewColor: "bg-fuchsia-600 text-white",
+    category: "Infantil",
+    subcategory: "Datas",
+    basePrompt: `
+Crie um post comercial para uma campanha sazonal ou data comemorativa.
+
+O objetivo é transmitir celebração, emoção e oportunidade de compra, mantendo aparência profissional.
+
+A composição deve destacar claramente o tema da campanha, utilizando elementos gráficos relacionados à ocasião sem competir com o produto.
+
+O produto continua sendo o protagonista principal da arte.
+
+O título da campanha deve possuir grande destaque visual.
+
+Exemplos:
+
+• Dia das Crianças
+• Dia das Mães
+• Natal
+• Black Friday
+• Páscoa
+• Verão
+• Inverno
+
+Os elementos decorativos devem variar conforme o tema da campanha.
+
+Exemplos:
+
+- nuvens
+- estrelas
+- folhas
+- flores
+- balões
+- presentes
+- confetes
+- neve
+- fitas
+- laços
+- padrões abstratos
+
+Utilize apenas elementos coerentes com a ocasião.
+
+A paleta de cores deve respeitar a identidade visual da marca, podendo incorporar cores características da campanha quando fizer sentido.
+
+Utilize tipografia moderna, altamente legível e com excelente hierarquia visual.
+
+Hierarquia:
+
+• Nome da campanha.
+• Produto.
+• Oferta ou benefício.
+• Preço.
+• CTA.
+
+O desconto ou benefício deve chamar atenção sem parecer um panfleto.
+
+Utilize espaço negativo suficiente para manter equilíbrio visual.
+
+Evite:
+
+- excesso de elementos decorativos;
+- cliparts antigos;
+- WordArt;
+- excesso de efeitos 3D;
+- sombras exageradas;
+- poluição visual.
+
+O resultado deve parecer desenvolvido por um designer profissional especializado em campanhas de varejo para redes sociais.
 `,
   },
 ];
