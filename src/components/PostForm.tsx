@@ -72,28 +72,10 @@ export function PostForm({ onSubmit, isLoading, initialValues }: PostFormProps) 
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-      {/* Step 1: Upload Image */}
-      <div className="space-y-2">
-        <Label className="text-sm font-semibold flex items-center gap-1.5">
-          <span className="flex items-center justify-center size-5 rounded-full bg-primary/10 text-primary text-[11px] font-bold">1</span>
-          Foto do Produto
-        </Label>
-        <Controller
-          name="productImage"
-          control={control}
-          render={({ field }) => (
-            <ImageUploader value={field.value} onChange={field.onChange} />
-          )}
-        />
-        {errors.productImage && (
-          <p className="text-xs font-semibold text-destructive">{errors.productImage.message}</p>
-        )}
-      </div>
-
       {/* Step 2: Choose Template */}
       <div className="space-y-2">
         <Label className="text-sm font-semibold flex items-center gap-1.5">
-          <span className="flex items-center justify-center size-5 rounded-full bg-primary/10 text-primary text-[11px] font-bold">2</span>
+          <span className="flex items-center justify-center size-5 rounded-full bg-primary/10 text-primary text-[11px] font-bold">1</span>
           Escolha o Template
         </Label>
         <Controller
@@ -105,6 +87,24 @@ export function PostForm({ onSubmit, isLoading, initialValues }: PostFormProps) 
         />
         {errors.templateId && (
           <p className="text-xs font-semibold text-destructive">{errors.templateId.message}</p>
+        )}
+      </div>
+
+      {/* Step 1: Upload Image */}
+      <div className="space-y-2">
+        <Label className="text-sm font-semibold flex items-center gap-1.5">
+          <span className="flex items-center justify-center size-5 rounded-full bg-primary/10 text-primary text-[11px] font-bold">2</span>
+          Foto do Produto
+        </Label>
+        <Controller
+          name="productImage"
+          control={control}
+          render={({ field }) => (
+            <ImageUploader value={field.value} onChange={field.onChange} />
+          )}
+        />
+        {errors.productImage && (
+          <p className="text-xs font-semibold text-destructive">{errors.productImage.message}</p>
         )}
       </div>
 

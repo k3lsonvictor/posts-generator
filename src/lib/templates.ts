@@ -180,8 +180,8 @@ export const TEMPLATES: Template[] = [
     title: "Dark Fashion",
     description: "Campanhas masculinas com visual cinematográfico e premium.",
     previewColor: "bg-zinc-950 text-zinc-100 border border-zinc-800",
-    category: "Moda",
-    subcategory: "produto",
+    category: "Produto",
+    subcategory: "Moda Adulta",
     basePrompt: `
 Crie um post comercial inspirado em campanhas premium de moda masculina.
 
@@ -243,8 +243,8 @@ O resultado final deve transmitir exclusividade, moda contemporânea, masculinid
     title: "Streetwear",
     description: "Visual urbano inspirado em campanhas de moda e streetwear.",
     previewColor: "bg-violet-700 text-white",
-    category: "Moda",
-    subcategory: "produto",
+    category: "Produto",
+    subcategory: "Moda Adulta",
     basePrompt: `
 Crie um post publicitário inspirado em campanhas de marcas de streetwear e moda urbana.
 
@@ -276,8 +276,8 @@ A composição deve transmitir energia, juventude e personalidade, mantendo acab
     title: "Fashion",
     description: "Elegante, clean e ideal para lojas de roupas e acessórios.",
     previewColor: "bg-stone-100 text-stone-900 border border-stone-300",
-    category: "Moda",
-    subcategory: "produto",
+    category: "Produto",
+    subcategory: "Moda Adulta",
     basePrompt: `
 Crie um post comercial sofisticado para uma marca de moda.
 
@@ -322,11 +322,11 @@ O resultado final deve transmitir sofisticação, qualidade, leveza e acabamento
   },
   {
     id: "kids",
-    title: "Kids Fashion",
+    title: "Kids Fashi",
     description: "Colorido, delicado e ideal para produtos infantis.",
     previewColor: "bg-pink-200 text-pink-900 border border-pink-300",
-    category: "Infantil",
-    subcategory: "produto",
+    category: "Produto",
+    subcategory: "Moda Infantil",
     basePrompt: `
 Crie um post comercial delicado e divertido para produtos infantis.
 
@@ -381,8 +381,8 @@ A arte final deve transmitir delicadeza, alegria, conforto e profissionalismo, c
     title: "Promoção Grid",
     description: "Mosaico moderno para destacar promoções de vários produtos.",
     previewColor: "bg-red-600 text-white",
-    category: "Moda",
-    subcategory: "promoção",
+    category: "Promoção",
+    subcategory: "Moda Adulta",
     basePrompt: `
 Crie um post promocional moderno utilizando um layout em mosaico (grid), inspirado em campanhas de grandes lojas de moda.
 
@@ -443,8 +443,8 @@ A composição deve parecer criada para campanhas de lojas como Renner, C&A, Dec
     title: "Oferta Única",
     description: "Tipografia gigante integrada ao produto, ideal para campanhas de moda.",
     previewColor: "bg-zinc-900 text-white",
-    category: "Moda",
-    subcategory: "promoção",
+    category: "Promoção",
+    subcategory: "Moda Adulta",
     basePrompt: `
 Crie um post publicitário moderno inspirado em campanhas premium de moda.
 
@@ -514,8 +514,8 @@ A arte deve transmitir elegância, modernidade e acabamento editorial de alto pa
     title: "Kids Promo",
     description: "Promoções alegres para lojas de moda infantil.",
     previewColor: "bg-sky-200 text-pink-700 border border-sky-300",
-    category: "Infantil",
-    subcategory: "promoção",
+    category: "Promoção",
+    subcategory: "Moda Infantil",
     basePrompt: `
 Crie um post promocional para uma loja de moda infantil.
 
@@ -587,8 +587,8 @@ Inspire-se em campanhas de lojas de moda infantil premium, mantendo acabamento e
     title: "Dia das Crianças",
     description: "Datas comemorativas com visual alegre e comercial.",
     previewColor: "bg-fuchsia-600 text-white",
-    category: "Infantil",
-    subcategory: "Datas",
+    category: "Datas",
+    subcategory: "Moda Infantil",
     basePrompt: `
 Crie um post comercial para uma campanha sazonal ou data comemorativa.
 
