@@ -69,6 +69,13 @@ Garanta que o produto principal continue em destaque absoluto e não seja modifi
     humanModelPrompt = "Não adicione nenhum modelo humano (pessoas, homens ou mulheres) na imagem. O foco visual deve ser puramente no produto.";
   }
   prompt = prompt.replace("{{human_model_prompt}}", humanModelPrompt);
+  let formatStr = "Formato quadrado 1080x1080.";
+  if (data.dimension === "3:4") {
+    formatStr = "Formato retrato vertical 1080x1350 (proporção 3:4) para feed do Instagram. Centralize os elementos de design principais para que caibam perfeitamente na proporção 3:4 vertical.";
+  } else if (data.dimension === "9:16") {
+    formatStr = "Formato vertical 1080x1920 (proporção 9:16) ideal para Stories do Instagram. O design e o layout devem se estender verticalmente para preencher toda a tela vertical.";
+  }
+  prompt = prompt.replace("• Formato quadrado 1080x1080.", `• ${formatStr}`);
 
   return prompt;
 }
@@ -159,6 +166,7 @@ export async function generatePost(data: PostGenerationData): Promise<GeneratedP
         templateId: data.templateId,
         hasHumanModel: data.hasHumanModel,
         humanModelGender: data.humanModelGender,
+        dimension: data.dimension,
       },
       productDesc
     );

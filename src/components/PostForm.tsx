@@ -41,6 +41,7 @@ export const postFormSchema = z.object({
       description: z.string().min(5, "A descrição deve ter pelo menos 5 caracteres."),
     })
   ).optional(),
+  dimension: z.enum(["1:1", "3:4", "9:16"]),
 }).superRefine((data, ctx) => {
   const template = TEMPLATES.find((t) => t.id === data.templateId);
   const category = template?.category || "Produto";
@@ -70,7 +71,7 @@ export const postFormSchema = z.object({
       });
       return;
     }
-    
+
     data.products.forEach((prod, index) => {
       if (!prod.name || prod.name.trim().length < 2) {
         ctx.addIssue({
@@ -139,6 +140,7 @@ const DEFAULT_VALUES: PostFormValues = {
   hasHumanModel: false,
   humanModelGender: "woman",
   products: [],
+  dimension: "1:1",
 };
 
 export function PostForm({ onSubmit, isLoading, initialValues }: PostFormProps) {
@@ -164,8 +166,8 @@ export function PostForm({ onSubmit, isLoading, initialValues }: PostFormProps) 
   const productImages = Array.isArray(rawProductImages)
     ? rawProductImages
     : typeof rawProductImages === "string" && rawProductImages
-    ? [rawProductImages]
-    : [];
+      ? [rawProductImages]
+      : [];
 
   React.useEffect(() => {
     if (!templateId) return;
@@ -189,9 +191,9 @@ export function PostForm({ onSubmit, isLoading, initialValues }: PostFormProps) 
     if (!templateId) return;
     const selectedTemplate = TEMPLATES.find((t) => t.id === templateId);
     const category = selectedTemplate?.category || "Produto";
-    
+
     const showMultipleProducts = (category === "Promoção" || category === "Datas") && productImages.length > 1;
-    
+
     if (showMultipleProducts) {
       const currentProducts = getValues("products") || [];
       const currentLen = currentProducts.length;
@@ -223,7 +225,7 @@ export function PostForm({ onSubmit, isLoading, initialValues }: PostFormProps) 
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-      {/* Step 2: Choose Template */}
+      {/* Step 1: Choose Template */}
       <div className="space-y-2">
         <Label className="text-sm font-semibold flex items-center gap-1.5">
           <span className="flex items-center justify-center size-5 rounded-full bg-primary/10 text-primary text-[11px] font-bold">1</span>
@@ -241,10 +243,73 @@ export function PostForm({ onSubmit, isLoading, initialValues }: PostFormProps) 
         )}
       </div>
 
-      {/* Step 1: Upload Image */}
+      {/* Step 2: Choose Dimension */}
       <div className="space-y-2">
         <Label className="text-sm font-semibold flex items-center gap-1.5">
           <span className="flex items-center justify-center size-5 rounded-full bg-primary/10 text-primary text-[11px] font-bold">2</span>
+          Dimensões do Post
+        </Label>
+        <Controller
+          name="dimension"
+          control={control}
+          render={({ field }) => (
+            <div className="grid grid-cols-3 gap-3">
+              <button
+                type="button"
+                onClick={() => field.onChange("1:1")}
+                className={`flex flex-col items-center justify-center p-3 rounded-xl border text-center transition-all cursor-pointer ${field.value === "1:1"
+                  ? "border-primary bg-primary/5 text-primary shadow-sm font-semibold"
+                  : "border-muted hover:border-muted-foreground/30 hover:bg-muted/30"
+                  }`}
+              >
+                <div className="size-10 border-2 border-current rounded-md mb-1.5 flex items-center justify-center font-bold text-xs shrink-0 aspect-square">
+                  1:1
+                </div>
+                <span className="text-xs font-semibold">Quadrado</span>
+                <span className="text-[10px] text-muted-foreground">Feed (1:1)</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => field.onChange("3:4")}
+                className={`flex flex-col items-center justify-center p-3 rounded-xl border text-center transition-all cursor-pointer ${field.value === "3:4"
+                  ? "border-primary bg-primary/5 text-primary shadow-sm font-semibold"
+                  : "border-muted hover:border-muted-foreground/30 hover:bg-muted/30"
+                  }`}
+              >
+                <div className="w-9 h-10 border-2 border-current rounded-md mb-1.5 flex items-center justify-center font-bold text-xs shrink-0">
+                  3:4
+                </div>
+                <span className="text-xs font-semibold">Retrato</span>
+                <span className="text-[10px] text-muted-foreground">Feed (3:4)</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => field.onChange("9:16")}
+                className={`flex flex-col items-center justify-center p-3 rounded-xl border text-center transition-all cursor-pointer ${field.value === "9:16"
+                  ? "border-primary bg-primary/5 text-primary shadow-sm font-semibold"
+                  : "border-muted hover:border-muted-foreground/30 hover:bg-muted/30"
+                  }`}
+              >
+                <div className="w-6.5 h-10 border-2 border-current rounded-md mb-1.5 flex items-center justify-center font-bold text-xs shrink-0">
+                  9:16
+                </div>
+                <span className="text-xs font-semibold">Stories</span>
+                <span className="text-[10px] text-muted-foreground">Stories (9:16)</span>
+              </button>
+            </div>
+          )}
+        />
+        {errors.dimension && (
+          <p className="text-xs font-semibold text-destructive">{errors.dimension.message}</p>
+        )}
+      </div>
+
+      {/* Step 3: Upload Image */}
+      <div className="space-y-2">
+        <Label className="text-sm font-semibold flex items-center gap-1.5">
+          <span className="flex items-center justify-center size-5 rounded-full bg-primary/10 text-primary text-[11px] font-bold">3</span>
           Fotos do Produto
         </Label>
         <Controller
@@ -263,10 +328,10 @@ export function PostForm({ onSubmit, isLoading, initialValues }: PostFormProps) 
         )}
       </div>
 
-      {/* Step 3: Product Info */}
+      {/* Step 4: Product Info */}
       <div className="space-y-4">
         <Label className="text-sm font-semibold flex items-center gap-1.5">
-          <span className="flex items-center justify-center size-5 rounded-full bg-primary/10 text-primary text-[11px] font-bold">3</span>
+          <span className="flex items-center justify-center size-5 rounded-full bg-primary/10 text-primary text-[11px] font-bold">4</span>
           Informações do Post
         </Label>
 

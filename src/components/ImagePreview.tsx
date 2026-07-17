@@ -12,6 +12,8 @@ interface ImagePreviewProps {
   onGenerateAgain: () => void;
   onModifyPrompt: () => void;
   isGenerating: boolean;
+  dimension?: "1:1" | "3:4" | "9:16";
+  productName?: string;
 }
 
 export function ImagePreview({
@@ -20,20 +22,38 @@ export function ImagePreview({
   onGenerateAgain,
   onModifyPrompt,
   isGenerating,
+  dimension = "1:1",
+  productName,
 }: ImagePreviewProps) {
   const [showPrompt, setShowPrompt] = useState(false);
   const [copied, setCopied] = useState(false);
 
   const handleDownload = () => {
     if (!imageUrl) return;
+
+    // Sanitize filename based on product name
+    let sanitizedName = productName || "post-gerado";
+    sanitizedName = sanitizedName
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "") // Remove accents
+      .replace(/[^a-z0-9]/g, "-") // Replace non-alphanumeric with hyphen
+      .replace(/-+/g, "-") // Collapse consecutive hyphens
+      .replace(/^-+|-+$/g, ""); // Trim hyphens
     
-    // Use our server-side download API to avoid CORS issues
-    const downloadUrl = `/api/download?url=${encodeURIComponent(imageUrl)}`;
+    const filename = `${sanitizedName || "post-gerado"}.png`;
+
+    let downloadUrl = imageUrl;
     
-    // Create an anchor element and trigger download
+    // Use the download API only for external web URLs to bypass CORS.
+    // Base64 data URLs are downloaded directly by the browser to avoid URL size limit errors.
+    if (imageUrl.startsWith("http")) {
+      downloadUrl = `/api/download?url=${encodeURIComponent(imageUrl)}&filename=${encodeURIComponent(filename)}`;
+    }
+
     const link = document.createElement("a");
     link.href = downloadUrl;
-    link.download = "post-gerado.png";
+    link.download = filename;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -71,15 +91,21 @@ export function ImagePreview({
     );
   }
 
+  const aspectClass = dimension === "3:4"
+    ? "aspect-[3/4]"
+    : dimension === "9:16"
+    ? "aspect-[9/16]"
+    : "aspect-square";
+
   return (
     <div className="space-y-4">
-      <div className="relative aspect-square w-full overflow-hidden rounded-2xl border bg-stone-100 shadow-md">
+      <div className={`relative ${aspectClass} w-full overflow-hidden rounded-2xl border bg-stone-100 shadow-md transition-all duration-300 max-h-[500px] mx-auto`}>
         {imageUrl && (
           <Image
             src={imageUrl}
             alt="Post Gerado por IA"
             fill
-            className="object-contain"
+            className="object-cover"
             priority
             unoptimized
           />

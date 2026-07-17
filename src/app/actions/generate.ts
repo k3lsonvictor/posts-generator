@@ -34,6 +34,9 @@ export async function generatePostAction(
     if (!data.templateId) {
       return { success: false, error: "O template é obrigatório." };
     }
+    if (!data.dimension || !["1:1", "3:4", "9:16"].includes(data.dimension)) {
+      return { success: false, error: "A dimensão do post é obrigatória e deve ser válida." };
+    }
 
     // Validate images count based on template category
     const template = TEMPLATES.find((t) => t.id === data.templateId);

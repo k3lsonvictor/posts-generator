@@ -10,8 +10,8 @@ import { LoadingOverlay } from "@/components/LoadingOverlay";
 import { generatePostAction } from "@/app/actions/generate";
 import { GeneratedPostResponse } from "@/types";
 
-async function combineImagesIntoGrid(images: string[]): Promise<string> {
-  if (images.length <= 1) return images[0] || "";
+async function combineImagesIntoGrid(images: string[], dimension: "1:1" | "3:4" | "9:16"): Promise<string> {
+  if (images.length === 0) return "";
 
   return new Promise((resolve) => {
     const canvas = document.createElement("canvas");
@@ -19,13 +19,27 @@ async function combineImagesIntoGrid(images: string[]): Promise<string> {
     canvas.height = 1024;
     const ctx = canvas.getContext("2d");
     if (!ctx) {
-      resolve(images[0]);
+      resolve(images[0] || "");
       return;
     }
 
     // Fill background with a clean white
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(0, 0, 1024, 1024);
+
+    // Bounding box based on dimension
+    let boxX = 0;
+    let boxY = 0;
+    let boxWidth = 1024;
+    let boxHeight = 1024;
+
+    if (dimension === "3:4") {
+      boxWidth = 768;
+      boxX = 128; // (1024 - 768) / 2
+    } else if (dimension === "9:16") {
+      boxWidth = 576;
+      boxX = 224; // (1024 - 576) / 2
+    }
 
     const loadedImages: HTMLImageElement[] = [];
     let loadedCount = 0;
@@ -48,14 +62,14 @@ async function combineImagesIntoGrid(images: string[]): Promise<string> {
             cols = 3; rows = 2;
           }
 
-          const cellWidth = 1024 / cols;
-          const cellHeight = 1024 / rows;
+          const cellWidth = boxWidth / cols;
+          const cellHeight = boxHeight / rows;
 
           for (let i = 0; i < count; i++) {
             const col = i % cols;
             const row = Math.floor(i / cols);
-            const x = col * cellWidth;
-            const y = row * cellHeight;
+            const x = boxX + col * cellWidth;
+            const y = boxY + row * cellHeight;
 
             const curImg = loadedImages[i];
             if (!curImg) continue;
@@ -77,7 +91,7 @@ async function combineImagesIntoGrid(images: string[]): Promise<string> {
       img.onerror = () => {
         loadedCount++;
         if (loadedCount === images.length) {
-          resolve(images[0]);
+          resolve(images[0] || "");
         }
       };
       img.src = src;
@@ -97,10 +111,14 @@ export default function Home() {
 
     try {
       let imagesToSend = [...data.productImages];
-      if (imagesToSend.length > 1) {
+      if (imagesToSend.length > 1 || data.dimension !== "1:1") {
         try {
-          const combined = await combineImagesIntoGrid(imagesToSend);
-          imagesToSend[0] = combined; // Replace first element with the combined grid image
+          const combined = await combineImagesIntoGrid(imagesToSend, data.dimension);
+          if (imagesToSend.length > 1) {
+            imagesToSend[0] = combined; // Replace first element with the combined grid image
+          } else {
+            imagesToSend = [combined];
+          }
         } catch (e) {
           console.error("Erro ao combinar imagens no grid:", e);
         }
@@ -118,6 +136,7 @@ export default function Home() {
         hasHumanModel: data.hasHumanModel,
         humanModelGender: data.humanModelGender,
         products: data.products,
+        dimension: data.dimension,
       });
 
       if (response.success && response.data) {
@@ -162,11 +181,11 @@ export default function Home() {
               <span className="text-[10px] text-muted-foreground leading-none">MVP - Gerador de Posts</span>
             </div>
           </div>
-          <div className="flex items-center gap-1">
+          {/* <div className="flex items-center gap-1">
             <span className="inline-flex items-center rounded-full bg-indigo-500/10 px-2 py-1 text-xs font-semibold text-indigo-600 dark:text-indigo-400">
               GPT-Image + GPT-4o
             </span>
-          </div>
+          </div> */}
         </div>
       </header>
 
@@ -224,6 +243,8 @@ export default function Home() {
                   onGenerateAgain={handleGenerateAgain}
                   onModifyPrompt={handleModifyPrompt}
                   isGenerating={isGenerating}
+                  dimension={savedFormValues?.dimension || "1:1"}
+                  productName={savedFormValues?.productName || (savedFormValues?.products && savedFormValues.products[0]?.name) || ""}
                 />
               </div>
             </div>

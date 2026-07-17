@@ -27,6 +27,7 @@ export interface PostGenerationData {
   hasHumanModel: boolean;
   humanModelGender?: "man" | "woman";
   products?: ProductInfo[];
+  dimension: "1:1" | "3:4" | "9:16";
 }
 
 export interface GeneratedPostResponse {
