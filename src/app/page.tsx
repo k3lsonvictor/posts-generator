@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
-import { Sparkles, HelpCircle } from "lucide-react";
+import React, { useState, useEffect } from "react";
+import { Sparkles, HelpCircle, LogOut, User as UserIcon } from "lucide-react";
 import { toast } from "sonner";
 
 import { PostForm, PostFormValues, EnhanceImageForm, EnhanceImageFormValues } from "@/components/PostForm";
@@ -9,6 +9,8 @@ import { ImagePreview } from "@/components/ImagePreview";
 import { LoadingOverlay } from "@/components/LoadingOverlay";
 import { generatePostAction, enhanceImageAction } from "@/app/actions/generate";
 import { GeneratedPostResponse } from "@/types";
+import { createClient } from "@/lib/supabase/client";
+import { User } from "@supabase/supabase-js";
 
 async function combineImagesIntoGrid(images: string[], dimension: "1:1" | "3:4" | "9:16"): Promise<string> {
   if (images.length === 0) return "";
@@ -105,6 +107,29 @@ export default function Home() {
   const [result, setResult] = useState<GeneratedPostResponse | undefined>(undefined);
   const [savedFormValues, setSavedFormValues] = useState<Partial<PostFormValues> | undefined>(undefined);
   const [savedEnhanceValues, setSavedEnhanceValues] = useState<Partial<EnhanceImageFormValues> | undefined>(undefined);
+  const [user, setUser] = useState<User | null>(null);
+
+  const supabase = createClient();
+
+  useEffect(() => {
+    supabase.auth.getUser().then(({ data: { user } }) => {
+      setUser(user);
+    });
+  }, [supabase]);
+
+  const handleLogout = async () => {
+    try {
+      const { error } = await supabase.auth.signOut();
+      if (error) {
+        toast.error("Erro ao sair da conta: " + error.message);
+      } else {
+        toast.success("Sessão encerrada com sucesso!");
+        window.location.href = "/login";
+      }
+    } catch (err) {
+      toast.error("Erro inesperado ao sair.");
+    }
+  };
 
   const handleGenerate = async (data: PostFormValues) => {
     setIsGenerating(true);
@@ -218,6 +243,27 @@ export default function Home() {
               <span className="text-[10px] text-muted-foreground leading-none">MVP - Gerador de Posts</span>
             </div>
           </div>
+
+          {user && (
+            <div className="flex items-center gap-4">
+              <div className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-stone-100 dark:bg-stone-900 border border-stone-200/50 dark:border-stone-800/50">
+                <div className="flex items-center justify-center size-5 rounded-full bg-indigo-500 text-white text-[10px] font-bold">
+                  {user.user_metadata?.full_name?.charAt(0).toUpperCase() || user.email?.charAt(0).toUpperCase()}
+                </div>
+                <span className="text-xs font-semibold text-stone-700 dark:text-stone-300 max-w-[150px] truncate">
+                  {user.user_metadata?.full_name || user.email}
+                </span>
+              </div>
+              <button
+                onClick={handleLogout}
+                className="flex items-center gap-2 text-xs font-bold text-stone-600 dark:text-stone-400 hover:text-red-500 dark:hover:text-red-400 transition-colors px-3 py-2 rounded-xl bg-stone-100/50 hover:bg-stone-100 dark:bg-stone-900/50 dark:hover:bg-stone-900 border cursor-pointer"
+                title="Sair da Conta"
+              >
+                <LogOut className="size-3.5" />
+                <span className="hidden sm:inline">Sair</span>
+              </button>
+            </div>
+          )}
         </div>
       </header>
 
