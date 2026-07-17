@@ -656,6 +656,82 @@ Evite:
 O resultado deve parecer desenvolvido por um designer profissional especializado em campanhas de varejo para redes sociais.
 `,
   },
+  {
+    id: "dia-dos-pais",
+    title: "Dia dos Pais",
+    description: "Campanha promocional elegante para vendas em datas comemorativas.",
+    category: "Datas",
+    subcategory: "Moda Adulta",
+    previewColor: "bg-blue-700 text-white",
+    basePrompt: `
+Crie um post comercial para uma campanha especial de Dia dos Pais.
+
+A composição deve transmitir carinho, elegância e celebração, incentivando a compra de presentes.
+
+Utilize um layout inspirado em campanhas de grandes marcas de varejo.
+
+O título principal "Dia dos Pais" deve ocupar grande destaque na parte superior da composição.
+
+Logo abaixo, destaque uma mensagem comercial curta, como:
+
+• O presente perfeito para quem sempre esteve ao seu lado.
+• Estilo para quem merece o melhor.
+• Presenteie quem inspira você todos os dias.
+
+O produto ou modelo utilizando a roupa deve ocupar a maior área visual da arte.
+
+Caso existam vários produtos, organize-os de maneira harmoniosa.
+
+Utilize um enquadramento elegante semelhante a uma fotografia editorial, podendo utilizar molduras discretas inspiradas em fotos impressas ou cartões comemorativos.
+
+Caso exista um modelo humano, ele deve transmitir naturalidade e elegância.
+
+Utilize uma paleta baseada em:
+
+• azul
+• branco
+• bege
+• cinza
+• marinho
+
+sempre respeitando as cores da marca.
+
+Inclua elementos gráficos discretos relacionados ao Dia dos Pais, como:
+
+- gravatas
+- bigodes minimalistas
+- estrelas
+- linhas finas
+- selos comemorativos
+
+Utilize esses elementos apenas como apoio visual.
+
+Hierarquia:
+
+• Nome da campanha
+• Produto
+• Oferta
+• Preço
+• CTA
+
+Caso exista desconto, destaque-o com elegância.
+
+Utilize bastante espaço negativo.
+
+Evite:
+
+- excesso de elementos
+- cliparts
+- WordArt
+- sombras exageradas
+- aparência infantil
+- excesso de efeitos 3D
+
+A composição deve parecer criada por uma agência especializada em campanhas de varejo premium.
+
+O resultado deve transmitir emoção, confiança e desejo de compra.
+`,
+  },
 ];
 
 export const SYSTEM_PROMPT_TEMPLATE = `

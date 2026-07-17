@@ -12,6 +12,7 @@ import promoGrid from "@/assets/promo-grid.png";
 import ofertaUnica from "@/assets/oferta-unica.png";
 import kidsPromo from "@/assets/kids-promo.png";
 import diaDasCriancas from "@/assets/dia-das-criancas.png";
+import diaDosPais from "@/assets/dia-dos-pais.png";
 
 interface TemplateSelectorProps {
   value: string;
@@ -220,6 +221,17 @@ export function TemplateSelector({ value, onChange }: TemplateSelectorProps) {
                                   <div className="absolute inset-0 flex flex-col items-center justify-between p-2 bg-white text-white font-bold overflow-hidden">
                                     <Image
                                       src={diaDasCriancas}
+                                      alt="Dark Fashion"
+                                      fill
+                                      className="object-cover"
+                                    />
+                                  </div>
+                                )}
+
+                                {template.id === "dia-dos-pais" && (
+                                  <div className="absolute inset-0 flex flex-col items-center justify-between p-2 bg-white text-white font-bold overflow-hidden">
+                                    <Image
+                                      src={diaDosPais}
                                       alt="Dark Fashion"
                                       fill
                                       className="object-cover"
