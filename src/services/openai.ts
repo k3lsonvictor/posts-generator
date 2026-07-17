@@ -12,7 +12,7 @@ function getOpenAIClient(): OpenAI {
       "A chave OPENAI_API_KEY não foi encontrada nas variáveis de ambiente. Por favor, configure o arquivo .env.local."
     );
   }
-  
+
   if (!openaiClient) {
     openaiClient = new OpenAI({ apiKey });
   }
@@ -56,7 +56,15 @@ export function generatePrompt(
   let humanModelPrompt = "";
   if (data.hasHumanModel) {
     const genderStr = data.humanModelGender === "woman" ? "feminino (mulher)" : "masculino (homem)";
-    humanModelPrompt = `Adicione um modelo humano ${genderStr} interagindo de forma natural e profissional com o produto (por exemplo, segurando, usando ou posicionado ao lado do produto). Garanta que o produto principal continue em destaque absoluto e não seja modificado ou obstruído.`;
+    humanModelPrompt = `
+Adicione um modelo humano ${genderStr} interagindo de forma natural e profissional com o produto (por exemplo, segurando, usando ou posicionado ao lado do produto).
+
+Se o produto for uma peça de vestuário apresentada em um manequim (como camisetas, vestidos, calças, moletons, jaquetas ou roupas em geral), substitua o manequim por um modelo humano vestindo exatamente a mesma peça. Preserve fielmente o design da roupa, incluindo cores, estampas, logotipos, modelagem e todos os detalhes originais, sem realizar qualquer alteração.
+
+O modelo deve parecer estar usando a roupa de forma natural, como em um ensaio fotográfico profissional para catálogo ou redes sociais.
+
+Garanta que o produto principal continue em destaque absoluto e não seja modificado, ocultado ou obstruído.
+`;
   } else {
     humanModelPrompt = "Não adicione nenhum modelo humano (pessoas, homens ou mulheres) na imagem. O foco visual deve ser puramente no produto.";
   }
@@ -80,7 +88,7 @@ export async function editImage(prompt: string, base64Image: string): Promise<st
     const type = match[1]; // e.g. png, jpeg, webp
     const base64Data = match[2];
     const buffer = Buffer.from(base64Data, "base64");
-    
+
     // Create uploadable file object
     const file = await toFile(buffer, `product.${type}`, {
       type: `image/${type}`,

@@ -191,6 +191,102 @@ O resultado deve lembrar campanhas profissionais de marcas como Nike, Adidas Ori
 A composição deve transmitir energia, juventude e personalidade, mantendo acabamento premium e aparência criada por um designer gráfico experiente.
 `,
   },
+  {
+    id: "fashion",
+    title: "Fashion",
+    description: "Elegante, clean e ideal para lojas de roupas e acessórios.",
+    previewColor: "bg-stone-100 text-stone-900 border border-stone-300",
+    basePrompt: `
+Crie um post comercial sofisticado para uma marca de moda.
+
+O produto (ou modelo utilizando a peça) deve ser o protagonista absoluto da composição.
+
+Utilize um layout minimalista inspirado em campanhas de marcas como Zara, Uniqlo, COS, Hering, Amaro e Arket.
+
+A composição deve transmitir elegância, leveza e organização.
+
+Utilize bastante espaço negativo.
+
+Prefira fundos claros ou neutros utilizando tons como branco, bege, areia, cinza claro ou off-white.
+
+Use formas geométricas simples e discretas para estruturar a composição, como blocos, faixas ou recortes diagonais suaves.
+
+Caso exista um modelo humano, utilize poses naturais, elegantes e típicas de editoriais de moda, evitando poses exageradas.
+
+A tipografia deve ser moderna, sofisticada e inspirada em famílias como Inter, Helvetica Neue, SF Pro Display ou Manrope.
+
+Crie uma hierarquia visual clara:
+
+• Nome do produto em grande destaque.
+• Preço com excelente contraste.
+• Informações secundárias menores e discretas.
+
+Utilize no máximo duas ou três cores principais.
+
+Evite:
+
+- elementos decorativos excessivos;
+- brilhos;
+- contornos;
+- sombras fortes;
+- gradientes exagerados;
+- efeitos 3D;
+- aparência de panfleto.
+
+O layout deve parecer desenvolvido por um diretor de arte especializado em marcas de moda.
+
+O resultado final deve transmitir sofisticação, qualidade, leveza e acabamento premium, com aparência de campanha profissional para Instagram.
+`,
+  },
+  {
+    id: "kids",
+    title: "Kids",
+    description: "Colorido, delicado e ideal para produtos infantis.",
+    previewColor: "bg-pink-200 text-pink-900 border border-pink-300",
+    basePrompt: `
+Crie um post comercial delicado e divertido para produtos infantis.
+
+O produto (ou uma criança utilizando o produto) deve ser o protagonista absoluto da composição.
+
+Utilize uma linguagem visual leve, acolhedora e alegre, inspirada em marcas modernas de moda infantil e produtos para crianças.
+
+A composição deve transmitir felicidade, conforto, inocência e carinho.
+
+Utilize formas orgânicas arredondadas como círculos, manchas suaves, ondas ou elementos abstratos para estruturar o layout.
+
+A paleta deve utilizar cores suaves e harmoniosas como rosa claro, azul bebê, amarelo pastel, verde menta, lilás, creme, branco e pêssego, sempre respeitando as cores da marca quando fornecidas.
+
+Os elementos decorativos devem ser discretos e delicados, como pequenas flores, estrelas, nuvens, corações, traços desenhados à mão ou ilustrações minimalistas, utilizados apenas para complementar a composição.
+
+Caso exista um modelo humano, utilize uma criança em uma pose natural, espontânea e sorridente, transmitindo alegria e autenticidade.
+
+A tipografia deve ser amigável, arredondada e altamente legível, inspirada em famílias modernas como Nunito, Quicksand, Fredoka, Baloo 2 ou DM Sans Rounded, mantendo aparência profissional.
+
+Crie uma hierarquia visual clara:
+
+• Nome do produto em destaque.
+• Preço altamente visível.
+• Informações secundárias discretas.
+
+Utilize bastante espaço negativo para manter a composição leve.
+
+Evite:
+
+- excesso de elementos decorativos;
+- poluição visual;
+- cliparts exagerados;
+- personagens licenciados;
+- efeitos 3D;
+- brilhos;
+- sombras pesadas;
+- gradientes agressivos;
+- aparência de panfletos.
+
+O resultado deve parecer criado por um designer especializado em marcas infantis modernas.
+
+A arte final deve transmitir delicadeza, alegria, conforto e profissionalismo, com acabamento premium e aparência editorial para Instagram.
+`,
+  },
 ];
 
 export const SYSTEM_PROMPT_TEMPLATE = `
@@ -250,6 +346,11 @@ REGRAS OBRIGATÓRIAS
   - logotipo
   - marca
   - rótulos
+  - estampas
+  - tecidos
+  - cores
+  - texturas
+  - modelagem
   - sabores
   - proporções
 
@@ -259,7 +360,12 @@ REGRAS OBRIGATÓRIAS
 
 • O produto é sempre o protagonista absoluto.
 
-• Modelo Humano: {{human_model_prompt}}
+• Se a imagem original já contiver um modelo humano utilizando ou apresentando o produto, preserve esse mesmo modelo. Não substitua a pessoa, não altere sua aparência, idade, gênero, etnia, roupas, pose ou expressão, exceto quando necessário para adaptar naturalmente à nova composição do layout.
+
+• Se a imagem original mostrar uma peça de roupa vestida por um modelo humano, mantenha obrigatoriamente esse mesmo modelo usando exatamente a mesma peça de roupa. Nunca substitua o modelo por outra pessoa nem transforme a roupa em um produto isolado.
+
+• Se a imagem original apresentar uma peça de roupa em um manequim ou sem modelo humano, siga as instruções abaixo:
+{{human_model_prompt}}
 
 --------------------------------------------------
 TIPOGRAFIA
