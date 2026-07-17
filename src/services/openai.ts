@@ -185,3 +185,68 @@ export async function generatePost(data: PostGenerationData): Promise<GeneratedP
     throw error;
   }
 }
+
+/**
+ * Service orchestration function to enhance a product image.
+ */
+export async function enhanceProductImage(
+  base64Image: string,
+  instructions?: string,
+  primaryColor?: string,
+  secondaryColor?: string
+): Promise<GeneratedPostResponse> {
+  try {
+    let prompt = `Edite esta fotografia como um fotógrafo especializado em marketing para negócios locais.
+
+IMPORTANTE:
+A imagem deve permanecer exatamente a mesma. Não altere produtos, pessoas, móveis, decoração, fachada, alimentos, roupas, logotipos, textos ou qualquer outro elemento.
+
+Apenas melhore a qualidade da fotografia através de:
+
+- iluminação mais agradável;
+- aparência mais aconchegante;
+- temperatura de cor levemente quente;
+- contraste equilibrado;
+- exposição correta;
+- sombras suaves;
+- maior sensação de profundidade;
+- cores mais vivas, porém naturais;
+- nitidez moderada;
+- redução de ruído;
+- aparência profissional.
+
+O resultado deve transmitir limpeza, conforto, confiança e profissionalismo, como uma foto produzida por um fotógrafo comercial, sem que seja perceptível qualquer intervenção de IA.
+
+Preservar integralmente:
+- composição;
+- enquadramento;
+- perspectiva;
+- identidade visual;
+- cores reais dos produtos;
+- todos os textos, logotipos e marcas.
+
+É proibido inventar, remover, substituir ou modificar qualquer elemento da fotografia.`;
+
+    if (primaryColor || secondaryColor) {
+      prompt += `\n\nAlinhe as cores de fundo e iluminação secundária com a identidade visual da marca utilizando as seguintes cores de referência:
+- Cor Principal: ${primaryColor || "N/A"}
+- Cor Secundária: ${secondaryColor || "N/A"}`;
+    }
+
+    if (instructions && instructions.trim()) {
+      prompt += `\n\nInstruções específicas de melhoria fornecidas pelo usuário:\n${instructions}`;
+    }
+
+    console.log("Prompt gerado para a melhoria de imagem:\n", prompt);
+
+    const imageUrl = await editImage(prompt, base64Image);
+
+    return {
+      imageUrl,
+      revisedPrompt: prompt,
+    };
+  } catch (error) {
+    console.error("Erro no fluxo enhanceProductImage:", error);
+    throw error;
+  }
+}

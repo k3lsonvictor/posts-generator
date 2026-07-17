@@ -4,10 +4,10 @@ import React, { useState } from "react";
 import { Sparkles, HelpCircle } from "lucide-react";
 import { toast } from "sonner";
 
-import { PostForm, PostFormValues } from "@/components/PostForm";
+import { PostForm, PostFormValues, EnhanceImageForm, EnhanceImageFormValues } from "@/components/PostForm";
 import { ImagePreview } from "@/components/ImagePreview";
 import { LoadingOverlay } from "@/components/LoadingOverlay";
-import { generatePostAction } from "@/app/actions/generate";
+import { generatePostAction, enhanceImageAction } from "@/app/actions/generate";
 import { GeneratedPostResponse } from "@/types";
 
 async function combineImagesIntoGrid(images: string[], dimension: "1:1" | "3:4" | "9:16"): Promise<string> {
@@ -100,9 +100,11 @@ async function combineImagesIntoGrid(images: string[], dimension: "1:1" | "3:4" 
 }
 
 export default function Home() {
+  const [activeTab, setActiveTab] = useState<"create" | "enhance">("create");
   const [isGenerating, setIsGenerating] = useState(false);
   const [result, setResult] = useState<GeneratedPostResponse | undefined>(undefined);
   const [savedFormValues, setSavedFormValues] = useState<Partial<PostFormValues> | undefined>(undefined);
+  const [savedEnhanceValues, setSavedEnhanceValues] = useState<Partial<EnhanceImageFormValues> | undefined>(undefined);
 
   const handleGenerate = async (data: PostFormValues) => {
     setIsGenerating(true);
@@ -153,11 +155,46 @@ export default function Home() {
     }
   };
 
+  const handleEnhance = async (data: EnhanceImageFormValues) => {
+    setIsGenerating(true);
+    setResult(undefined);
+    setSavedEnhanceValues(data);
+
+    try {
+      const response = await enhanceImageAction({
+        productImage: data.productImage,
+        instructions: data.instructions,
+        primaryColor: undefined,
+        secondaryColor: undefined,
+      });
+
+      if (response.success && response.data) {
+        setResult(response.data);
+        toast.success("Imagem melhorada com sucesso!");
+      } else {
+        toast.error(response.error || "Falha ao melhorar a imagem.");
+      }
+    } catch (error) {
+      console.error(error);
+      toast.error("Ocorreu um erro ao processar a melhoria da imagem.");
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
   const handleGenerateAgain = () => {
-    if (savedFormValues) {
-      handleGenerate(savedFormValues as PostFormValues);
+    if (activeTab === "create") {
+      if (savedFormValues) {
+        handleGenerate(savedFormValues as PostFormValues);
+      } else {
+        toast.error("Nenhuma configuração salva para gerar novamente.");
+      }
     } else {
-      toast.error("Nenhuma configuração salva para gerar novamente.");
+      if (savedEnhanceValues) {
+        handleEnhance(savedEnhanceValues as EnhanceImageFormValues);
+      } else {
+        toast.error("Nenhuma imagem salva para melhorar novamente.");
+      }
     }
   };
 
@@ -181,11 +218,6 @@ export default function Home() {
               <span className="text-[10px] text-muted-foreground leading-none">MVP - Gerador de Posts</span>
             </div>
           </div>
-          {/* <div className="flex items-center gap-1">
-            <span className="inline-flex items-center rounded-full bg-indigo-500/10 px-2 py-1 text-xs font-semibold text-indigo-600 dark:text-indigo-400">
-              GPT-Image + GPT-4o
-            </span>
-          </div> */}
         </div>
       </header>
 
@@ -197,7 +229,7 @@ export default function Home() {
             Crie anúncios de alta conversão para o Instagram
           </h1>
           <p className="text-sm sm:text-base text-muted-foreground max-w-2xl">
-            Faça upload da foto do seu produto, preencha os dados e deixe que a nossa Inteligência Artificial gere um criativo profissional, harmonizado com a identidade visual da sua marca.
+            Crie anúncios profissionais usando nossos templates ou simplesmente melhore uma foto existente do seu produto de forma independente.
           </p>
         </div>
 
@@ -205,17 +237,60 @@ export default function Home() {
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
           {/* Left Panel: Inputs Form */}
           <div className="md:col-span-6 lg:col-span-7 bg-background border rounded-2xl p-5 sm:p-6 shadow-sm space-y-6">
-            <div className="space-y-1 pb-4 border-b border-muted">
-              <h2 className="text-lg font-bold tracking-tight">Configurações do Anúncio</h2>
-              <p className="text-xs text-muted-foreground">
-                Forneça os detalhes e personalize a aparência do post gerado.
-              </p>
+            <div className="space-y-4">
+              <div className="space-y-1 pb-4 border-b border-muted">
+                <h2 className="text-lg font-bold tracking-tight">Configurações do Criativo</h2>
+                <p className="text-xs text-muted-foreground">
+                  Escolha criar um post completo ou apenas melhorar a aparência visual de uma foto de produto.
+                </p>
+              </div>
+
+              {/* Tabs Selector */}
+              <div className="grid grid-cols-2 p-1 bg-muted/20 border rounded-xl">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveTab("create");
+                    setResult(undefined);
+                  }}
+                  className={`py-2 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                    activeTab === "create"
+                      ? "bg-background text-foreground shadow-sm"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  Criar Novo Post
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveTab("enhance");
+                    setResult(undefined);
+                  }}
+                  className={`py-2 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                    activeTab === "enhance"
+                      ? "bg-background text-foreground shadow-sm"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  Melhorar Imagem
+                </button>
+              </div>
             </div>
-            <PostForm
-              onSubmit={handleGenerate}
-              isLoading={isGenerating}
-              initialValues={savedFormValues}
-            />
+
+            {activeTab === "create" ? (
+              <PostForm
+                onSubmit={handleGenerate}
+                isLoading={isGenerating}
+                initialValues={savedFormValues}
+              />
+            ) : (
+              <EnhanceImageForm
+                onSubmit={handleEnhance}
+                isLoading={isGenerating}
+                initialValues={savedEnhanceValues}
+              />
+            )}
           </div>
 
           {/* Right Panel: Preview Area */}
@@ -224,11 +299,19 @@ export default function Home() {
               {/* Header inside Preview Box */}
               <div className="flex items-center justify-between pb-4 border-b border-muted mb-4">
                 <h2 className="text-sm font-bold tracking-tight uppercase text-muted-foreground">
-                  Preview do Post
+                  Preview do Resultado
                 </h2>
                 <div className="flex items-center gap-1 text-[11px] text-muted-foreground">
                   <HelpCircle className="size-3.5" />
-                  <span>1080 x 1080 (Instagram)</span>
+                  <span>
+                    {activeTab === "create"
+                      ? savedFormValues?.dimension === "3:4"
+                        ? "1080 x 1350 (Feed 3:4)"
+                        : savedFormValues?.dimension === "9:16"
+                        ? "1080 x 1920 (Stories 9:16)"
+                        : "1080 x 1080 (Feed 1:1)"
+                      : "1080 x 1080 (Melhorada)"}
+                  </span>
                 </div>
               </div>
 
@@ -243,8 +326,12 @@ export default function Home() {
                   onGenerateAgain={handleGenerateAgain}
                   onModifyPrompt={handleModifyPrompt}
                   isGenerating={isGenerating}
-                  dimension={savedFormValues?.dimension || "1:1"}
-                  productName={savedFormValues?.productName || (savedFormValues?.products && savedFormValues.products[0]?.name) || ""}
+                  dimension={activeTab === "create" ? (savedFormValues?.dimension || "1:1") : "1:1"}
+                  productName={
+                    activeTab === "create"
+                      ? (savedFormValues?.productName || (savedFormValues?.products && savedFormValues.products[0]?.name) || "")
+                      : "imagem-melhorada"
+                  }
                 />
               </div>
             </div>

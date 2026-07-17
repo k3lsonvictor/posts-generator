@@ -1,6 +1,6 @@
 "use server";
 
-import { generatePost, validateApiKey } from "@/services/openai";
+import { generatePost, validateApiKey, enhanceProductImage } from "@/services/openai";
 import { PostGenerationData, GeneratedPostResponse } from "@/types";
 import { TEMPLATES } from "@/lib/templates";
 
@@ -111,6 +111,45 @@ export async function generatePostAction(
     return {
       success: false,
       error: error.message || "Ocorreu um erro inesperado ao gerar o post.",
+    };
+  }
+}
+
+export async function enhanceImageAction(data: {
+  productImage: string;
+  instructions?: string;
+  primaryColor?: string;
+  secondaryColor?: string;
+}): Promise<ActionResponse<GeneratedPostResponse>> {
+  try {
+    if (!data.productImage) {
+      return { success: false, error: "A imagem do produto é obrigatória." };
+    }
+
+    const isKeyValid = await validateApiKey();
+    if (!isKeyValid) {
+      return {
+        success: false,
+        error: "A chave de API da OpenAI é inválida ou não foi configurada. Por favor, verifique suas variáveis de ambiente no servidor.",
+      };
+    }
+
+    const result = await enhanceProductImage(
+      data.productImage,
+      data.instructions,
+      data.primaryColor,
+      data.secondaryColor
+    );
+
+    return {
+      success: true,
+      data: result,
+    };
+  } catch (error: any) {
+    console.error("Erro na Server Action enhanceImageAction:", error);
+    return {
+      success: false,
+      error: error.message || "Ocorreu um erro inesperado ao melhorar a imagem.",
     };
   }
 }
