@@ -71,9 +71,9 @@ Garanta que o produto principal continue em destaque absoluto e não seja modifi
   prompt = prompt.replace("{{human_model_prompt}}", humanModelPrompt);
   let formatStr = "Formato quadrado 1080x1080.";
   if (data.dimension === "3:4") {
-    formatStr = "Formato retrato vertical 1080x1350 (proporção 3:4) para feed do Instagram. Centralize os elementos de design principais para que caibam perfeitamente na proporção 3:4 vertical.";
+    formatStr = "Proporção do design final: Retrato 3:4 (Feed do Instagram, 1080x1350). Como o tamanho de saída da imagem é obrigatoriamente um quadrado de 1024x1024 pixels, você DEVE concentrar e alinhar absolutamente TODOS os elementos do design (textos de títulos, slogans, preços, ofertas, logotipos, o produto principal e o botão de CTA) estritamente dentro da faixa central de 768 pixels de largura (deixando as faixas laterais esquerda e direita de 128 pixels de largura limpas, contendo apenas a extensão da cor de fundo sólida). Qualquer elemento importante fora da faixa central de 768px será cortado e perdido.";
   } else if (data.dimension === "9:16") {
-    formatStr = "Formato vertical 1080x1920 (proporção 9:16) ideal para Stories do Instagram. O design e o layout devem se estender verticalmente para preencher toda a tela vertical.";
+    formatStr = "Proporção do design final: Stories/Vertical 9:16 (Stories do Instagram, 1080x1920). Como o tamanho de saída da imagem é obrigatoriamente um quadrado de 1024x1024 pixels, você DEVE concentrar e alinhar absolutamente TODOS os elementos do design (textos de títulos, slogans, preços, ofertas, logotipos, o produto principal e o botão de CTA) estritamente dentro da faixa central estreita de 576 pixels de largura (deixando as faixas laterais esquerda e direita de 224 pixels de largura limpas, contendo apenas a extensão da cor de fundo sólida). Qualquer elemento importante fora da faixa central estreita de 576px será cortado e perdido.";
   }
   prompt = prompt.replace("• Formato quadrado 1080x1080.", `• ${formatStr}`);
 
