@@ -10,13 +10,20 @@ interface ImageUploaderProps {
   maxImages: number;
 }
 
-export function ImageUploader({ value = [], onChange, maxImages }: ImageUploaderProps) {
+export function ImageUploader({ value, onChange, maxImages }: ImageUploaderProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isDragActive, setIsDragActive] = useState(false);
 
+  // Normalize value to always be a string array
+  const normalizedValue = Array.isArray(value)
+    ? value
+    : typeof value === "string" && value
+    ? [value]
+    : [];
+
   const processFiles = (files: FileList | File[]) => {
     const validTypes = ["image/jpeg", "image/png", "image/webp"];
-    const currentImages = value;
+    const currentImages = normalizedValue;
     const remainingSlots = maxImages - currentImages.length;
 
     if (remainingSlots <= 0) {
@@ -88,7 +95,7 @@ export function ImageUploader({ value = [], onChange, maxImages }: ImageUploader
   };
 
   const handleRemove = (index: number) => {
-    const newList = value.filter((_, i) => i !== index);
+    const newList = normalizedValue.filter((_, i) => i !== index);
     onChange(newList);
     if (fileInputRef.current) {
       fileInputRef.current.value = "";
@@ -107,9 +114,9 @@ export function ImageUploader({ value = [], onChange, maxImages }: ImageUploader
         className="hidden"
       />
 
-      {value.length > 0 ? (
+      {normalizedValue.length > 0 ? (
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 p-4 border border-muted/60 bg-muted/5 rounded-xl">
-          {value.map((imgBase64, index) => (
+          {normalizedValue.map((imgBase64, index) => (
             <div
               key={index}
               className="relative aspect-square rounded-lg overflow-hidden border bg-stone-100 dark:bg-stone-900 group shadow-sm"
@@ -135,7 +142,7 @@ export function ImageUploader({ value = [], onChange, maxImages }: ImageUploader
             </div>
           ))}
 
-          {value.length < maxImages && (
+          {normalizedValue.length < maxImages && (
             <label
               htmlFor="product-image-upload"
               onDragEnter={handleDrag}
@@ -150,7 +157,7 @@ export function ImageUploader({ value = [], onChange, maxImages }: ImageUploader
             >
               <UploadCloud className="size-5 text-primary mb-1" />
               <span className="text-[10px] font-medium text-center px-1">
-                Adicionar ({value.length}/{maxImages})
+                Adicionar ({normalizedValue.length}/{maxImages})
               </span>
             </label>
           )}

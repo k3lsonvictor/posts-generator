@@ -10,6 +10,81 @@ import { LoadingOverlay } from "@/components/LoadingOverlay";
 import { generatePostAction } from "@/app/actions/generate";
 import { GeneratedPostResponse } from "@/types";
 
+async function combineImagesIntoGrid(images: string[]): Promise<string> {
+  if (images.length <= 1) return images[0] || "";
+
+  return new Promise((resolve) => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 1024;
+    canvas.height = 1024;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) {
+      resolve(images[0]);
+      return;
+    }
+
+    // Fill background with a clean white
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, 1024, 1024);
+
+    const loadedImages: HTMLImageElement[] = [];
+    let loadedCount = 0;
+
+    images.forEach((src, index) => {
+      const img = new window.Image();
+      img.onload = () => {
+        loadedImages[index] = img;
+        loadedCount++;
+        if (loadedCount === images.length) {
+          const count = images.length;
+          let cols = 1;
+          let rows = 1;
+
+          if (count === 2) {
+            cols = 2; rows = 1;
+          } else if (count <= 4) {
+            cols = 2; rows = 2;
+          } else {
+            cols = 3; rows = 2;
+          }
+
+          const cellWidth = 1024 / cols;
+          const cellHeight = 1024 / rows;
+
+          for (let i = 0; i < count; i++) {
+            const col = i % cols;
+            const row = Math.floor(i / cols);
+            const x = col * cellWidth;
+            const y = row * cellHeight;
+
+            const curImg = loadedImages[i];
+            if (!curImg) continue;
+
+            const imgWidth = curImg.width;
+            const imgHeight = curImg.height;
+            const ratio = Math.min(cellWidth / imgWidth, cellHeight / imgHeight) * 0.9; // 90% size for padding
+            const drawWidth = imgWidth * ratio;
+            const drawHeight = imgHeight * ratio;
+            const drawX = x + (cellWidth - drawWidth) / 2;
+            const drawY = y + (cellHeight - drawHeight) / 2;
+
+            ctx.drawImage(curImg, drawX, drawY, drawWidth, drawHeight);
+          }
+
+          resolve(canvas.toDataURL("image/png"));
+        }
+      };
+      img.onerror = () => {
+        loadedCount++;
+        if (loadedCount === images.length) {
+          resolve(images[0]);
+        }
+      };
+      img.src = src;
+    });
+  });
+}
+
 export default function Home() {
   const [isGenerating, setIsGenerating] = useState(false);
   const [result, setResult] = useState<GeneratedPostResponse | undefined>(undefined);
@@ -21,17 +96,28 @@ export default function Home() {
     setSavedFormValues(data);
 
     try {
+      let imagesToSend = [...data.productImages];
+      if (imagesToSend.length > 1) {
+        try {
+          const combined = await combineImagesIntoGrid(imagesToSend);
+          imagesToSend[0] = combined; // Replace first element with the combined grid image
+        } catch (e) {
+          console.error("Erro ao combinar imagens no grid:", e);
+        }
+      }
+
       const response = await generatePostAction({
-        productImages: data.productImages,
-        productName: data.productName,
-        description: data.description,
-        price: data.price,
+        productImages: JSON.stringify(imagesToSend),
+        productName: data.productName || (data.products && data.products[0]?.name) || "",
+        description: data.description || (data.products && data.products[0]?.description) || "",
+        price: data.price || (data.products && data.products[0]?.price) || "",
         primaryColor: data.primaryColor,
         secondaryColor: data.secondaryColor,
         cta: data.cta,
         templateId: data.templateId,
         hasHumanModel: data.hasHumanModel,
         humanModelGender: data.humanModelGender,
+        products: data.products,
       });
 
       if (response.success && response.data) {

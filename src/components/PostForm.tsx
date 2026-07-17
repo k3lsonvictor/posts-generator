@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Image from "next/image";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -24,15 +25,22 @@ import {
 
 export const postFormSchema = z.object({
   productImages: z.array(z.string()).min(1, "A foto do produto é obrigatória."),
-  productName: z.string().min(2, "O nome do produto deve ter pelo menos 2 caracteres."),
-  description: z.string().min(5, "A descrição deve ter pelo menos 5 caracteres."),
-  price: z.string().min(1, "O preço é obrigatório."),
+  productName: z.string().optional(),
+  description: z.string().optional(),
+  price: z.string().optional(),
   primaryColor: z.string().regex(/^#[0-9A-F]{6}$/i, "Formato de cor inválido (HEX)."),
   secondaryColor: z.string().regex(/^#[0-9A-F]{6}$/i, "Formato de cor inválido (HEX)."),
   cta: z.string().min(2, "O CTA deve ter pelo menos 2 caracteres."),
   templateId: z.string().min(1, "Selecione um template."),
   hasHumanModel: z.boolean(),
   humanModelGender: z.enum(["man", "woman"]).optional(),
+  products: z.array(
+    z.object({
+      name: z.string().min(2, "O nome deve ter pelo menos 2 caracteres."),
+      price: z.string().min(1, "O preço é obrigatório."),
+      description: z.string().min(5, "A descrição deve ter pelo menos 5 caracteres."),
+    })
+  ).optional(),
 }).superRefine((data, ctx) => {
   const template = TEMPLATES.find((t) => t.id === data.templateId);
   const category = template?.category || "Produto";
@@ -49,6 +57,65 @@ export const postFormSchema = z.object({
       message: `Para o template selecionado (${category}), o máximo de fotos permitido é ${max}.`,
       path: ["productImages"],
     });
+  }
+
+  const showMultipleProducts = (category === "Promoção" || category === "Datas") && data.productImages.length > 1;
+
+  if (showMultipleProducts) {
+    if (!data.products || data.products.length !== data.productImages.length) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Informações de todos os produtos são obrigatórias.",
+        path: ["products"],
+      });
+      return;
+    }
+    
+    data.products.forEach((prod, index) => {
+      if (!prod.name || prod.name.trim().length < 2) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "O nome do produto deve ter pelo menos 2 caracteres.",
+          path: ["products", index, "name"],
+        });
+      }
+      if (!prod.price || !prod.price.trim()) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "O preço é obrigatório.",
+          path: ["products", index, "price"],
+        });
+      }
+      if (!prod.description || prod.description.trim().length < 5) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "A descrição deve ter pelo menos 5 caracteres.",
+          path: ["products", index, "description"],
+        });
+      }
+    });
+  } else {
+    if (!data.productName || data.productName.trim().length < 2) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "O nome do produto deve ter pelo menos 2 caracteres.",
+        path: ["productName"],
+      });
+    }
+    if (!data.price || !data.price.trim()) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "O preço é obrigatório.",
+        path: ["price"],
+      });
+    }
+    if (!data.description || data.description.trim().length < 5) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "A descrição deve ter pelo menos 5 caracteres.",
+        path: ["description"],
+      });
+    }
   }
 });
 
@@ -71,6 +138,7 @@ const DEFAULT_VALUES: PostFormValues = {
   templateId: "minimalist",
   hasHumanModel: false,
   humanModelGender: "woman",
+  products: [],
 };
 
 export function PostForm({ onSubmit, isLoading, initialValues }: PostFormProps) {
@@ -81,6 +149,7 @@ export function PostForm({ onSubmit, isLoading, initialValues }: PostFormProps) 
     formState: { errors },
     watch,
     setValue,
+    getValues,
   } = useForm<PostFormValues>({
     resolver: zodResolver(postFormSchema),
     defaultValues: { ...DEFAULT_VALUES, ...initialValues },
@@ -89,7 +158,14 @@ export function PostForm({ onSubmit, isLoading, initialValues }: PostFormProps) 
 
   const hasHumanModel = watch("hasHumanModel");
   const templateId = watch("templateId");
-  const productImages = watch("productImages");
+  const rawProductImages = watch("productImages");
+
+  // Normalize productImages to always be an array of strings
+  const productImages = Array.isArray(rawProductImages)
+    ? rawProductImages
+    : typeof rawProductImages === "string" && rawProductImages
+    ? [rawProductImages]
+    : [];
 
   React.useEffect(() => {
     if (!templateId) return;
@@ -102,10 +178,37 @@ export function PostForm({ onSubmit, isLoading, initialValues }: PostFormProps) 
       max = 3;
     }
 
-    if (productImages && productImages.length > max) {
-      setValue("productImages", productImages.slice(0, max));
+    if (typeof rawProductImages === "string" && rawProductImages) {
+      setValue("productImages", [rawProductImages]);
+    } else if (Array.isArray(rawProductImages) && rawProductImages.length > max) {
+      setValue("productImages", rawProductImages.slice(0, max));
     }
-  }, [templateId, productImages, setValue]);
+  }, [templateId, rawProductImages, setValue]);
+
+  React.useEffect(() => {
+    if (!templateId) return;
+    const selectedTemplate = TEMPLATES.find((t) => t.id === templateId);
+    const category = selectedTemplate?.category || "Produto";
+    
+    const showMultipleProducts = (category === "Promoção" || category === "Datas") && productImages.length > 1;
+    
+    if (showMultipleProducts) {
+      const currentProducts = getValues("products") || [];
+      const currentLen = currentProducts.length;
+      const targetLen = productImages.length;
+      if (currentLen !== targetLen) {
+        const newProducts = Array.from({ length: targetLen }, (_, i) => {
+          return currentProducts[i] || { name: "", price: "", description: "" };
+        });
+        setValue("products", newProducts, { shouldValidate: true });
+      }
+    } else {
+      const currentProducts = getValues("products") || [];
+      if (currentProducts.length > 0) {
+        setValue("products", [], { shouldValidate: true });
+      }
+    }
+  }, [templateId, productImages, setValue, getValues]);
 
   const selectedTemplate = TEMPLATES.find((t) => t.id === templateId);
   const category = selectedTemplate?.category || "Produto";
@@ -115,6 +218,8 @@ export function PostForm({ onSubmit, isLoading, initialValues }: PostFormProps) 
   } else if (category === "Datas") {
     maxImages = 3;
   }
+
+  const showMultipleProducts = (category === "Promoção" || category === "Datas") && productImages.length > 1;
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
@@ -167,52 +272,140 @@ export function PostForm({ onSubmit, isLoading, initialValues }: PostFormProps) 
 
         <Card className="border border-muted/60 bg-muted/10 shadow-none">
           <CardContent className="p-4 space-y-4">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {/* Product Name */}
-              <div className="space-y-1.5">
-                <Label htmlFor="productName" className="text-xs font-medium">Nome do Produto</Label>
-                <Input
-                  id="productName"
-                  placeholder="Ex: Tênis Runner Air"
-                  className="h-9 text-sm"
-                  disabled={isLoading}
-                  {...register("productName")}
-                />
-                {errors.productName && (
-                  <p className="text-xs font-semibold text-destructive">{errors.productName.message}</p>
+            {showMultipleProducts ? (
+              <div className="space-y-4">
+                {productImages.map((imgBase64, index) => {
+                  const prodError = errors.products?.[index] as any;
+                  return (
+                    <Card key={index} className="border border-muted bg-muted/5 shadow-none overflow-hidden">
+                      <CardContent className="p-4 flex gap-4 flex-col sm:flex-row items-start">
+                        {/* Thumbnail */}
+                        <div className="relative size-16 rounded-lg overflow-hidden border bg-stone-100 dark:bg-stone-900 shrink-0 self-center sm:self-start">
+                          <Image
+                            src={imgBase64}
+                            alt={`Produto ${index + 1}`}
+                            fill
+                            className="object-contain p-1"
+                            unoptimized
+                          />
+                          <div className="absolute bottom-0 right-0 bg-black/60 text-[9px] text-white px-1 py-0.5 rounded font-mono">
+                            #{index + 1}
+                          </div>
+                        </div>
+
+                        {/* Inputs */}
+                        <div className="flex-1 w-full space-y-3">
+                          <div className="text-xs font-semibold text-muted-foreground uppercase flex items-center gap-1">
+                            <span>Produto {index + 1}</span>
+                          </div>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div className="space-y-1">
+                              <Label htmlFor={`products.${index}.name`} className="text-[11px] font-medium text-muted-foreground">
+                                Nome do Produto
+                              </Label>
+                              <Input
+                                id={`products.${index}.name`}
+                                placeholder="Ex: Tênis Runner Air"
+                                className="h-8 text-xs"
+                                disabled={isLoading}
+                                {...register(`products.${index}.name` as const)}
+                              />
+                              {prodError?.name && (
+                                <p className="text-[10px] font-semibold text-destructive">{prodError.name.message}</p>
+                              )}
+                            </div>
+
+                            <div className="space-y-1">
+                              <Label htmlFor={`products.${index}.price`} className="text-[11px] font-medium text-muted-foreground">
+                                Preço
+                              </Label>
+                              <Input
+                                id={`products.${index}.price`}
+                                placeholder="Ex: R$ 299,90"
+                                className="h-8 text-xs"
+                                disabled={isLoading}
+                                {...register(`products.${index}.price` as const)}
+                              />
+                              {prodError?.price && (
+                                <p className="text-[10px] font-semibold text-destructive">{prodError.price.message}</p>
+                              )}
+                            </div>
+                          </div>
+
+                          <div className="space-y-1">
+                            <Label htmlFor={`products.${index}.description`} className="text-[11px] font-medium text-muted-foreground">
+                              Descrição da Oferta
+                            </Label>
+                            <Textarea
+                              id={`products.${index}.description`}
+                              placeholder="Ex: Conforto extremo e design anatômico."
+                              className="min-h-[50px] text-xs resize-none py-1.5"
+                              disabled={isLoading}
+                              {...register(`products.${index}.description` as const)}
+                            />
+                            {prodError?.description && (
+                              <p className="text-[10px] font-semibold text-destructive">{prodError.description.message}</p>
+                            )}
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  );
+                })}
+                {errors.products && typeof errors.products.message === "string" && (
+                  <p className="text-xs font-semibold text-destructive">{errors.products.message}</p>
                 )}
               </div>
+            ) : (
+              <div className="space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {/* Product Name */}
+                  <div className="space-y-1.5">
+                    <Label htmlFor="productName" className="text-xs font-medium">Nome do Produto</Label>
+                    <Input
+                      id="productName"
+                      placeholder="Ex: Tênis Runner Air"
+                      className="h-9 text-sm"
+                      disabled={isLoading}
+                      {...register("productName")}
+                    />
+                    {errors.productName && (
+                      <p className="text-xs font-semibold text-destructive">{errors.productName.message}</p>
+                    )}
+                  </div>
 
-              {/* Price */}
-              <div className="space-y-1.5">
-                <Label htmlFor="price" className="text-xs font-medium">Preço</Label>
-                <Input
-                  id="price"
-                  placeholder="Ex: R$ 299,90"
-                  className="h-9 text-sm"
-                  disabled={isLoading}
-                  {...register("price")}
-                />
-                {errors.price && (
-                  <p className="text-xs font-semibold text-destructive">{errors.price.message}</p>
-                )}
+                  {/* Price */}
+                  <div className="space-y-1.5">
+                    <Label htmlFor="price" className="text-xs font-medium">Preço</Label>
+                    <Input
+                      id="price"
+                      placeholder="Ex: R$ 299,90"
+                      className="h-9 text-sm"
+                      disabled={isLoading}
+                      {...register("price")}
+                    />
+                    {errors.price && (
+                      <p className="text-xs font-semibold text-destructive">{errors.price.message}</p>
+                    )}
+                  </div>
+                </div>
+
+                {/* Description */}
+                <div className="space-y-1.5">
+                  <Label htmlFor="description" className="text-xs font-medium">Descrição da Oferta</Label>
+                  <Textarea
+                    id="description"
+                    placeholder="Ex: Conforto extremo e design anatômico para suas corridas diárias."
+                    className="min-h-[70px] text-sm resize-none"
+                    disabled={isLoading}
+                    {...register("description")}
+                  />
+                  {errors.description && (
+                    <p className="text-xs font-semibold text-destructive">{errors.description.message}</p>
+                  )}
+                </div>
               </div>
-            </div>
-
-            {/* Description */}
-            <div className="space-y-1.5">
-              <Label htmlFor="description" className="text-xs font-medium">Descrição da Oferta</Label>
-              <Textarea
-                id="description"
-                placeholder="Ex: Conforto extremo e design anatômico para suas corridas diárias."
-                className="min-h-[70px] text-sm resize-none"
-                disabled={isLoading}
-                {...register("description")}
-              />
-              {errors.description && (
-                <p className="text-xs font-semibold text-destructive">{errors.description.message}</p>
-              )}
-            </div>
+            )}
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {/* Brand Colors */}

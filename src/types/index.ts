@@ -9,8 +9,14 @@ export interface Template {
   previewColor: string; // Used for UI display, e.g. "bg-white border" or "bg-slate-900 text-white"
 }
 
+export interface ProductInfo {
+  name: string;
+  price: string;
+  description: string;
+}
+
 export interface PostGenerationData {
-  productImages: string[]; // Array of base64 strings of the uploaded product photos
+  productImages: string; // JSON string of array of base64 strings of the uploaded product photos
   productName: string;
   description: string;
   price: string;
@@ -20,6 +26,7 @@ export interface PostGenerationData {
   templateId: string;
   hasHumanModel: boolean;
   humanModelGender?: "man" | "woman";
+  products?: ProductInfo[];
 }
 
 export interface GeneratedPostResponse {

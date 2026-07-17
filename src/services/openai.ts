@@ -126,6 +126,27 @@ export async function editImage(prompt: string, base64Image: string): Promise<st
  */
 export async function generatePost(data: PostGenerationData): Promise<GeneratedPostResponse> {
   try {
+    let images: string[] = [];
+    try {
+      images = JSON.parse(data.productImages);
+    } catch (e) {
+      throw new Error("Formato de imagens inválido.");
+    }
+
+    let productDesc = images.length > 1
+      ? "Use os produtos das imagens enviadas como os produtos principais na composição."
+      : "Use o produto da imagem enviada (image) como o produto principal.";
+
+    if (data.products && data.products.length > 0) {
+      productDesc += "\n\nLista detalhada de cada produto a ser incluído no post:\n" +
+        data.products.map((p, idx) => {
+          return `Produto #${idx + 1}:
+- Nome: ${p.name}
+- Preço: ${p.price}
+- Descrição da Oferta: ${p.description}`;
+        }).join("\n\n");
+    }
+
     // 1. Build the final structured prompt for Image Generation
     const finalPrompt = generatePrompt(
       {
@@ -139,15 +160,13 @@ export async function generatePost(data: PostGenerationData): Promise<GeneratedP
         hasHumanModel: data.hasHumanModel,
         humanModelGender: data.humanModelGender,
       },
-      data.productImages.length > 1
-        ? "Use os produtos das imagens enviadas como os produtos principais na composição."
-        : "Use o produto da imagem enviada (image) como o produto principal."
+      productDesc
     );
 
     console.log("Prompt gerado para a edição da imagem:\n", finalPrompt);
 
     // 2. Generate the image using editImage
-    const imageUrl = await editImage(finalPrompt, data.productImages[0]);
+    const imageUrl = await editImage(finalPrompt, images[0]);
 
     return {
       imageUrl,

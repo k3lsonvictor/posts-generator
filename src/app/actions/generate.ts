@@ -15,17 +15,18 @@ export async function generatePostAction(
 ): Promise<ActionResponse<GeneratedPostResponse>> {
   try {
     // 1. Basic validation of inputs on server side
-    if (!data.productImages || data.productImages.length === 0) {
+    if (!data.productImages) {
       return { success: false, error: "A imagem do produto é obrigatória." };
     }
-    if (!data.productName.trim()) {
-      return { success: false, error: "O nome do produto é obrigatório." };
+    let productImages: string[] = [];
+    try {
+      productImages = JSON.parse(data.productImages);
+    } catch (e) {
+      return { success: false, error: "Formato de imagem inválido." };
     }
-    if (!data.description.trim()) {
-      return { success: false, error: "A descrição do produto é obrigatória." };
-    }
-    if (!data.price.trim()) {
-      return { success: false, error: "O preço do produto é obrigatório." };
+
+    if (!productImages || productImages.length === 0) {
+      return { success: false, error: "A imagem do produto é obrigatória." };
     }
     if (!data.cta.trim()) {
       return { success: false, error: "O CTA é obrigatório." };
@@ -49,11 +50,40 @@ export async function generatePostAction(
       max = 3;
     }
 
-    if (data.productImages.length < min || data.productImages.length > max) {
+    if (productImages.length < min || productImages.length > max) {
       return {
         success: false,
         error: `Número de imagens inválido para o template selecionado (${category}). Permitido de ${min} a ${max}.`,
       };
+    }
+
+    const showMultipleProducts = (category === "Promoção" || category === "Datas") && productImages.length > 1;
+
+    if (showMultipleProducts) {
+      if (!data.products || data.products.length !== productImages.length) {
+        return { success: false, error: "Informações de todos os produtos são obrigatórias." };
+      }
+      for (const prod of data.products) {
+        if (!prod.name || prod.name.trim().length < 2) {
+          return { success: false, error: "O nome de cada produto deve ter pelo menos 2 caracteres." };
+        }
+        if (!prod.price || !prod.price.trim()) {
+          return { success: false, error: "O preço de cada produto é obrigatório." };
+        }
+        if (!prod.description || prod.description.trim().length < 5) {
+          return { success: false, error: "A descrição de cada produto deve ter pelo menos 5 caracteres." };
+        }
+      }
+    } else {
+      if (!data.productName || !data.productName.trim()) {
+        return { success: false, error: "O nome do produto é obrigatório." };
+      }
+      if (!data.description || !data.description.trim()) {
+        return { success: false, error: "A descrição do produto é obrigatória." };
+      }
+      if (!data.price || !data.price.trim()) {
+        return { success: false, error: "O preço do produto é obrigatório." };
+      }
     }
 
     // 2. Validate API key presence
