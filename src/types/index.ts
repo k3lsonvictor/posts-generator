@@ -15,6 +15,8 @@ export interface PostGenerationData {
   secondaryColor: string;
   cta: string;
   templateId: string;
+  hasHumanModel: boolean;
+  humanModelGender?: "man" | "woman";
 }
 
 export interface GeneratedPostResponse {

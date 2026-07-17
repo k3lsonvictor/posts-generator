@@ -13,6 +13,13 @@ import { ImageUploader } from "./ImageUploader";
 import { TemplateSelector } from "./TemplateSelector";
 import { ColorPicker } from "./ColorPicker";
 import { GenerateButton } from "./GenerateButton";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 export const postFormSchema = z.object({
   productImage: z.string().min(1, "A foto do produto é obrigatória."),
@@ -23,6 +30,8 @@ export const postFormSchema = z.object({
   secondaryColor: z.string().regex(/^#[0-9A-F]{6}$/i, "Formato de cor inválido (HEX)."),
   cta: z.string().min(2, "O CTA deve ter pelo menos 2 caracteres."),
   templateId: z.string().min(1, "Selecione um template."),
+  hasHumanModel: z.boolean(),
+  humanModelGender: z.enum(["man", "woman"]).optional(),
 });
 
 export type PostFormValues = z.infer<typeof postFormSchema>;
@@ -42,6 +51,8 @@ const DEFAULT_VALUES: PostFormValues = {
   secondaryColor: "#f59e0b", // Amber 500
   cta: "Compre agora",
   templateId: "minimalist",
+  hasHumanModel: false,
+  humanModelGender: "woman",
 };
 
 export function PostForm({ onSubmit, isLoading, initialValues }: PostFormProps) {
@@ -49,13 +60,15 @@ export function PostForm({ onSubmit, isLoading, initialValues }: PostFormProps) 
     register,
     handleSubmit,
     control,
-    formState: { errors, isValid },
-    setValue,
+    formState: { errors },
+    watch,
   } = useForm<PostFormValues>({
     resolver: zodResolver(postFormSchema),
     defaultValues: { ...DEFAULT_VALUES, ...initialValues },
     mode: "onChange",
   });
+
+  const hasHumanModel = watch("hasHumanModel");
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
@@ -180,6 +193,60 @@ export function PostForm({ onSubmit, isLoading, initialValues }: PostFormProps) 
               />
             </div>
 
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {/* Modelo Humano */}
+              <div className="space-y-1.5">
+                <Label className="text-xs font-medium">Modelo Humano</Label>
+                <Controller
+                  name="hasHumanModel"
+                  control={control}
+                  render={({ field }) => (
+                    <Select
+                      value={field.value ? "true" : "false"}
+                      onValueChange={(val) => field.onChange(val === "true")}
+                      disabled={isLoading}
+                    >
+                      <SelectTrigger className="w-full text-sm h-9">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="false">Não adicionar modelo</SelectItem>
+                        <SelectItem value="true">Adicionar modelo humano</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  )}
+                />
+              </div>
+
+              {/* Gênero do Modelo */}
+              {hasHumanModel ? (
+                <div className="space-y-1.5 animate-in fade-in slide-in-from-top-1 duration-200">
+                  <Label className="text-xs font-medium">Gênero do Modelo</Label>
+                  <Controller
+                    name="humanModelGender"
+                    control={control}
+                    render={({ field }) => (
+                      <Select
+                        value={field.value || "woman"}
+                        onValueChange={field.onChange}
+                        disabled={isLoading}
+                      >
+                        <SelectTrigger className="w-full text-sm h-9">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="woman">Feminino (Mulher)</SelectItem>
+                          <SelectItem value="man">Masculino (Homem)</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    )}
+                  />
+                </div>
+              ) : (
+                <div className="hidden sm:block" />
+              )}
+            </div>
+
             {/* CTA */}
             <div className="space-y-1.5">
               <Label htmlFor="cta" className="text-xs font-medium">CTA (Chamada para Ação)</Label>
@@ -200,7 +267,7 @@ export function PostForm({ onSubmit, isLoading, initialValues }: PostFormProps) 
 
       {/* Step 4: Submission */}
       <div className="pt-2">
-        <GenerateButton isLoading={isLoading} disabled={!isValid} />
+        <GenerateButton isLoading={isLoading} />
       </div>
     </form>
   );

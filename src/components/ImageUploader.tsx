@@ -2,7 +2,7 @@
 
 import React, { useRef, useState } from "react";
 import Image from "next/image";
-import { UploadCloud, Trash2, Image as ImageIcon } from "lucide-react";
+import { UploadCloud, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 interface ImageUploaderProps {
@@ -77,29 +77,19 @@ export function ImageUploader({ value, onChange }: ImageUploaderProps) {
 
   return (
     <div className="space-y-2">
-      <div
-        onClick={() => !value && fileInputRef.current?.click()}
-        onDragEnter={handleDrag}
-        onDragOver={handleDrag}
-        onDragLeave={handleDrag}
-        onDrop={handleDrop}
-        className={`relative flex flex-col items-center justify-center border-2 border-dashed rounded-xl p-6 transition-all min-h-[180px] ${
-          value
-            ? "border-emerald-500/30 bg-emerald-500/5 dark:bg-emerald-500/2"
-            : isDragActive
-            ? "border-primary bg-primary/10 scale-[0.99]"
-            : "border-muted-foreground/20 hover:border-primary/50 hover:bg-muted/50 cursor-pointer"
-        }`}
-      >
-        <input
-          type="file"
-          ref={fileInputRef}
-          onChange={handleFileChange}
-          accept=".jpg,.jpeg,.png,.webp"
-          className="hidden"
-        />
+      <input
+        type="file"
+        id="product-image-upload"
+        ref={fileInputRef}
+        onChange={handleFileChange}
+        accept=".jpg,.jpeg,.png,.webp"
+        className="hidden"
+      />
 
-        {value ? (
+      {value ? (
+        <div
+          className="relative flex flex-col items-center justify-center border-2 border-dashed rounded-xl p-6 transition-all min-h-[180px] border-emerald-500/30 bg-emerald-500/5 dark:bg-emerald-500/2"
+        >
           <div className="relative w-full flex flex-col items-center gap-3">
             <div className="relative w-32 h-32 rounded-lg overflow-hidden border bg-stone-100 shadow-sm">
               <Image
@@ -126,7 +116,20 @@ export function ImageUploader({ value, onChange }: ImageUploaderProps) {
               </Button>
             </div>
           </div>
-        ) : (
+        </div>
+      ) : (
+        <label
+          htmlFor="product-image-upload"
+          onDragEnter={handleDrag}
+          onDragOver={handleDrag}
+          onDragLeave={handleDrag}
+          onDrop={handleDrop}
+          className={`relative flex flex-col items-center justify-center border-2 border-dashed rounded-xl p-6 transition-all min-h-[180px] ${
+            isDragActive
+              ? "border-primary bg-primary/10 scale-[0.99]"
+              : "border-muted-foreground/20 hover:border-primary/50 hover:bg-muted/50 cursor-pointer"
+          }`}
+        >
           <div className="flex flex-col items-center text-center space-y-2">
             <div className="p-3 bg-muted rounded-full text-muted-foreground">
               <UploadCloud className="size-6 text-primary" />
@@ -140,8 +143,8 @@ export function ImageUploader({ value, onChange }: ImageUploaderProps) {
               </p>
             </div>
           </div>
-        )}
-      </div>
+        </label>
+      )}
     </div>
   );
 }

@@ -30,6 +30,8 @@ export default function Home() {
         secondaryColor: data.secondaryColor,
         cta: data.cta,
         templateId: data.templateId,
+        hasHumanModel: data.hasHumanModel,
+        humanModelGender: data.humanModelGender,
       });
 
       if (response.success && response.data) {
@@ -38,7 +40,7 @@ export default function Home() {
       } else {
         toast.error(response.error || "Falha ao gerar o post.");
       }
-    } catch (error: any) {
+    } catch (error) {
       console.error(error);
       toast.error("Ocorreu um erro ao processar a geração do post.");
     } finally {

@@ -53,6 +53,15 @@ export function generatePrompt(
   prompt = prompt.replace("{{secondary_color}}", data.secondaryColor);
   prompt = prompt.replace("{{product_description}}", productDescription);
 
+  let humanModelPrompt = "";
+  if (data.hasHumanModel) {
+    const genderStr = data.humanModelGender === "woman" ? "feminino (mulher)" : "masculino (homem)";
+    humanModelPrompt = `Adicione um modelo humano ${genderStr} interagindo de forma natural e profissional com o produto (por exemplo, segurando, usando ou posicionado ao lado do produto). Garanta que o produto principal continue em destaque absoluto e não seja modificado ou obstruído.`;
+  } else {
+    humanModelPrompt = "Não adicione nenhum modelo humano (pessoas, homens ou mulheres) na imagem. O foco visual deve ser puramente no produto.";
+  }
+  prompt = prompt.replace("{{human_model_prompt}}", humanModelPrompt);
+
   return prompt;
 }
 
@@ -119,6 +128,8 @@ export async function generatePost(data: PostGenerationData): Promise<GeneratedP
         secondaryColor: data.secondaryColor,
         cta: data.cta,
         templateId: data.templateId,
+        hasHumanModel: data.hasHumanModel,
+        humanModelGender: data.humanModelGender,
       },
       "Use o produto da imagem enviada (image) como o produto principal."
     );
