@@ -13,6 +13,106 @@ import { GeneratedPostResponse } from "@/types";
 import { createClient } from "@/lib/supabase/client";
 import { User } from "@supabase/supabase-js";
 
+async function overlayLogoOnPost(
+  postImageUrl: string,
+  logoUrl: string,
+  dimension: "1:1" | "3:4" | "9:16",
+  position: "top-left" | "top-center" | "top-right" | "bottom-left" | "bottom-center" | "bottom-right" = "top-center"
+): Promise<string> {
+  console.log(`[overlayLogoOnPost] Iniciado. Dimensão: ${dimension}, Posição: ${position}`);
+  if (!logoUrl) {
+    console.log("[overlayLogoOnPost] Sem URL de logo definida.");
+    return postImageUrl;
+  }
+
+  // Correct potential case-mismatch in bucket name (LOGOS -> logos) for existing databases
+  const correctedLogoUrl = logoUrl.replace(/\/LOGOS\//g, "/logos/");
+  console.log("[overlayLogoOnPost] URL da logo corrigida:", correctedLogoUrl);
+
+  return new Promise((resolve) => {
+    const postImg = new window.Image();
+    postImg.crossOrigin = "anonymous";
+    postImg.onload = () => {
+      console.log("[overlayLogoOnPost] Imagem do post carregada com sucesso.");
+      const logoImg = new window.Image();
+      logoImg.crossOrigin = "anonymous";
+      logoImg.onload = () => {
+        console.log("[overlayLogoOnPost] Logo carregada com sucesso. Iniciando desenho no canvas.");
+        const canvas = document.createElement("canvas");
+        canvas.width = 1024;
+        canvas.height = 1024;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) {
+          console.error("[overlayLogoOnPost] Falha ao obter contexto 2D do canvas.");
+          resolve(postImageUrl);
+          return;
+        }
+
+        // Draw generated post image
+        ctx.drawImage(postImg, 0, 0, 1024, 1024);
+
+        // Determine size: max width of 140px, keeping ratio
+        const maxLogoWidth = 140;
+        const scale = Math.min(maxLogoWidth / logoImg.width, 1);
+        const logoWidth = logoImg.width * scale;
+        const logoHeight = logoImg.height * scale;
+
+        // Calculate horizontal bounds of the visible area
+        let startX = 0;
+        let visibleWidth = 1024;
+
+        if (dimension === "3:4") {
+          startX = 128;
+          visibleWidth = 768;
+        } else if (dimension === "9:16") {
+          startX = 224;
+          visibleWidth = 576;
+        }
+
+        const marginX = (dimension === "1:1") ? 40 : 24;
+        const marginY = (dimension === "1:1") ? 40 : 24;
+
+        let x = startX + marginX;
+        let y = marginY;
+
+        // Calculate x based on horizontal alignment
+        if (position === "top-center" || position === "bottom-center") {
+          x = startX + (visibleWidth / 2) - (logoWidth / 2);
+        } else if (position === "top-right" || position === "bottom-right") {
+          x = startX + visibleWidth - logoWidth - marginX;
+        }
+
+        // Calculate y based on vertical alignment
+        if (position.startsWith("bottom")) {
+          y = 1024 - logoHeight - marginY;
+        }
+
+        console.log(`[overlayLogoOnPost] Desenhando logo em x=${x}, y=${y}. Tamanho da logo=${logoWidth}x${logoHeight}`);
+        ctx.drawImage(logoImg, x, y, logoWidth, logoHeight);
+        resolve(canvas.toDataURL("image/png"));
+      };
+      logoImg.onerror = (e) => {
+        console.error(`[overlayLogoOnPost] Erro ao carregar a logo para sobreposição (URL: ${correctedLogoUrl}):`, e);
+        resolve(postImageUrl);
+      };
+      if (correctedLogoUrl.startsWith("http")) {
+        logoImg.src = `/api/download?url=${encodeURIComponent(correctedLogoUrl)}`;
+      } else {
+        logoImg.src = correctedLogoUrl;
+      }
+    };
+    postImg.onerror = (e) => {
+      console.error(`[overlayLogoOnPost] Erro ao carregar a imagem do post para sobreposição (URL: ${postImageUrl}):`, e);
+      resolve(postImageUrl);
+    };
+    if (postImageUrl.startsWith("http")) {
+      postImg.src = `/api/download?url=${encodeURIComponent(postImageUrl)}`;
+    } else {
+      postImg.src = postImageUrl;
+    }
+  });
+}
+
 async function combineImagesIntoGrid(images: string[], dimension: "1:1" | "3:4" | "9:16"): Promise<string> {
   if (images.length === 0) return "";
 
@@ -109,6 +209,12 @@ export default function Home() {
   const [savedFormValues, setSavedFormValues] = useState<Partial<PostFormValues> | undefined>(undefined);
   const [savedEnhanceValues, setSavedEnhanceValues] = useState<Partial<EnhanceImageFormValues> | undefined>(undefined);
   const [user, setUser] = useState<User | null>(null);
+  const [userLogoUrl, setUserLogoUrl] = useState<string>("");
+  const [rawImageUrl, setRawImageUrl] = useState<string>("");
+  const [showLogo, setShowLogo] = useState<boolean>(true);
+  const [logoPosition, setLogoPosition] = useState<
+    "top-left" | "top-center" | "top-right" | "bottom-left" | "bottom-center" | "bottom-right"
+  >("top-center");
   const router = useRouter();
 
   const supabase = createClient();
@@ -128,6 +234,8 @@ export default function Home() {
 
           if (error || !profile || !profile.instagram_profile) {
             router.push("/onboarding");
+          } else {
+            setUserLogoUrl(profile.logo_url || "");
           }
         } catch (err) {
           console.error("Erro ao verificar onboarding:", err);
@@ -135,6 +243,41 @@ export default function Home() {
       }
     });
   }, [supabase, router]);
+
+  // Effect to dynamically redraw the logo when raw image or settings change
+  useEffect(() => {
+    if (!rawImageUrl) return;
+
+    let active = true;
+
+    const updateImage = async () => {
+      let finalImageUrl = rawImageUrl;
+      const currentDimension = savedFormValues?.dimension || "1:1";
+
+      if (showLogo && userLogoUrl) {
+        try {
+          finalImageUrl = await overlayLogoOnPost(
+            rawImageUrl,
+            userLogoUrl,
+            currentDimension,
+            logoPosition
+          );
+        } catch (e) {
+          console.error("Erro ao atualizar sobreposição de logotipo:", e);
+        }
+      }
+
+      if (active) {
+        setResult((prev) => prev ? { ...prev, imageUrl: finalImageUrl } : undefined);
+      }
+    };
+
+    updateImage();
+
+    return () => {
+      active = false;
+    };
+  }, [rawImageUrl, showLogo, logoPosition, userLogoUrl, savedFormValues?.dimension]);
 
   const handleLogout = async () => {
     try {
@@ -153,6 +296,7 @@ export default function Home() {
   const handleGenerate = async (data: PostFormValues) => {
     setIsGenerating(true);
     setResult(undefined);
+    setRawImageUrl("");
     setSavedFormValues(data);
 
     try {
@@ -186,7 +330,11 @@ export default function Home() {
       });
 
       if (response.success && response.data) {
-        setResult(response.data);
+        setRawImageUrl(response.data.imageUrl);
+        setResult({
+          imageUrl: response.data.imageUrl,
+          revisedPrompt: response.data.revisedPrompt,
+        });
         toast.success("Post gerado com sucesso!");
       } else {
         toast.error(response.error || "Falha ao gerar o post.");
@@ -202,6 +350,7 @@ export default function Home() {
   const handleEnhance = async (data: EnhanceImageFormValues) => {
     setIsGenerating(true);
     setResult(undefined);
+    setRawImageUrl("");
     setSavedEnhanceValues(data);
 
     try {
@@ -400,6 +549,72 @@ export default function Home() {
                 />
               </div>
             </div>
+
+            {/* Logo Controls */}
+            {activeTab === "create" && result && userLogoUrl && (
+              <div className="bg-background border rounded-2xl p-4 sm:p-5 shadow-sm space-y-4 animate-fade-in">
+                <div className="flex items-center justify-between pb-3 border-b border-muted">
+                  <h3 className="text-xs font-bold tracking-tight uppercase text-muted-foreground">
+                    Ajustes de Logotipo
+                  </h3>
+                  <div className="flex border rounded-xl overflow-hidden shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => setShowLogo(true)}
+                      className={`px-3 py-1.5 text-xs font-semibold cursor-pointer transition-all ${
+                        showLogo
+                          ? "bg-stone-900 text-stone-50 dark:bg-stone-50 dark:text-stone-950 shadow-sm"
+                          : "bg-muted/30 hover:bg-muted text-muted-foreground"
+                      }`}
+                    >
+                      Exibir
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setShowLogo(false)}
+                      className={`px-3 py-1.5 text-xs font-semibold cursor-pointer transition-all ${
+                        !showLogo
+                          ? "bg-stone-900 text-stone-50 dark:bg-stone-50 dark:text-stone-950 shadow-sm"
+                          : "bg-muted/30 hover:bg-muted text-muted-foreground"
+                      }`}
+                    >
+                      Ocultar
+                    </button>
+                  </div>
+                </div>
+
+                {showLogo && (
+                  <div className="space-y-2">
+                    <span className="text-[11px] font-semibold text-muted-foreground block uppercase">
+                      Posição do Logotipo
+                    </span>
+                    <div className="grid grid-cols-3 gap-1.5">
+                      {[
+                        { id: "top-left", label: "Top Esq." },
+                        { id: "top-center", label: "Top Centro" },
+                        { id: "top-right", label: "Top Dir." },
+                        { id: "bottom-left", label: "Base Esq." },
+                        { id: "bottom-center", label: "Base Centro" },
+                        { id: "bottom-right", label: "Base Dir." },
+                      ].map((pos) => (
+                        <button
+                          key={pos.id}
+                          type="button"
+                          onClick={() => setLogoPosition(pos.id as any)}
+                          className={`px-2 py-2 rounded-xl border text-[10px] font-semibold text-center transition-all cursor-pointer ${
+                            logoPosition === pos.id
+                              ? "border-indigo-600 bg-indigo-50/50 text-indigo-600 dark:border-indigo-500 dark:bg-indigo-950/20 dark:text-indigo-400 font-bold shadow-sm"
+                              : "border-muted hover:border-muted-foreground/30 hover:bg-muted/30"
+                          }`}
+                        >
+                          {pos.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         </div>
       </main>

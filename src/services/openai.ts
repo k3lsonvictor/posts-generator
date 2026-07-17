@@ -39,7 +39,8 @@ export async function validateApiKey(): Promise<boolean> {
  */
 export function generatePrompt(
   data: Omit<PostGenerationData, "productImages">,
-  productDescription: string
+  productDescription: string,
+  profile?: { logoUrl?: string; contactNumber?: string; instagramProfile?: string }
 ): string {
   const template = TEMPLATES.find((t) => t.id === data.templateId) || TEMPLATES[0];
 
@@ -52,6 +53,9 @@ export function generatePrompt(
   prompt = prompt.replace("{{primary_color}}", data.primaryColor);
   prompt = prompt.replace("{{secondary_color}}", data.secondaryColor);
   prompt = prompt.replace("{{product_description}}", productDescription);
+  prompt = prompt.replace("{{logo_url}}", profile?.logoUrl || "Não fornecido (crie uma marca nominativa minimalista)");
+  prompt = prompt.replace("{{contact_number}}", profile?.contactNumber || "Não fornecido");
+  prompt = prompt.replace("{{instagram_profile}}", profile?.instagramProfile || "Não fornecido");
 
   let humanModelPrompt = "";
   if (data.hasHumanModel) {
@@ -131,7 +135,10 @@ export async function editImage(prompt: string, base64Image: string): Promise<st
 /**
  * Main service orchestration function to generate the post in a single flow.
  */
-export async function generatePost(data: PostGenerationData): Promise<GeneratedPostResponse> {
+export async function generatePost(
+  data: PostGenerationData,
+  profile?: { logoUrl?: string; contactNumber?: string; instagramProfile?: string }
+): Promise<GeneratedPostResponse> {
   try {
     let images: string[] = [];
     try {
@@ -168,7 +175,8 @@ export async function generatePost(data: PostGenerationData): Promise<GeneratedP
         humanModelGender: data.humanModelGender,
         dimension: data.dimension,
       },
-      productDesc
+      productDesc,
+      profile
     );
 
     console.log("Prompt gerado para a edição da imagem:\n", finalPrompt);

@@ -208,6 +208,7 @@ Os títulos podem ocupar boa parte da composição, ficando parcialmente atrás 
 
 A hierarquia deve seguir:
 
+. Logo da empresa.
 • Nome da coleção ou produto em destaque.
 • Informações secundárias discretas.
 • Data, CTA ou preço pequenos e elegantes.
@@ -299,6 +300,7 @@ A tipografia deve ser moderna, sofisticada e inspirada em famílias como Inter, 
 
 Crie uma hierarquia visual clara:
 
+. Logo da empresa.
 • Nome do produto em grande destaque.
 • Preço com excelente contraste.
 • Informações secundárias menores e discretas.
@@ -348,6 +350,7 @@ A tipografia deve ser amigável, arredondada e altamente legível, inspirada em 
 
 Crie uma hierarquia visual clara:
 
+. Logo da empresa.
 • Nome do produto em destaque.
 • Preço altamente visível.
 • Informações secundárias discretas.
@@ -405,6 +408,7 @@ A composição deve transmitir organização e elegância.
 
 Hierarquia tipográfica:
 
+. Logo da empresa.
 • Categoria ou coleção em tamanho pequeno.
 • Nome do produto em destaque.
 • "A partir de" ou texto promocional discreto.
@@ -466,6 +470,7 @@ Utilize poucas palavras de grande impacto, como o nome da categoria ou do produt
 
 Crie uma clara hierarquia visual:
 
+. Logo da empresa.
 • Palavra principal em tamanho gigante.
 • Nome do produto em tamanho médio.
 • Preço com destaque.
@@ -553,6 +558,7 @@ Mantenha excelente legibilidade.
 
 Hierarquia visual:
 
+. Logo da empresa.
 • Título promocional grande.
 • Descrição pequena.
 • Desconto extremamente destacado.
@@ -634,6 +640,7 @@ Utilize tipografia moderna, altamente legível e com excelente hierarquia visual
 
 Hierarquia:
 
+. Logo da empresa.
 • Nome da campanha.
 • Produto.
 • Oferta ou benefício.
@@ -708,6 +715,7 @@ Utilize esses elementos apenas como apoio visual.
 
 Hierarquia:
 
+. Logo da empresa
 • Nome da campanha
 • Produto
 • Oferta
@@ -761,6 +769,7 @@ O CTA deve ser curto e objetivo, apresentado em um botão discreto e moderno.
 
 Organize a composição seguindo esta hierarquia:
 
+. Logo da empresa
 • Nome do produto (grande destaque)
 • Imagem do alimento
 • Preço
@@ -1006,9 +1015,10 @@ O card deve possuir:
 Posicione o card parcialmente sobre o produto quando fizer sentido, mantendo excelente equilíbrio visual.
 
 Organize a composição seguindo esta hierarquia:
-
+1. Logo da marca.
 2. Produto em grande destaque.
 3. Card contendo nome e preço.
+4. Instagram ou contato de telefone.
 
 Utilize apenas elementos gráficos simples como:
 
@@ -1150,6 +1160,15 @@ Cor Principal:
 Cor Secundária:
 {{secondary_color}}
 
+Logotipo da Marca (URL de referência):
+{{logo_url}}
+
+WhatsApp / Telefone de Contato:
+{{contact_number}}
+
+Perfil do Instagram:
+{{instagram_profile}}
+
 --------------------------------------------------
 PRODUTO
 --------------------------------------------------
@@ -1183,6 +1202,10 @@ REGRAS OBRIGATÓRIAS
 • Nunca substitua o produto.
 
 • O produto é sempre o protagonista absoluto.
+
+• O logotipo da marca será inserido programaticamente mais tarde. NÃO desenhe, invente, ou tente simular o logotipo da marca na imagem. Em vez disso, deixe o canto superior esquerdo da área ativa do post completamente limpo e livre de textos, preços, ofertas ou elementos chamativos, reservando esse espaço livre para que o logotipo da marca ({{logo_url}}) seja sobreposto posteriormente sem obstruções.
+
+• Insira o contato do Instagram ({{instagram_profile}}) e o WhatsApp/Telefone de contato ({{contact_number}}) de forma elegante, discreta e minimalista nas margens ou rodapé da arte, preferencialmente acompanhados de ícones muito simples correspondentes.
 
 • Se a imagem original já contiver um modelo humano utilizando ou apresentando o produto, preserve esse mesmo modelo. Não substitua a pessoa, não altere sua aparência, idade, gênero, etnia, roupas, pose ou expressão, exceto quando necessário para adaptar naturalmente à nova composição do layout.
 

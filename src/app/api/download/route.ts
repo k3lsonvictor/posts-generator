@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
   const imageUrl = searchParams.get("url");
-  const filename = searchParams.get("filename") || "post-gerado.png";
+  const filename = searchParams.get("filename");
 
   if (!imageUrl) {
     return NextResponse.json({ error: "Parâmetro 'url' é obrigatório." }, { status: 400 });
@@ -21,7 +21,12 @@ export async function GET(request: NextRequest) {
       
       const headers = new Headers();
       headers.set("Content-Type", contentType);
-      headers.set("Content-Disposition", `attachment; filename="${filename}"`);
+      headers.set("Cache-Control", "no-store, max-age=0, must-revalidate");
+      if (filename) {
+        headers.set("Content-Disposition", `attachment; filename="${filename}"`);
+      } else {
+        headers.set("Content-Disposition", "inline");
+      }
       
       return new NextResponse(buffer, {
         status: 200,
@@ -40,7 +45,12 @@ export async function GET(request: NextRequest) {
     // Copy content-type from the origin response or default to image/png
     const contentType = response.headers.get("content-type") || "image/png";
     headers.set("Content-Type", contentType);
-    headers.set("Content-Disposition", `attachment; filename="${filename}"`);
+    headers.set("Cache-Control", "no-store, max-age=0, must-revalidate");
+    if (filename) {
+      headers.set("Content-Disposition", `attachment; filename="${filename}"`);
+    } else {
+      headers.set("Content-Disposition", "inline");
+    }
 
     return new NextResponse(Buffer.from(arrayBuffer), {
       status: 200,

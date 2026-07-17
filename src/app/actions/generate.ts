@@ -3,6 +3,7 @@
 import { generatePost, validateApiKey, enhanceProductImage } from "@/services/openai";
 import { PostGenerationData, GeneratedPostResponse } from "@/types";
 import { TEMPLATES } from "@/lib/templates";
+import { createClient } from "@/lib/supabase/server";
 
 export interface ActionResponse<T> {
   success: boolean;
@@ -99,8 +100,34 @@ export async function generatePostAction(
       };
     }
 
+    // Fetch profile details from Supabase if user is logged in
+    let logoUrl = "";
+    let contactNumber = "";
+    let instagramProfile = "";
+
+    try {
+      const supabase = await createClient();
+      const { data: { user } } = await supabase.auth.getUser();
+
+      if (user) {
+        const { data: profile } = await supabase
+          .from("profiles")
+          .select("*")
+          .eq("id", user.id)
+          .single();
+
+        if (profile) {
+          logoUrl = profile.logo_url || "";
+          contactNumber = profile.contact_number || "";
+          instagramProfile = profile.instagram_profile || "";
+        }
+      }
+    } catch (err) {
+      console.error("Erro ao obter dados de perfil para geração do post:", err);
+    }
+
     // 3. Execute the post generation orchestration
-    const result = await generatePost(data);
+    const result = await generatePost(data, { logoUrl, contactNumber, instagramProfile });
 
     return {
       success: true,

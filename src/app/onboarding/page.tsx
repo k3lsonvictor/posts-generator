@@ -97,7 +97,7 @@ export default function OnboardingPage() {
 
       // 2. Get Public URL
       const { data: { publicUrl } } = supabase.storage
-        .from("LOGOS")
+        .from("logos")
         .getPublicUrl(`private/${fileName}`);
 
       logoUrl = publicUrl;
