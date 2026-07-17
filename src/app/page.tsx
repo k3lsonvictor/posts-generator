@@ -17,9 +17,10 @@ async function overlayLogoOnPost(
   postImageUrl: string,
   logoUrl: string,
   dimension: "1:1" | "3:4" | "9:16",
-  position: "top-left" | "top-center" | "top-right" | "bottom-left" | "bottom-center" | "bottom-right" = "top-center"
+  position: "top-left" | "top-center" | "top-right" | "bottom-left" | "bottom-center" | "bottom-right" = "top-center",
+  logoScale: number = 100
 ): Promise<string> {
-  console.log(`[overlayLogoOnPost] Iniciado. Dimensão: ${dimension}, Posição: ${position}`);
+  console.log(`[overlayLogoOnPost] Iniciado. Dimensão: ${dimension}, Posição: ${position}, Escala: ${logoScale}%`);
   if (!logoUrl) {
     console.log("[overlayLogoOnPost] Sem URL de logo definida.");
     return postImageUrl;
@@ -51,8 +52,9 @@ async function overlayLogoOnPost(
         // Draw generated post image
         ctx.drawImage(postImg, 0, 0, 1024, 1024);
 
-        // Determine size: max width of 140px, keeping ratio
-        const maxLogoWidth = 140;
+        // Determine size: based on base width of 140px scaled by logoScale percentage
+        const baseLogoWidth = 140;
+        const maxLogoWidth = (baseLogoWidth * logoScale) / 100;
         const scale = Math.min(maxLogoWidth / logoImg.width, 1);
         const logoWidth = logoImg.width * scale;
         const logoHeight = logoImg.height * scale;
@@ -215,6 +217,7 @@ export default function Home() {
   const [logoPosition, setLogoPosition] = useState<
     "top-left" | "top-center" | "top-right" | "bottom-left" | "bottom-center" | "bottom-right"
   >("top-center");
+  const [logoScale, setLogoScale] = useState<number>(100);
   const router = useRouter();
 
   const supabase = createClient();
@@ -260,7 +263,8 @@ export default function Home() {
             rawImageUrl,
             userLogoUrl,
             currentDimension,
-            logoPosition
+            logoPosition,
+            logoScale
           );
         } catch (e) {
           console.error("Erro ao atualizar sobreposição de logotipo:", e);
@@ -277,7 +281,7 @@ export default function Home() {
     return () => {
       active = false;
     };
-  }, [rawImageUrl, showLogo, logoPosition, userLogoUrl, savedFormValues?.dimension]);
+  }, [rawImageUrl, showLogo, logoPosition, logoScale, userLogoUrl, savedFormValues?.dimension]);
 
   const handleLogout = async () => {
     try {
@@ -584,32 +588,61 @@ export default function Home() {
                 </div>
 
                 {showLogo && (
-                  <div className="space-y-2">
-                    <span className="text-[11px] font-semibold text-muted-foreground block uppercase">
-                      Posição do Logotipo
-                    </span>
-                    <div className="grid grid-cols-3 gap-1.5">
-                      {[
-                        { id: "top-left", label: "Top Esq." },
-                        { id: "top-center", label: "Top Centro" },
-                        { id: "top-right", label: "Top Dir." },
-                        { id: "bottom-left", label: "Base Esq." },
-                        { id: "bottom-center", label: "Base Centro" },
-                        { id: "bottom-right", label: "Base Dir." },
-                      ].map((pos) => (
+                  <div className="space-y-4">
+                    <div className="space-y-2">
+                      <span className="text-[11px] font-semibold text-muted-foreground block uppercase">
+                        Posição do Logotipo
+                      </span>
+                      <div className="grid grid-cols-3 gap-1.5">
+                        {[
+                          { id: "top-left", label: "Top Esq." },
+                          { id: "top-center", label: "Top Centro" },
+                          { id: "top-right", label: "Top Dir." },
+                          { id: "bottom-left", label: "Base Esq." },
+                          { id: "bottom-center", label: "Base Centro" },
+                          { id: "bottom-right", label: "Base Dir." },
+                        ].map((pos) => (
+                          <button
+                            key={pos.id}
+                            type="button"
+                            onClick={() => setLogoPosition(pos.id as any)}
+                            className={`px-2 py-2 rounded-xl border text-[10px] font-semibold text-center transition-all cursor-pointer ${
+                              logoPosition === pos.id
+                                ? "border-indigo-600 bg-indigo-50/50 text-indigo-600 dark:border-indigo-500 dark:bg-indigo-950/20 dark:text-indigo-400 font-bold shadow-sm"
+                                : "border-muted hover:border-muted-foreground/30 hover:bg-muted/30"
+                            }`}
+                          >
+                            {pos.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-4 pt-2 border-t border-muted/50">
+                      <span className="text-[11px] font-semibold text-muted-foreground uppercase">
+                        Tamanho da Logo
+                      </span>
+                      <div className="flex items-center border border-muted rounded-xl overflow-hidden shrink-0 bg-muted/10">
                         <button
-                          key={pos.id}
                           type="button"
-                          onClick={() => setLogoPosition(pos.id as any)}
-                          className={`px-2 py-2 rounded-xl border text-[10px] font-semibold text-center transition-all cursor-pointer ${
-                            logoPosition === pos.id
-                              ? "border-indigo-600 bg-indigo-50/50 text-indigo-600 dark:border-indigo-500 dark:bg-indigo-950/20 dark:text-indigo-400 font-bold shadow-sm"
-                              : "border-muted hover:border-muted-foreground/30 hover:bg-muted/30"
-                          }`}
+                          onClick={() => setLogoScale((prev) => Math.max(50, prev - 10))}
+                          disabled={logoScale <= 50}
+                          className="px-3 py-1.5 text-xs font-bold hover:bg-muted/50 cursor-pointer transition-all disabled:opacity-30 disabled:cursor-not-allowed"
                         >
-                          {pos.label}
+                          -
                         </button>
-                      ))}
+                        <span className="px-3 text-xs font-semibold select-none min-w-[50px] text-center">
+                          {logoScale}%
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setLogoScale((prev) => Math.min(200, prev + 10))}
+                          disabled={logoScale >= 200}
+                          className="px-3 py-1.5 text-xs font-bold hover:bg-muted/50 cursor-pointer transition-all disabled:opacity-30 disabled:cursor-not-allowed"
+                        >
+                          +
+                        </button>
+                      </div>
                     </div>
                   </div>
                 )}
