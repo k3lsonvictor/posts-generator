@@ -1,163 +1,241 @@
 import { Template } from "@/types";
 
 export const TEMPLATES: Template[] = [
+  //   {
+  //     id: "minimalist",
+  //     title: "Minimalista",
+  //     description: "Clean, moderno e com foco absoluto no produto.",
+  //     previewColor: "bg-stone-50 border border-stone-200 text-stone-800",
+  //     category: "Geral",
+  //     subcategory: "Minimalista",
+  //     basePrompt: `
+  // Crie um design minimalista extremamente limpo.
+
+  // Fundo branco ou cinza muito claro.
+
+  // O produto deve ser o protagonista absoluto.
+
+  // Utilize bastante espaço negativo.
+
+  // Composição equilibrada seguindo princípios modernos de design editorial.
+
+  // Poucos elementos gráficos.
+
+  // Visual inspirado em Apple, MUJI e Notion.
+  // `,
+  //   },
+  //   {
+  //     id: "editorial",
+  //     title: "Editorial",
+  //     description: "Inspirado em campanhas de moda.",
+  //     previewColor: "bg-neutral-900 text-white",
+  //     category: "Moda",
+  //     subcategory: "Editorial",
+  //     basePrompt: `
+  // Crie um layout editorial moderno.
+
+  // Composição assimétrica.
+
+  // O produto ocupa grande parte da composição.
+
+  // Tipografia integrada ao layout.
+
+  // Pouco texto.
+
+  // Visual sofisticado inspirado em campanhas da Zara, COS e Nike.
+
+  // Excelente uso de espaço negativo.
+  // `,
+  //   },
+  //   {
+  //     id: "natural",
+  //     title: "Natural",
+  //     description: "Ideal para padarias, cafés e produtos artesanais.",
+  //     previewColor: "bg-amber-100 text-amber-900 border border-amber-300",
+  //     category: "Comércio",
+  //     subcategory: "Artesanal",
+  //     basePrompt: `
+  // Crie um design acolhedor e artesanal.
+
+  // Utilize materiais naturais como madeira clara, linho, pedra, papel e plantas discretas.
+
+  // Iluminação quente.
+
+  // Paleta suave composta por tons naturais.
+
+  // Visual elegante, artesanal e contemporâneo.
+  // `,
+  //   },
+  //   {
+  //     id: "promo",
+  //     title: "Promoção",
+  //     description: "Preço em destaque sem perder a sofisticação.",
+  //     previewColor: "bg-rose-500 text-white",
+  //     category: "Geral",
+  //     subcategory: "Promocional",
+  //     basePrompt: `
+  // Crie um layout promocional moderno.
+
+  // O preço deve ser altamente visível.
+
+  // Use formas geométricas simples para destacar ofertas.
+
+  // O layout deve permanecer organizado, elegante e profissional.
+
+  // Evite aparência de panfleto.
+
+  // Visual inspirado em campanhas promocionais premium.
+  // `,
+  //   },
+  //   {
+  //     id: "lifestyle",
+  //     title: "Lifestyle",
+  //     description: "Produto inserido em um contexto real.",
+  //     previewColor: "bg-sky-100 text-sky-900 border border-sky-200",
+  //     category: "Geral",
+  //     subcategory: "Lifestyle",
+  //     basePrompt: `
+  // Crie um post lifestyle.
+
+  // O produto deve estar inserido em um ambiente realista relacionado ao seu uso.
+
+  // A imagem deve transmitir experiência e desejo.
+
+  // Poucos textos.
+
+  // Iluminação natural.
+
+  // Visual digno de uma campanha premium de Instagram.
+  // `,
+  //   },
+  //   {
+  //     id: "catalog",
+  //     title: "Catálogo",
+  //     description: "Apresentação limpa de produtos.",
+  //     previewColor: "bg-white border border-gray-300 text-gray-800",
+  //     category: "Geral",
+  //     subcategory: "Catálogo",
+  //     basePrompt: `
+  // Crie um layout de catálogo moderno.
+
+  // Fundo extremamente limpo.
+
+  // Produto perfeitamente destacado.
+
+  // Informações organizadas com excelente alinhamento.
+
+  // Visual elegante semelhante a um e-commerce premium.
+  // `,
+  //   },
+  //   {
+  //     id: "elegant",
+  //     title: "Elegante",
+  //     description: "Visual sofisticado para produtos premium.",
+  //     previewColor: "bg-slate-950 text-slate-100 border border-slate-800",
+  //     category: "Geral",
+  //     subcategory: "Premium",
+  //     basePrompt: `
+  // Crie um design sofisticado.
+
+  // Fundo escuro elegante ou neutro.
+
+  // Iluminação dramática.
+
+  // Elementos discretos.
+
+  // Poucas cores.
+
+  // Visual luxuoso inspirado em campanhas premium.
+  // `,
+  //   },
+  //   {
+  //     id: "modern",
+  //     title: "Moderno",
+  //     description: "Geométrico, atual e versátil.",
+  //     previewColor: "bg-indigo-600 text-white",
+  //     category: "Geral",
+  //     subcategory: "Moderno",
+  //     basePrompt: `
+  // Crie um design contemporâneo.
+
+  // Utilize formas geométricas simples.
+
+  // Excelente contraste.
+
+  // Visual organizado.
+
+  // Paleta moderna.
+
+  // Composição dinâmica e profissional.
+  // `,
+  //   },
+
+
+  // ---------------------------------------------------------------
+  // PRODUTO
+  // ---------------------------------------------------------------
+
   {
-    id: "minimalist",
-    title: "Minimalista",
-    description: "Clean, moderno e com foco absoluto no produto.",
-    previewColor: "bg-stone-50 border border-stone-200 text-stone-800",
+    id: "dark-fashion",
+    title: "Dark Fashion",
+    description: "Campanhas masculinas com visual cinematográfico e premium.",
+    previewColor: "bg-zinc-950 text-zinc-100 border border-zinc-800",
+    category: "Moda",
+    subcategory: "produto",
     basePrompt: `
-Crie um design minimalista extremamente limpo.
+Crie um post comercial inspirado em campanhas premium de moda masculina.
 
-Fundo branco ou cinza muito claro.
+A composição deve transmitir força, exclusividade e sofisticação.
 
-O produto deve ser o protagonista absoluto.
+O modelo humano utilizando a roupa deve ocupar grande parte da composição, tornando-se o principal elemento visual.
+
+Utilize iluminação cinematográfica com sombras profundas e luz direcional suave para criar volume e contraste.
+
+Prefira fundos escuros, minimalistas e sofisticados, utilizando concreto, metal, vidro fumê, estúdio escuro, superfícies foscas ou gradientes discretos.
+
+A paleta deve permanecer extremamente limitada, utilizando predominantemente:
+
+- preto
+- grafite
+- cinza escuro
+- branco
+
+Utilize apenas uma cor de destaque quando necessário (como vermelho, azul royal ou dourado discreto), sempre respeitando a identidade visual da marca.
+
+Utilize tipografia grande, forte e impactante inspirada em campanhas editoriais modernas.
+
+Os títulos podem ocupar boa parte da composição, ficando parcialmente atrás ou ao lado do modelo para criar profundidade visual, sem comprometer a leitura.
+
+A hierarquia deve seguir:
+
+• Nome da coleção ou produto em destaque.
+• Informações secundárias discretas.
+• Data, CTA ou preço pequenos e elegantes.
 
 Utilize bastante espaço negativo.
 
-Composição equilibrada seguindo princípios modernos de design editorial.
+Evite excesso de elementos gráficos.
 
-Poucos elementos gráficos.
+Evite ícones, cliparts, selos promocionais e efeitos chamativos.
 
-Visual inspirado em Apple, MUJI e Notion.
-`,
-  },
+Nunca utilize brilhos exagerados, gradientes fortes, contornos ou efeitos 3D.
 
-  {
-    id: "editorial",
-    title: "Editorial",
-    description: "Inspirado em campanhas de moda.",
-    previewColor: "bg-neutral-900 text-white",
-    basePrompt: `
-Crie um layout editorial moderno.
+O layout deve parecer uma campanha oficial de lançamento de uma marca premium.
 
-Composição assimétrica.
+Inspire-se na linguagem visual de marcas como:
 
-O produto ocupa grande parte da composição.
+- Nike
+- Adidas Originals
+- HUGO
+- Zara Man
+- COS
+- Represent
+- Fear of God Essentials
+- AllSaints
+- Calvin Klein
+- Stone Island
 
-Tipografia integrada ao layout.
-
-Pouco texto.
-
-Visual sofisticado inspirado em campanhas da Zara, COS e Nike.
-
-Excelente uso de espaço negativo.
-`,
-  },
-
-  {
-    id: "natural",
-    title: "Natural",
-    description: "Ideal para padarias, cafés e produtos artesanais.",
-    previewColor: "bg-amber-100 text-amber-900 border border-amber-300",
-    basePrompt: `
-Crie um design acolhedor e artesanal.
-
-Utilize materiais naturais como madeira clara, linho, pedra, papel e plantas discretas.
-
-Iluminação quente.
-
-Paleta suave composta por tons naturais.
-
-Visual elegante, artesanal e contemporâneo.
-`,
-  },
-
-  {
-    id: "promo",
-    title: "Promoção",
-    description: "Preço em destaque sem perder a sofisticação.",
-    previewColor: "bg-rose-500 text-white",
-    basePrompt: `
-Crie um layout promocional moderno.
-
-O preço deve ser altamente visível.
-
-Use formas geométricas simples para destacar ofertas.
-
-O layout deve permanecer organizado, elegante e profissional.
-
-Evite aparência de panfleto.
-
-Visual inspirado em campanhas promocionais premium.
-`,
-  },
-
-  {
-    id: "lifestyle",
-    title: "Lifestyle",
-    description: "Produto inserido em um contexto real.",
-    previewColor: "bg-sky-100 text-sky-900 border border-sky-200",
-    basePrompt: `
-Crie um post lifestyle.
-
-O produto deve estar inserido em um ambiente realista relacionado ao seu uso.
-
-A imagem deve transmitir experiência e desejo.
-
-Poucos textos.
-
-Iluminação natural.
-
-Visual digno de uma campanha premium de Instagram.
-`,
-  },
-
-  {
-    id: "catalog",
-    title: "Catálogo",
-    description: "Apresentação limpa de produtos.",
-    previewColor: "bg-white border border-gray-300 text-gray-800",
-    basePrompt: `
-Crie um layout de catálogo moderno.
-
-Fundo extremamente limpo.
-
-Produto perfeitamente destacado.
-
-Informações organizadas com excelente alinhamento.
-
-Visual elegante semelhante a um e-commerce premium.
-`,
-  },
-
-  {
-    id: "elegant",
-    title: "Elegante",
-    description: "Visual sofisticado para produtos premium.",
-    previewColor: "bg-slate-950 text-slate-100 border border-slate-800",
-    basePrompt: `
-Crie um design sofisticado.
-
-Fundo escuro elegante ou neutro.
-
-Iluminação dramática.
-
-Elementos discretos.
-
-Poucas cores.
-
-Visual luxuoso inspirado em campanhas premium.
-`,
-  },
-
-  {
-    id: "modern",
-    title: "Moderno",
-    description: "Geométrico, atual e versátil.",
-    previewColor: "bg-indigo-600 text-white",
-    basePrompt: `
-Crie um design contemporâneo.
-
-Utilize formas geométricas simples.
-
-Excelente contraste.
-
-Visual organizado.
-
-Paleta moderna.
-
-Composição dinâmica e profissional.
+O resultado final deve transmitir exclusividade, moda contemporânea, masculinidade, elegância e acabamento editorial de alto padrão.
 `,
   },
   {
@@ -165,6 +243,8 @@ Composição dinâmica e profissional.
     title: "Streetwear",
     description: "Visual urbano inspirado em campanhas de moda e streetwear.",
     previewColor: "bg-violet-700 text-white",
+    category: "Moda",
+    subcategory: "produto",
     basePrompt: `
 Crie um post publicitário inspirado em campanhas de marcas de streetwear e moda urbana.
 
@@ -196,6 +276,8 @@ A composição deve transmitir energia, juventude e personalidade, mantendo acab
     title: "Fashion",
     description: "Elegante, clean e ideal para lojas de roupas e acessórios.",
     previewColor: "bg-stone-100 text-stone-900 border border-stone-300",
+    category: "Moda",
+    subcategory: "produto",
     basePrompt: `
 Crie um post comercial sofisticado para uma marca de moda.
 
@@ -243,6 +325,8 @@ O resultado final deve transmitir sofisticação, qualidade, leveza e acabamento
     title: "Kids",
     description: "Colorido, delicado e ideal para produtos infantis.",
     previewColor: "bg-pink-200 text-pink-900 border border-pink-300",
+    category: "Infantil",
+    subcategory: "produto",
     basePrompt: `
 Crie um post comercial delicado e divertido para produtos infantis.
 
@@ -285,6 +369,143 @@ Evite:
 O resultado deve parecer criado por um designer especializado em marcas infantis modernas.
 
 A arte final deve transmitir delicadeza, alegria, conforto e profissionalismo, com acabamento premium e aparência editorial para Instagram.
+`,
+  },
+
+  // ---------------------------------------------------------------
+  // PROMOÇÃO
+  // ---------------------------------------------------------------
+
+  {
+    id: "promo-grid",
+    title: "Promoção Grid",
+    description: "Mosaico moderno para destacar promoções de vários produtos.",
+    previewColor: "bg-red-600 text-white",
+    category: "Moda",
+    subcategory: "promoção",
+    basePrompt: `
+Crie um post promocional moderno utilizando um layout em mosaico (grid), inspirado em campanhas de grandes lojas de moda.
+
+Divida a composição em blocos organizados alternando:
+
+• Fotografias dos produtos
+• Blocos tipográficos
+
+Cada bloco deve possuir excelente equilíbrio visual.
+
+As fotografias devem ocupar aproximadamente metade da composição.
+
+Os blocos de texto devem utilizar fundos neutros ou nas cores da identidade visual da marca.
+
+O produto continua sendo o protagonista de cada bloco.
+
+Utilize bastante espaço negativo.
+
+A composição deve transmitir organização e elegância.
+
+Hierarquia tipográfica:
+
+• Categoria ou coleção em tamanho pequeno.
+• Nome do produto em destaque.
+• "A partir de" ou texto promocional discreto.
+• Preço muito destacado utilizando peso Bold.
+
+Utilize tipografia moderna inspirada em:
+
+- Inter
+- Helvetica Neue
+- SF Pro
+- Manrope
+
+Nunca utilize fontes decorativas.
+
+Utilize no máximo três cores principais.
+
+O layout deve utilizar linhas retas e blocos bem definidos, criando uma aparência semelhante a editoriais de varejo.
+
+Evite:
+
+- sombras exageradas
+- efeitos 3D
+- brilhos
+- gradientes fortes
+- excesso de elementos gráficos
+- aparência de panfleto
+
+Caso existam vários produtos, organize-os harmonicamente dentro dos blocos fotográficos, respeitando proporções e espaçamento.
+
+A composição deve parecer criada para campanhas de lojas como Renner, C&A, Decathlon, Centauro, Riachuelo ou Zara.
+`,
+  },
+
+  {
+    id: "oferta-unica",
+    title: "Oferta Única",
+    description: "Tipografia gigante integrada ao produto, ideal para campanhas de moda.",
+    previewColor: "bg-zinc-900 text-white",
+    category: "Moda",
+    subcategory: "promoção",
+    basePrompt: `
+Crie um post publicitário moderno inspirado em campanhas premium de moda.
+
+A composição deve utilizar tipografia oversized como elemento principal do design, ocupando grande parte da arte e interagindo visualmente com o produto ou modelo.
+
+O modelo humano utilizando a roupa deve ocupar aproximadamente 50% a 70% da composição, podendo sobrepor parcialmente o texto para criar profundidade.
+
+Utilize fundo sólido ou extremamente minimalista, preferencialmente em tons escuros como preto, grafite ou cinza carvão, mantendo excelente contraste.
+
+A tipografia deve ser extremamente grande, forte e limpa, utilizando apenas fontes sans-serif modernas inspiradas em:
+
+- Helvetica Neue
+- Inter
+- SF Pro Display
+- Manrope
+- Geist
+
+Utilize poucas palavras de grande impacto, como o nome da categoria ou do produto.
+
+Crie uma clara hierarquia visual:
+
+• Palavra principal em tamanho gigante.
+• Nome do produto em tamanho médio.
+• Preço com destaque.
+• Informações secundárias discretas.
+
+Caso exista um preço promocional:
+
+• Exiba o preço antigo riscado.
+• Destaque o novo preço em negrito.
+• Utilize excelente contraste.
+
+A composição deve utilizar bastante espaço negativo.
+
+Evite qualquer elemento gráfico desnecessário.
+
+Não utilize:
+
+- formas geométricas chamativas
+- ícones
+- selos promocionais
+- brilhos
+- gradientes fortes
+- sombras exageradas
+- efeitos 3D
+
+A tipografia pode ficar parcialmente atrás ou à frente do modelo humano para criar profundidade e aparência editorial.
+
+Utilize no máximo três cores principais.
+
+O resultado deve lembrar campanhas de marcas como:
+
+- Zara
+- COS
+- Calvin Klein
+- HUGO
+- Uniqlo
+- Fear of God
+- Nike
+
+A arte deve transmitir elegância, modernidade e acabamento editorial de alto padrão, parecendo criada por um diretor de arte profissional.
 `,
   },
 ];

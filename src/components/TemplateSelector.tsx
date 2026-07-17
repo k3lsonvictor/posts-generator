@@ -1,9 +1,15 @@
 "use client";
 
-import React from "react";
+import { useState } from "react";
 import { TEMPLATES } from "@/lib/templates";
-import { Template } from "@/types";
 import { Check } from "lucide-react";
+import Image from "next/image";
+import streetwearImg from "@/assets/streetwear.png";
+import kids from "@/assets/kids.png";
+import fashion from "@/assets/fashion.png";
+import darkFashion from "@/assets/dark-fashion.png";
+import promoGrid from "@/assets/promo-grid.png";
+import ofertaUnica from "@/assets/oferta-unica.png";
 
 interface TemplateSelectorProps {
   value: string;
@@ -11,64 +17,206 @@ interface TemplateSelectorProps {
 }
 
 export function TemplateSelector({ value, onChange }: TemplateSelectorProps) {
+  // Extract unique categories (e.g. "Geral", "Moda", "Infantil")
+  const categories = [
+    "Todos",
+    ...Array.from(new Set(TEMPLATES.map((t) => t.category || "Geral").filter(Boolean)))
+  ];
+
+  // Set initial category tab based on the selected template, or default to "Todos"
+  const [activeCategory, setActiveCategory] = useState<string>(() => {
+    const selectedTemplate = TEMPLATES.find((t) => t.id === value);
+    return selectedTemplate?.category || "Todos";
+  });
+
+  // Filter templates by active category
+  const filteredTemplates = activeCategory === "Todos"
+    ? TEMPLATES
+    : TEMPLATES.filter((t) => (t.category || "Geral") === activeCategory);
+
+  // Group templates by category and subcategory
+  const grouped: Record<string, Record<string, typeof TEMPLATES>> = {};
+
+  filteredTemplates.forEach((template) => {
+    const cat = template.category || "Geral";
+    const subcat = template.subcategory || "Geral";
+
+    if (!grouped[cat]) {
+      grouped[cat] = {};
+    }
+    if (!grouped[cat][subcat]) {
+      grouped[cat][subcat] = [];
+    }
+    grouped[cat][subcat].push(template);
+  });
+
   return (
-    <div className="space-y-3">
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        {TEMPLATES.map((template) => {
-          const isSelected = template.id === value;
-          return (
-            <div
-              key={template.id}
-              onClick={() => onChange(template.id)}
-              className={`relative flex flex-col justify-between cursor-pointer rounded-xl border-2 p-4 transition-all hover:shadow-sm ${
-                isSelected
-                  ? "border-primary bg-primary/5 ring-1 ring-primary"
-                  : "border-muted hover:border-muted-foreground/30 bg-card"
+    <div className="space-y-4">
+      {/* Category Pills Container */}
+      <div className="flex flex-wrap gap-1.5 p-1 bg-stone-100 dark:bg-stone-900/60 rounded-xl border border-muted/40 w-fit">
+        {categories.map((cat) => (
+          <button
+            type="button"
+            key={cat}
+            onClick={() => setActiveCategory(cat)}
+            className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all duration-200 cursor-pointer ${activeCategory === cat
+              ? "bg-background text-foreground shadow-sm ring-1 ring-black/5 dark:ring-white/5"
+              : "text-muted-foreground hover:text-foreground hover:bg-stone-200/50 dark:hover:bg-stone-800/50"
               }`}
-            >
-              {isSelected && (
-                <div className="absolute top-2 right-2 bg-primary text-primary-foreground rounded-full p-0.5 z-10">
-                  <Check className="size-3" />
+          >
+            {cat}
+          </button>
+        ))}
+      </div>
+
+      {/* Render grouped templates */}
+      <div className="space-y-6">
+        {Object.entries(grouped).map(([categoryName, subcategories]) => {
+          const showCategoryHeader = activeCategory === "Todos";
+
+          return (
+            <div key={categoryName} className="space-y-4">
+              {showCategoryHeader && (
+                <div className="flex items-center gap-2 pt-2">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 bg-indigo-500/10 px-2 py-0.5 rounded">
+                    {categoryName}
+                  </span>
+                  <div className="h-px flex-1 bg-muted/40" />
                 </div>
               )}
-              
-              <div className="space-y-2">
-                {/* Visual Thumbnail Simulator */}
-                <div className={`w-full h-24 rounded-lg flex flex-col items-center justify-center p-2 text-center relative overflow-hidden shadow-inner ${template.previewColor}`}>
-                  {/* Subtle decorative patterns based on template */}
-                  {template.id === "minimalist" && (
-                    <div className="absolute inset-0 flex flex-col items-center justify-between p-3 opacity-60">
-                      <div className="text-[6px] tracking-[0.2em] uppercase font-light">MINIMAL</div>
-                      <div className="w-8 h-8 rounded bg-stone-200 border border-stone-300 shadow-sm" />
-                      <div className="text-[6px] font-bold">R$ 99,90</div>
-                    </div>
-                  )}
-                  {template.id === "elegant" && (
-                    <div className="absolute inset-0 flex flex-col items-center justify-between p-3 bg-gradient-to-b from-slate-900 to-black opacity-90 text-amber-100">
-                      <div className="absolute inset-0 border border-amber-500/20 m-1 rounded-sm" />
-                      <div className="text-[6px] font-serif tracking-widest uppercase italic text-amber-400">Premium</div>
-                      <div className="w-7 h-7 rounded-full bg-slate-800 border border-amber-500/30 shadow-md" />
-                      <div className="text-[6px] font-serif text-amber-200">Sofisticação</div>
-                    </div>
-                  )}
-                  {template.id === "promo" && (
-                    <div className="absolute inset-0 flex flex-col items-center justify-center p-2 bg-rose-600 text-white font-black overflow-hidden">
-                      <div className="absolute -top-3 -left-3 size-10 rounded-full bg-amber-400 opacity-20 rotate-12" />
-                      <div className="text-[8px] uppercase tracking-wider text-amber-300">OFERTA</div>
-                      <div className="w-8 h-8 rounded bg-white shadow-lg border-2 border-amber-400 flex items-center justify-center" />
-                      <div className="bg-amber-400 text-black px-1.5 py-0.5 rounded text-[8px] font-extrabold mt-1 scale-90">
-                        50% OFF
-                      </div>
-                    </div>
-                  )}
-                </div>
 
-                <div className="space-y-1">
-                  <h4 className="text-sm font-semibold leading-none">{template.title}</h4>
-                  <p className="text-xs text-muted-foreground line-clamp-2">
-                    {template.description}
-                  </p>
-                </div>
+              <div className="space-y-4">
+                {Object.entries(subcategories).map(([subcategoryName, templates]) => (
+                  <div key={subcategoryName} className="space-y-2">
+                    <h4 className="text-[10px] font-bold text-muted-foreground/80 tracking-widest flex items-center gap-1.5 uppercase">
+                      <span className="inline-block size-1.5 rounded-full bg-indigo-500/50" />
+                      {subcategoryName}
+                    </h4>
+
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                      {templates.map((template) => {
+                        const isSelected = template.id === value;
+                        return (
+                          <div
+                            key={template.id}
+                            onClick={() => onChange(template.id)}
+                            className={`relative flex flex-col justify-between cursor-pointer rounded-xl border-2 p-3 transition-all hover:shadow-sm ${isSelected
+                              ? "border-primary bg-primary/5 ring-1 ring-primary"
+                              : "border-muted hover:border-muted-foreground/30 bg-card"
+                              }`}
+                          >
+                            {isSelected && (
+                              <div className="absolute top-2 right-2 bg-primary text-primary-foreground rounded-full p-0.5 z-10">
+                                <Check className="size-3" />
+                              </div>
+                            )}
+
+                            <div className="space-y-2">
+                              {/* Visual Thumbnail Simulator */}
+                              <div className={`w-full h-46 rounded-lg flex flex-col items-center justify-center p-2 text-center relative overflow-hidden shadow-inner ${template.previewColor}`}>
+                                {/* Subtle decorative patterns based on template */}
+                                {template.id === "minimalist" && (
+                                  <div className="absolute inset-0 flex flex-col items-center justify-between p-2.5 opacity-60">
+                                    <div className="text-[5px] tracking-[0.2em] uppercase font-light">MINIMAL</div>
+                                    <div className="w-6 h-6 rounded bg-stone-200 border border-stone-300 shadow-sm" />
+                                    <div className="text-[5px] font-bold">R$ 99,90</div>
+                                  </div>
+                                )}
+                                {template.id === "elegant" && (
+                                  <div className="absolute inset-0 flex flex-col items-center justify-between p-2.5 bg-gradient-to-b from-slate-900 to-black opacity-90 text-amber-100">
+                                    <div className="absolute inset-0 border border-amber-500/20 m-0.5 rounded-sm" />
+                                    <div className="text-[5px] font-serif tracking-widest uppercase italic text-amber-400">Premium</div>
+                                    <div className="w-5 h-5 rounded-full bg-slate-800 border border-amber-500/30 shadow-md" />
+                                    <div className="text-[5px] font-serif text-amber-200">Sofisticação</div>
+                                  </div>
+                                )}
+                                {template.id === "promo" && (
+                                  <div className="absolute inset-0 flex flex-col items-center justify-center p-2 bg-rose-600 text-white font-black overflow-hidden">
+                                    <div className="absolute -top-3 -left-3 size-8 rounded-full bg-amber-400 opacity-20 rotate-12" />
+                                    <div className="text-[7px] uppercase tracking-wider text-amber-300">OFERTA</div>
+                                    <div className="w-6 h-6 rounded bg-white shadow-lg border-2 border-amber-400 flex items-center justify-center" />
+                                    <div className="bg-amber-400 text-black px-1 py-0.5 rounded text-[7px] font-extrabold mt-1 scale-90">
+                                      50% OFF
+                                    </div>
+                                  </div>
+                                )}
+                                {template.id === "streetwear" && (
+                                  <div className="absolute inset-0 flex flex-col items-center justify-between p-2 bg-gradient-to-b from-slate-800 to-slate-900 text-white font-bold overflow-hidden">
+                                    <Image
+                                      src={streetwearImg}
+                                      alt="Streetwear"
+                                      fill
+                                      className="object-cover"
+                                    />
+                                  </div>
+                                )}
+                                {template.id === "kids" && (
+                                  <div className="absolute inset-0 flex flex-col items-center justify-between p-2 bg-gradient-to-b from-sky-400 to-sky-600 text-white font-bold overflow-hidden">
+                                    <Image
+                                      src={kids}
+                                      alt="Kids"
+                                      fill
+                                      className="object-cover"
+                                    />
+                                  </div>
+                                )}
+                                {template.id === "fashion" && (
+                                  <div className="absolute inset-0 flex flex-col items-center justify-between p-2 bg-gradient-to-b from-fuchsia-400 to-fuchsia-600 text-white font-bold overflow-hidden">
+                                    <Image
+                                      src={fashion}
+                                      alt="Fashion"
+                                      fill
+                                      className="object-cover"
+                                    />
+                                  </div>
+                                )}
+                                {template.id === "dark-fashion" && (
+                                  <div className="absolute inset-0 flex flex-col items-center justify-between p-2 bg-gradient-to-b from-fuchsia-400 to-fuchsia-600 text-white font-bold overflow-hidden">
+                                    <Image
+                                      src={darkFashion}
+                                      alt="Dark Fashion"
+                                      fill
+                                      className="object-cover"
+                                    />
+                                  </div>
+                                )}
+
+                                {template.id === "promo-grid" && (
+                                  <div className="absolute inset-0 flex flex-col items-center justify-between p-2 bg-gradient-to-b from-fuchsia-400 to-fuchsia-600 text-white font-bold overflow-hidden">
+                                    <Image
+                                      src={promoGrid}
+                                      alt="Dark Fashion"
+                                      fill
+                                      className="object-cover"
+                                    />
+                                  </div>
+                                )}
+
+                                {template.id === "oferta-unica" && (
+                                  <div className="absolute inset-0 flex flex-col items-center justify-between p-2 bg-white text-white font-bold overflow-hidden">
+                                    <Image
+                                      src={ofertaUnica}
+                                      alt="Dark Fashion"
+                                      fill
+                                      className="object-cover"
+                                    />
+                                  </div>
+                                )}
+                              </div>
+
+                              <div className="space-y-1">
+                                <h5 className="text-xs font-semibold leading-none">{template.title}</h5>
+                                <p className="text-[10px] text-muted-foreground line-clamp-2">
+                                  {template.description}
+                                </p>
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
           );

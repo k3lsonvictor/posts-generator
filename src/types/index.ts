@@ -3,6 +3,9 @@ export interface Template {
   title: string;
   description: string;
   basePrompt: string;
+  thumbnailImage?: string;
+  category?: string;
+  subcategory?: string;
   previewColor: string; // Used for UI display, e.g. "bg-white border" or "bg-slate-900 text-white"
 }
 
