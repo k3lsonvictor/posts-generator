@@ -29,6 +29,21 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-background text-foreground font-sans">
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.getRegistrations().then(function(registrations) {
+                  for(let registration of registrations) {
+                    registration.unregister().then(function(success) {
+                      if (success) console.log('Service Worker antigo removido com sucesso.');
+                    });
+                  }
+                });
+              }
+            `
+          }}
+        />
         {children}
         <Toaster position="top-right" richColors />
       </body>

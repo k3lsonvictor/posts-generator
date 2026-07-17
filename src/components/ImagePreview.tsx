@@ -1,8 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
-import Image from "next/image";
 import { Download, RotateCcw, Edit, Eye, EyeOff, Clipboard, Check } from "lucide-react";
+
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 
@@ -125,7 +125,7 @@ export function ImagePreview({
     return (
       <div className="h-full min-h-[350px] flex flex-col items-center justify-center border-2 border-dashed border-muted rounded-2xl bg-card p-6 text-center space-y-3">
         <div className="size-12 rounded-xl bg-muted flex items-center justify-center text-muted-foreground">
-          <Image
+          <img
             src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='currentColor'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z'/%3E%3C/svg%3E"
             alt="Image placeholder"
             width={24}
@@ -153,13 +153,10 @@ export function ImagePreview({
     <div className="space-y-4">
       <div className={`relative ${aspectClass} w-full overflow-hidden rounded-2xl border bg-stone-100 shadow-md transition-all duration-300 max-h-[500px] mx-auto`}>
         {imageUrl && (
-          <Image
+          <img
             src={imageUrl}
             alt="Post Gerado por IA"
-            fill
-            className="object-cover"
-            priority
-            unoptimized
+            className="absolute inset-0 w-full h-full object-cover"
           />
         )}
       </div>

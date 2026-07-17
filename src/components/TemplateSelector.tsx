@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { TEMPLATES } from "@/lib/templates";
 import { Check } from "lucide-react";
-import Image from "next/image";
 import streetwearImg from "@/assets/streetwear.png";
 import kids from "@/assets/kids.png";
 import fashion from "@/assets/fashion.png";
@@ -14,6 +13,9 @@ import kidsPromo from "@/assets/kids-promo.png";
 import diaDasCriancas from "@/assets/dia-das-criancas.png";
 import diaDosPais from "@/assets/dia-dos-pais.png";
 import foodPromo from "@/assets/food-promo.png";
+import quickOffer from "@/assets/quick-offer.png";
+import foodSpotlight from "@/assets/food-spotlight.png";
+import retailImpact from "@/assets/retail-impact.png";
 
 interface TemplateSelectorProps {
   value: string;
@@ -146,107 +148,127 @@ export function TemplateSelector({ value, onChange }: TemplateSelectorProps) {
                                 )}
                                 {template.id === "streetwear" && (
                                   <div className="absolute inset-0 flex flex-col items-center justify-between p-2 bg-gradient-to-b from-slate-800 to-slate-900 text-white font-bold overflow-hidden">
-                                    <Image
-                                      src={streetwearImg}
+                                    <img
+                                      src={streetwearImg.src}
                                       alt="Streetwear"
-                                      fill
-                                      className="object-cover"
+                                      className="absolute inset-0 w-full h-full object-cover"
                                     />
                                   </div>
                                 )}
                                 {template.id === "kids" && (
                                   <div className="absolute inset-0 flex flex-col items-center justify-between p-2 bg-gradient-to-b from-sky-400 to-sky-600 text-white font-bold overflow-hidden">
-                                    <Image
-                                      src={kids}
+                                    <img
+                                      src={kids.src}
                                       alt="Kids"
-                                      fill
-                                      className="object-cover"
+                                      className="absolute inset-0 w-full h-full object-cover"
                                     />
                                   </div>
                                 )}
                                 {template.id === "fashion" && (
                                   <div className="absolute inset-0 flex flex-col items-center justify-between p-2 bg-gradient-to-b from-fuchsia-400 to-fuchsia-600 text-white font-bold overflow-hidden">
-                                    <Image
-                                      src={fashion}
+                                    <img
+                                      src={fashion.src}
                                       alt="Fashion"
-                                      fill
-                                      className="object-cover"
+                                      className="absolute inset-0 w-full h-full object-cover"
                                     />
                                   </div>
                                 )}
                                 {template.id === "dark-fashion" && (
                                   <div className="absolute inset-0 flex flex-col items-center justify-between p-2 bg-gradient-to-b from-fuchsia-400 to-fuchsia-600 text-white font-bold overflow-hidden">
-                                    <Image
-                                      src={darkFashion}
+                                    <img
+                                      src={darkFashion.src}
                                       alt="Dark Fashion"
-                                      fill
-                                      className="object-cover"
+                                      className="absolute inset-0 w-full h-full object-cover"
                                     />
                                   </div>
                                 )}
 
                                 {template.id === "promo-grid" && (
                                   <div className="absolute inset-0 flex flex-col items-center justify-between p-2 bg-gradient-to-b from-fuchsia-400 to-fuchsia-600 text-white font-bold overflow-hidden">
-                                    <Image
-                                      src={promoGrid}
+                                    <img
+                                      src={promoGrid.src}
                                       alt="Dark Fashion"
-                                      fill
-                                      className="object-cover"
+                                      className="absolute inset-0 w-full h-full object-cover"
                                     />
                                   </div>
                                 )}
 
                                 {template.id === "oferta-unica" && (
                                   <div className="absolute inset-0 flex flex-col items-center justify-between p-2 bg-white text-white font-bold overflow-hidden">
-                                    <Image
-                                      src={ofertaUnica}
+                                    <img
+                                      src={ofertaUnica.src}
                                       alt="Dark Fashion"
-                                      fill
-                                      className="object-cover"
+                                      className="absolute inset-0 w-full h-full object-cover"
                                     />
                                   </div>
                                 )}
 
                                 {template.id === "kids-promo" && (
                                   <div className="absolute inset-0 flex flex-col items-center justify-between p-2 bg-white text-white font-bold overflow-hidden">
-                                    <Image
-                                      src={kidsPromo}
+                                    <img
+                                      src={kidsPromo.src}
                                       alt="Dark Fashion"
-                                      fill
-                                      className="object-cover"
+                                      className="absolute inset-0 w-full h-full object-cover"
                                     />
                                   </div>
                                 )}
 
                                 {template.id === "dia-das-criancas" && (
                                   <div className="absolute inset-0 flex flex-col items-center justify-between p-2 bg-white text-white font-bold overflow-hidden">
-                                    <Image
-                                      src={diaDasCriancas}
+                                    <img
+                                      src={diaDasCriancas.src}
                                       alt="Dark Fashion"
-                                      fill
-                                      className="object-cover"
+                                      className="absolute inset-0 w-full h-full object-cover"
                                     />
                                   </div>
                                 )}
 
                                 {template.id === "dia-dos-pais" && (
                                   <div className="absolute inset-0 flex flex-col items-center justify-between p-2 bg-white text-white font-bold overflow-hidden">
-                                    <Image
-                                      src={diaDosPais}
+                                    <img
+                                      src={diaDosPais.src}
                                       alt="Dark Fashion"
-                                      fill
-                                      className="object-cover"
+                                      className="absolute inset-0 w-full h-full object-cover"
                                     />
                                   </div>
                                 )}
 
                                 {template.id === "food-promo" && (
                                   <div className="absolute inset-0 flex flex-col items-center justify-between p-2 bg-white text-white font-bold overflow-hidden">
-                                    <Image
-                                      src={foodPromo}
+                                    <img
+                                      src={foodPromo.src}
                                       alt="Dark Fashion"
-                                      fill
-                                      className="object-cover"
+                                      className="absolute inset-0 w-full h-full object-cover"
+                                    />
+                                  </div>
+                                )}
+
+                                {template.id === "quick-offer" && (
+                                  <div className="absolute inset-0 flex flex-col items-center justify-between p-2 bg-white text-white font-bold overflow-hidden">
+                                    <img
+                                      src={quickOffer.src}
+                                      alt="Dark Fashion"
+                                      className="absolute inset-0 w-full h-full object-cover"
+                                    />
+                                  </div>
+                                )}
+
+                                {template.id === "bakery-spotlight" && (
+                                  <div className="absolute inset-0 flex flex-col items-center justify-between p-2 bg-white text-white font-bold overflow-hidden">
+                                    <img
+                                      src={foodSpotlight.src}
+                                      alt="Dark Fashion"
+                                      className="absolute inset-0 w-full h-full object-cover"
+                                    />
+                                  </div>
+                                )}
+
+                                {template.id === "retail-impact" && (
+                                  <div className="absolute inset-0 flex flex-col items-center justify-between p-2 bg-white text-white font-bold overflow-hidden">
+                                    <img
+                                      src={retailImpact.src}
+                                      alt="Dark Fashion"
+                                      className="absolute inset-0 w-full h-full object-cover"
                                     />
                                   </div>
                                 )}

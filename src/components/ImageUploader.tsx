@@ -1,8 +1,8 @@
 "use client";
 
 import React, { useRef, useState } from "react";
-import Image from "next/image";
 import { UploadCloud, Trash2 } from "lucide-react";
+
 
 interface ImageUploaderProps {
   value?: string[]; // Array of base64 strings
@@ -121,12 +121,10 @@ export function ImageUploader({ value, onChange, maxImages }: ImageUploaderProps
               key={index}
               className="relative aspect-square rounded-lg overflow-hidden border bg-stone-100 dark:bg-stone-900 group shadow-sm"
             >
-              <Image
+              <img
                 src={imgBase64}
                 alt={`Produto ${index + 1}`}
-                fill
-                className="object-contain p-1.5"
-                unoptimized
+                className="w-full h-full object-contain p-1.5"
               />
               <button
                 type="button"

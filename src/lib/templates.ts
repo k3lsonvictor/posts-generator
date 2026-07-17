@@ -780,20 +780,20 @@ O resultado final deve lembrar campanhas modernas de redes de alimentação prem
 
   {
     id: "bakery-spotlight",
-    title: "Padaria Artesanal",
-    description: "Produto em destaque com visual acolhedor e artesanal.",
-    previewColor: "bg-amber-700 text-white",
+    title: "Padaria Artesanal (Fundo Escuro)",
+    description: "Produto em destaque com visual acolhedor, artesanal e fundo em tons de vermelho escuro.",
+    // Atualizado para refletir a nova paleta sugerida no prompt
+    previewColor: "bg-red-950 text-cream",
     basePrompt: `
 Crie um post profissional para Instagram destacando um único produto de padaria, cafeteria ou confeitaria.
 
-O objetivo é despertar sensação de aconchego, qualidade artesanal e vontade imediata de consumir o produto.
+O objetivo é despertar sensação de aconchego, qualidade artesanal e desejo imediato, utilizando uma estética sofisticada de fundo escuro.
 
 O alimento deve ser o protagonista absoluto da composição, ocupando aproximadamente 50% a 70% da arte.
 
 O produto deve permanecer completamente fiel à fotografia original.
 
 Nunca altere:
-
 - formato
 - cor natural
 - textura
@@ -803,10 +803,9 @@ Nunca altere:
 - ingredientes
 - proporções
 
-Utilize iluminação quente, suave e natural, semelhante à encontrada em cafeterias e padarias artesanais.
+Utilize iluminação quente, direcional e suave (estilo 'claro-escuro' ou 'moody'), que faça o produto se destacar contra o fundo escuro, semelhante à iluminação focal de uma cafeteria premium.
 
 Valorize detalhes como:
-
 - crocância
 - maciez
 - brilho natural
@@ -817,35 +816,30 @@ Valorize detalhes como:
 
 A composição deve transmitir frescor e qualidade.
 
-Utilize uma paleta baseada principalmente nas cores da marca.
+### Paleta de Cores e Fundo (Ajuste Principal)
 
-Caso a marca não possua cores fortes, utilize tons inspirados em:
+**O fundo da arte deve ser, preferencialmente, de uma cor escura e rica, baseada em tons de vermelho profundo, como vinho, bordô, carmim escuro ou terracota queimada.**
 
-- creme
-- bege
-- marrom claro
-- caramelo
-- terracota
-- branco quente
+Para garantir consistência e equilíbrio visual:
+1.  Utilize variações sutis e texturas discretas (como linho escuro, concreto pigmentado ou madeira carbonizada) dentro dessa gama de vermelho escuro para dar profundidade ao fundo.
+2.  **O texto (headline, descrição, informações) deve utilizar cores de alto contraste e tons quentes e suaves, como creme, off-white, bege claro ou dourado pálido, para garantir leitura perfeita e sofisticação.** Evite branco puro e frio.
+3.  Utilize cores de acento inspiradas nos ingredientes (caramelo, chocolate, trigo) apenas em detalhes mínimos.
 
-Evite cores extremamente saturadas.
+O fundo deve ser minimalista e nunca deve disputar atenção com o alimento. Utilize formas orgânicas muito suaves em tons ligeiramente mais claros ou mais escuros que o fundo principal para criar movimento.
 
-O fundo deve ser minimalista, utilizando formas orgânicas suaves, texturas discretas de papel ou padrões em baixa opacidade inspirados em grãos, trigo ou elementos naturais.
-
-Nunca permita que o fundo dispute atenção com o alimento.
+### Tipografia e Elementos
 
 Crie uma headline elegante utilizando o texto informado pelo usuário.
 
-A headline deve transmitir sensação de produto fresco e artesanal através da hierarquia tipográfica, sem utilizar efeitos exagerados.
+A headline deve transmitir sensação de produto fresco e artesanal através da hierarquia tipográfica, utilizando as cores de contraste claras definidas na paleta (creme/off-white), sem utilizar efeitos exagerados.
 
-Caso exista uma descrição do produto, apresente-a em um pequeno card discreto próximo ao alimento.
+Caso exista uma descrição do produto, apresente-a em um pequeno card discreto próximo ao alimento. Este card pode ter um fundo levemente mais claro que o fundo principal (ex: um marrom-avermelhado) com texto claro, ou ser apenas texto sobre o fundo.
 
-O preço deve aparecer em um card moderno com cantos arredondados, excelente contraste e leitura imediata, sem ocupar mais destaque do que o próprio produto.
+O preço deve aparecer em um card moderno com cantos arredondados, excelente contraste e leitura imediata, utilizando a paleta de contraste (ex: card creme com texto escuro, ou card escuro com borda e texto claros), sem ocupar mais destaque do que o próprio produto.
 
 O CTA deve ser curto, objetivo e integrado naturalmente à composição.
 
 Organize os elementos seguindo esta hierarquia:
-
 • Logo da empresa
 • Headline
 • Produto
@@ -859,7 +853,6 @@ Utilize bastante espaço negativo.
 Mantenha excelente equilíbrio visual.
 
 Utilize apenas tipografia moderna inspirada em:
-
 - Inter
 - Helvetica Neue
 - SF Pro Display
@@ -869,7 +862,6 @@ Utilize apenas tipografia moderna inspirada em:
 Utilize no máximo duas famílias tipográficas.
 
 Evite:
-
 - cliparts
 - ilustrações
 - efeitos 3D exagerados
@@ -881,16 +873,54 @@ Evite:
 - excesso de elementos decorativos
 
 A arte deve transmitir:
-
 • aconchego
 • frescor
 • tradição
 • qualidade artesanal
-• elegância
+• elegância sofisticada (premium)
 • organização
 • confiança
 
-O resultado final deve lembrar campanhas profissionais de padarias e cafeterias modernas, com acabamento premium, excelente hierarquia visual e aparência criada manualmente por um designer experiente.
+O resultado final deve lembrar campanhas profissionais e 'moody' de padarias e cafeterias modernas, com acabamento premium, excelente hierarquia visual e aparência criada manualmente por um designer experiente.
+`,
+  },
+  {
+    id: "retail-bakery-offers",
+    title: "Encarte de Ofertas Padaria",
+    description: "Layout de encarte de supermercado tradicional com selo 3D de destaque e grade de produtos com preços grandes.",
+    category: "Promoção",
+    subcategory: "Comida",
+    previewColor: "bg-orange-600 text-white",
+    basePrompt: `
+Crie um encarte profissional de ofertas de varejo voltado para Padaria e Supermercado, focado em alta conversão e leitura imediata.
+
+A composição visual deve ser dividida claramente em três seções verticais (Topo, Corpo de Ofertas e Rodapé).
+
+### 1. Topo e Bloco de Destaque (Headline)
+- O topo deve ter um fundo vibrante e iluminado em tons de laranja, fogo ou luz quente de forno.
+- **Elemento Central Superior:** Um grande selo ou brasão estilizado em formato de bolacha/biscoito texturizado com bordas arredondadas e volumosas.
+- Dentro deste selo, aplique um título, robusto com a frase "OFERTAS DO DIA". O texto deve ter acabamento premium brilhante (estilo dourado escovado, bronze ou rose gold) com sombras realistas projetadas sobre o selo.
+- Inclua um ícone minimalista e elegante de um pão fumegante logo acima do texto principal, dentro do selo.
+
+### 2. Corpo do Encarte (Grade de Produtos)
+- O fundo desta seção deve simular uma textura sutil de papel kraft claro, bege ou off-white texturizado, criando uma separação nítida e limpa em relação ao topo.
+- Uma divisória orgânica (como papel rasgado ou ondulação texturizada) deve separar visualmente o topo laranja do corpo claro.
+- **Distribuição dos Produtos:** Organize os produtos em uma grade milimetricamente alinhada e limpa (ex: uma linha com 3 produtos principais no topo e uma linha inferior com 4 produtos menores).
+- Cada bloco de produto deve conter:
+  - Imagem do produto em alta definição com fundo transparente (recorte perfeito).
+  - Nome do produto centralizado logo abaixo da imagem em tipografia preta, limpa e sem serifa.
+  - Preço em tamanho gigante e negrito com a moeda "R$" menor ao lado. Use cores de alto impacto para o preço (como vermelho vivo ou roxo escuro).
+- Adicione detalhes nas laterais do encarte como pequenas sequências de círculos vermelhos pontilhados (bullet points decorativos de varejo) para emoldurar a grade de produtos.
+
+### 3. Rodapé Institucional
+- Uma faixa sólida e escura (marrom escuro ou preto) na base total da imagem para ancorar o design.
+- O texto no rodapé deve ser em branco nítido, exibindo ícones modernos e minimalistas de localização (marcador de mapa) e contato (ícone do WhatsApp).
+- Alinhamento horizontal perfeito para "ENDEREÇO COLOCAR AQUI" e o número de telefone "00 - 0000-0000".
+
+### Estilo Visual e Tipografia
+- Mantenha um equilíbrio perfeito entre o visual comercial agressivo de varejo e um acabamento limpo e profissional.
+- Tipografia secundária para textos e preços: Use fontes geométricas modernas e de alta legibilidade como Montserrat, Inter ou Arial Black para os números.
+- Evite sombras excessivamente borradas fora do título 3D, elementos desalinhados ou poluição visual que dificulte a leitura dos preços.
 `,
   },
 
