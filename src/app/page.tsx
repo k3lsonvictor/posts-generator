@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { Sparkles, HelpCircle, LogOut, User as UserIcon } from "lucide-react";
 import { toast } from "sonner";
 
@@ -108,14 +109,32 @@ export default function Home() {
   const [savedFormValues, setSavedFormValues] = useState<Partial<PostFormValues> | undefined>(undefined);
   const [savedEnhanceValues, setSavedEnhanceValues] = useState<Partial<EnhanceImageFormValues> | undefined>(undefined);
   const [user, setUser] = useState<User | null>(null);
+  const router = useRouter();
 
   const supabase = createClient();
 
   useEffect(() => {
-    supabase.auth.getUser().then(({ data: { user } }) => {
-      setUser(user);
+    supabase.auth.getUser().then(async ({ data: { user } }) => {
+      if (user) {
+        setUser(user);
+
+        // Check if onboarding profile exists
+        try {
+          const { data: profile, error } = await supabase
+            .from("profiles")
+            .select("*")
+            .eq("id", user.id)
+            .single();
+
+          if (error || !profile || !profile.instagram_profile) {
+            router.push("/onboarding");
+          }
+        } catch (err) {
+          console.error("Erro ao verificar onboarding:", err);
+        }
+      }
     });
-  }, [supabase]);
+  }, [supabase, router]);
 
   const handleLogout = async () => {
     try {
