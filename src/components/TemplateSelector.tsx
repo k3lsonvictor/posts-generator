@@ -16,6 +16,9 @@ import foodPromo from "@/assets/food-promo.png";
 import quickOffer from "@/assets/quick-offer.png";
 import foodSpotlight from "@/assets/food-spotlight.png";
 import retailImpact from "@/assets/retail-impact.png";
+import bakeryRedImpact from "@/assets/bakery-red-impact.png";
+import retailBakeryOffers from "@/assets/retail-bakery-offers.png";
+import bakerySplitDiagonal from "@/assets/bakery-split-diagonal.png";
 
 interface TemplateSelectorProps {
   value: string;
@@ -267,6 +270,36 @@ export function TemplateSelector({ value, onChange }: TemplateSelectorProps) {
                                   <div className="absolute inset-0 flex flex-col items-center justify-between p-2 bg-white text-white font-bold overflow-hidden">
                                     <img
                                       src={retailImpact.src}
+                                      alt="Dark Fashion"
+                                      className="absolute inset-0 w-full h-full object-cover"
+                                    />
+                                  </div>
+                                )}
+
+                                {template.id === "retail-bakery-offers" && (
+                                  <div className="absolute inset-0 flex flex-col items-center justify-between p-2 bg-white text-white font-bold overflow-hidden">
+                                    <img
+                                      src={retailBakeryOffers.src}
+                                      alt="Dark Fashion"
+                                      className="absolute inset-0 w-full h-full object-cover"
+                                    />
+                                  </div>
+                                )}
+
+                                {template.id === "bakery-red-impact" && (
+                                  <div className="absolute inset-0 flex flex-col items-center justify-between p-2 bg-white text-white font-bold overflow-hidden">
+                                    <img
+                                      src={bakeryRedImpact.src}
+                                      alt="Dark Fashion"
+                                      className="absolute inset-0 w-full h-full object-cover"
+                                    />
+                                  </div>
+                                )}
+
+                                {template.id === "bakery-split-diagonal" && (
+                                  <div className="absolute inset-0 flex flex-col items-center justify-between p-2 bg-white text-white font-bold overflow-hidden">
+                                    <img
+                                      src={bakerySplitDiagonal.src}
                                       alt="Dark Fashion"
                                       className="absolute inset-0 w-full h-full object-cover"
                                     />

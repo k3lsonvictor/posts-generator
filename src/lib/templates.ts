@@ -932,6 +932,63 @@ A composição visual deve ser dividida claramente em três seções verticais (
 - Evite sombras excessivamente borradas fora do título 3D, elementos desalinhados ou poluição visual que dificulte a leitura dos preços.
 `,
   },
+  {
+    id: "bakery-red-impact",
+    title: "Impacto Vermelho - Salgados e Confeitaria",
+    description: "Design de alto contraste com fundo vermelho fechado, faixas dinâmicas em curvas brancas e selo de preço em destaque.",
+    previewColor: "bg-red-700 text-white",
+    basePrompt: `
+Crie um post profissional e de alto impacto para Instagram focado no varejo de alimentação (padarias, lanchonetes ou docerias).
+
+A composição visual deve ser minimalista, elegante e focar no altíssimo contraste entre um fundo vermelho profundo e elementos gráficos brancos.
+
+### 1. Fundo e Elementos Gráficos
+- **Fundo Principal:** Uma cor sólida e uniforme em tom de vermelho escuro fechado (como carmim, escarlate profundo ou rubi). O fundo deve ser limpo, sem gradientes ou texturas pesadas.
+- **Faixas Dinâmicas:** Adicione faixas brancas puras em formatos de ondas orgânicas e fluidas. Uma faixa larga e curva deve cruzar diagonalmente a metade inferior da imagem. No canto superior esquerdo, inclua linhas curvas abstratas e finas em branco para equilibrar a composição.
+- **Aba do Logo:** No topo centralizado, crie uma aba ou badge branco com a base arredondada (estilo U invertido) que desce suavemente a partir da borda superior para abrigar o logotipo da empresa.
+
+### 2. Produto e Headline Central
+- **O Produto:** Posicione o alimento (ex: salgados, sanduíches ou doces) centralizado no meio da imagem. O produto deve estar disposto sobre uma tábua de madeira escura ou base rústica premium, flutuando sobre o fundo com uma sombra projetada suave e realista para dar profundidade.
+- **Headline:** Logo acima do produto, centralize o título principal. Utilize uma tipografia cursiva (script), fluida, moderna e elegante em cor branca pura, transmitindo dinamismo e exclusividade.
+
+### 3. Selo de Preço e Rodapé (CTA)
+- **Selo de Preço:** Crie um badge circular branco com bordas onduladas/serrilhadas (estilo carimbo ou adesivo de oferta). Posicione-o ligeiramente sobreposto ao lado direito do produto. O texto interno deve ser vermelho (no mesmo tom do fundo), com o número do preço principal em tamanho gigante e negrito, acompanhado da palavra "cada" ou "unidade" menor abaixo.
+- **Rodapé de Conversão:** A faixa branca curva inferior serve de base para as informações de contato. O texto de chamada ("Faça seu pedido") e o número de telefone com o respectivo DDD devem ser renderizados em tipografia sem serifa, limpa, na cor vermelha, acompanhados de um ícone minimalista de telefone/WhatsApp. Uma última onda vermelha fecha a extremidade inferior da arte.
+
+### Regras de Estilo e Consistência
+- Mantenha um uso rigoroso de espaço negativo para que a arte respire e mantenha o aspecto premium.
+- Evite qualquer tipo de efeito 3D pesado no texto, brilhos artificiais, texturas de parede ou elementos que poluam o visual.
+- A tipografia secundária (preço e rodapé) deve ser estritamente geométrica e moderna (ex: Inter, Montserrat ou DM Sans).
+`,
+  },
+  {
+    id: "bakery-split-diagonal",
+    title: "Divisão Diagonal - Encomendas e Festas",
+    description: "Design moderno com divisão diagonal assimétrica, blocos de texto sólidos em vermelho escuro e foco macro no produto.",
+    previewColor: "bg-red-800 text-stone-100",
+    basePrompt: `
+Crie um post profissional para Instagram com composição geométrica assimétrica e corte diagonal, ideal para divulgação de encomendas, festas ou eventos.
+
+O design deve ser dividido de forma diagonal, criando uma área limpa para informações e uma área de alto impacto visual para o produto.
+
+### 1. Estrutura e Divisão do Layout
+- **Divisão Diagonal:** Divida a arte diagonalmente de forma que o produto (lado direito) ocupe aproximadamente 60% a 70% do espaço, enquanto a área de informações (lado esquerdo) ocupe o restante. A linha de corte deve ser nítida e bem definida.
+- **Área de Texto (Lado Esquerdo):** O fundo desta seção deve ser uma cor off-white, creme ou branco quente muito limpo, garantindo um contraste excelente e um respiro visual elegante. No canto inferior esquerdo, adicione um detalhe minimalista sutil (como uma borda ou detalhe curvo em tom caramelo ou laranja suave).
+- **Área do Produto (Lado Direito):** Exiba o produto (ex: coxinas, salgadinhos de festa ou doces) em um plano de detalhe macro em alta definição. O alimento preenche completamente o lado direito do layout, estendendo-se até as bordas da imagem.
+
+### 2. Tipografia, Blocos de Texto e Headline
+- **Headline em Blocos:** No canto superior esquerdo, crie a headline ("Temos salgadinhos para sua festa!") utilizando blocos retangulares sólidos de fundo vermelho escuro (tom de vinho ou carmim). O texto dentro desses blocos deve ser branco nítido, em caixa alta e baixa, alinhado à esquerda. Use uma palavra-chave em destaque com peso negrito (bold) e o restante com peso regular. Os blocos retangulares vermelhos devem se estender levemente para fora da área branca, sobrepondo a imagem de fundo de forma moderna.
+- **Texto de Apoio / Chamada:** Logo abaixo da headline, na área clara, insira as informações de preço e condições ("Faça sua encomenda a partir de R$..."). Use tipografia sem serifa, limpa, com cores alternando entre o vermelho escuro (para palavras de destaque) e o marrom escuro/preto para o restante.
+
+### 3. Rodapé e Elementos de Contato
+- **Informações de Contato:** Na parte inferior da área clara, apresente os dados de contato (telefone com DDD e arroba da rede social) empilhados verticalmente. O texto deve utilizar a mesma cor vermelha escura do layout, de forma limpa, direta e legível.
+- **Elemento Decorativo:** Adicione um pequeno e discreto ícone geométrico (como uma estrela de quatro pontas ou brilho minimalista) em vermelho escuro entre o bloco de preço e as informações de contato para servir como elemento de respiro e transição.
+
+### Regras de Estilo e Consistência
+- Mantenha uma tipografia estritamente moderna, geométrica e sem serifa para todo o layout (como Inter, Helvetica Neue ou DM Sans).
+- Evite o uso de qualquer efeito 3D, sombras pesadas sob o texto, degrades artificiais ou elementos decorativos poluídos. O impacto deve vir puramente da geometria do layout e do contraste de cores.
+`,
+  },
 
   //   {
   //     id: "quick-offer",
