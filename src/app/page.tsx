@@ -12,6 +12,7 @@ import { generatePostAction, enhanceImageAction } from "@/app/actions/generate";
 import { GeneratedPostResponse } from "@/types";
 import { createClient } from "@/lib/supabase/client";
 import { User } from "@supabase/supabase-js";
+import { playSuccessSound } from "@/lib/audio";
 
 async function overlayLogoOnPost(
   postImageUrl: string,
@@ -360,6 +361,7 @@ export default function Home() {
           console.log("=========================================");
         }
 
+        playSuccessSound();
         toast.success("Post gerado com sucesso!");
       } else {
         toast.error(response.error || "Falha ao gerar o post.");
@@ -404,6 +406,7 @@ export default function Home() {
           console.log("=========================================");
         }
 
+        playSuccessSound();
         toast.success("Imagem melhorada com sucesso!");
       } else {
         toast.error(response.error || "Falha ao melhorar a imagem.");
