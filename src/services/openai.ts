@@ -111,6 +111,7 @@ export async function editImage(prompt: string, base64Image: string): Promise<st
       prompt: prompt,
       n: 1,
       size: "1024x1024",
+      quality: "low"
     });
 
     const b64Json = response.data?.[0]?.b64_json;
@@ -140,6 +141,7 @@ export async function generatePost(
   profile?: { logoUrl?: string; contactNumber?: string; instagramProfile?: string }
 ): Promise<GeneratedPostResponse> {
   try {
+    const startTime = Date.now();
     let images: string[] = [];
     try {
       images = JSON.parse(data.productImages);
@@ -184,9 +186,28 @@ export async function generatePost(
     // 2. Generate the image using editImage
     const imageUrl = await editImage(finalPrompt, images[0]);
 
+    const elapsed = (Date.now() - startTime) / 1000;
+    const tokenUsage = {
+      promptCharacters: finalPrompt.length,
+      estimatedPromptTokens: Math.ceil(finalPrompt.length / 4),
+      imagesCount: 1,
+      estimatedCostUsd: 0.04,
+      elapsedTimeSeconds: Number(elapsed.toFixed(2)),
+    };
+
+    console.log("=========================================");
+    console.log("📊 LOG DE CONSUMO DE TOKENS (ESTIMADO)");
+    console.log(`- Caracteres do Prompt: ${tokenUsage.promptCharacters}`);
+    console.log(`- Tokens de Prompt Estimados: ${tokenUsage.estimatedPromptTokens} tokens`);
+    console.log(`- Quantidade de Imagens: ${tokenUsage.imagesCount}`);
+    console.log(`- Custo Estimado: $${tokenUsage.estimatedCostUsd} USD`);
+    console.log(`- Tempo de Geração: ${tokenUsage.elapsedTimeSeconds}s`);
+    console.log("=========================================");
+
     return {
       imageUrl,
       revisedPrompt: finalPrompt,
+      tokenUsage,
     };
   } catch (error) {
     console.error("Erro no fluxo generatePost:", error);
@@ -204,6 +225,7 @@ export async function enhanceProductImage(
   secondaryColor?: string
 ): Promise<GeneratedPostResponse> {
   try {
+    const startTime = Date.now();
     let prompt = `Edite esta fotografia como um fotógrafo especializado em marketing para negócios locais.
 
 IMPORTANTE:
@@ -249,9 +271,28 @@ Preservar integralmente:
 
     const imageUrl = await editImage(prompt, base64Image);
 
+    const elapsed = (Date.now() - startTime) / 1000;
+    const tokenUsage = {
+      promptCharacters: prompt.length,
+      estimatedPromptTokens: Math.ceil(prompt.length / 4),
+      imagesCount: 1,
+      estimatedCostUsd: 0.04,
+      elapsedTimeSeconds: Number(elapsed.toFixed(2)),
+    };
+
+    console.log("=========================================");
+    console.log("📊 LOG DE CONSUMO DE TOKENS (ESTIMADO)");
+    console.log(`- Caracteres do Prompt: ${tokenUsage.promptCharacters}`);
+    console.log(`- Tokens de Prompt Estimados: ${tokenUsage.estimatedPromptTokens} tokens`);
+    console.log(`- Quantidade de Imagens: ${tokenUsage.imagesCount}`);
+    console.log(`- Custo Estimado: $${tokenUsage.estimatedCostUsd} USD`);
+    console.log(`- Tempo de Geração: ${tokenUsage.elapsedTimeSeconds}s`);
+    console.log("=========================================");
+
     return {
       imageUrl,
       revisedPrompt: prompt,
+      tokenUsage,
     };
   } catch (error) {
     console.error("Erro no fluxo enhanceProductImage:", error);

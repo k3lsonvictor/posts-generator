@@ -113,6 +113,8 @@ export default function OnboardingPage() {
           contact_number: phone,
           instagram_profile: cleanInstagram,
           email: email.trim() || null,
+          credits: 30, // Default credit balance for new users
+          plan_active: true, // Default plan status to active
           updated_at: new Date().toISOString(),
         });
 

@@ -218,6 +218,8 @@ export default function Home() {
     "top-left" | "top-center" | "top-right" | "bottom-left" | "bottom-center" | "bottom-right"
   >("top-center");
   const [logoScale, setLogoScale] = useState<number>(100);
+  const [userCredits, setUserCredits] = useState<number | null>(null);
+  const [isPlanActive, setIsPlanActive] = useState<boolean | null>(null);
   const router = useRouter();
 
   const supabase = createClient();
@@ -239,6 +241,8 @@ export default function Home() {
             router.push("/onboarding");
           } else {
             setUserLogoUrl(profile.logo_url || "");
+            setUserCredits(profile.credits !== undefined && profile.credits !== null ? profile.credits : 30);
+            setIsPlanActive(profile.plan_active !== undefined && profile.plan_active !== null ? profile.plan_active : false);
           }
         } catch (err) {
           console.error("Erro ao verificar onboarding:", err);
@@ -338,7 +342,24 @@ export default function Home() {
         setResult({
           imageUrl: response.data.imageUrl,
           revisedPrompt: response.data.revisedPrompt,
+          tokenUsage: response.data.tokenUsage,
         });
+
+        if (response.updatedCredits !== undefined) {
+          setUserCredits(response.updatedCredits);
+        }
+
+        if (response.data.tokenUsage) {
+          console.log("=========================================");
+          console.log("📊 LOG DE CONSUMO DE TOKENS (ESTIMADO)");
+          console.log(`- Caracteres do Prompt: ${response.data.tokenUsage.promptCharacters}`);
+          console.log(`- Tokens de Prompt Estimados: ${response.data.tokenUsage.estimatedPromptTokens} tokens`);
+          console.log(`- Quantidade de Imagens: ${response.data.tokenUsage.imagesCount}`);
+          console.log(`- Custo Estimado: $${response.data.tokenUsage.estimatedCostUsd} USD`);
+          console.log(`- Tempo de Geração: ${response.data.tokenUsage.elapsedTimeSeconds}s`);
+          console.log("=========================================");
+        }
+
         toast.success("Post gerado com sucesso!");
       } else {
         toast.error(response.error || "Falha ao gerar o post.");
@@ -367,6 +388,22 @@ export default function Home() {
 
       if (response.success && response.data) {
         setResult(response.data);
+
+        if (response.updatedCredits !== undefined) {
+          setUserCredits(response.updatedCredits);
+        }
+
+        if (response.data.tokenUsage) {
+          console.log("=========================================");
+          console.log("📊 LOG DE CONSUMO DE TOKENS (ESTIMADO)");
+          console.log(`- Caracteres do Prompt: ${response.data.tokenUsage.promptCharacters}`);
+          console.log(`- Tokens de Prompt Estimados: ${response.data.tokenUsage.estimatedPromptTokens} tokens`);
+          console.log(`- Quantidade de Imagens: ${response.data.tokenUsage.imagesCount}`);
+          console.log(`- Custo Estimado: $${response.data.tokenUsage.estimatedCostUsd} USD`);
+          console.log(`- Tempo de Geração: ${response.data.tokenUsage.elapsedTimeSeconds}s`);
+          console.log("=========================================");
+        }
+
         toast.success("Imagem melhorada com sucesso!");
       } else {
         toast.error(response.error || "Falha ao melhorar a imagem.");
@@ -418,6 +455,30 @@ export default function Home() {
 
           {user && (
             <div className="flex items-center gap-4">
+              {userCredits !== null && (
+                <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/50 text-amber-700 dark:text-amber-400 text-xs font-bold shadow-sm">
+                  <span className="relative flex h-2 w-2">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+                    <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span>
+                  </span>
+                  <span>{userCredits} Créditos</span>
+                </div>
+              )}
+              {isPlanActive !== null && (
+                <div className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-bold shadow-sm ${
+                  isPlanActive
+                    ? "bg-emerald-50 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-900/50 text-emerald-700 dark:text-emerald-400"
+                    : "bg-rose-50 dark:bg-rose-950/20 border-rose-200 dark:border-rose-900/50 text-rose-700 dark:text-rose-400"
+                }`}>
+                  <span className="relative flex h-2 w-2">
+                    {isPlanActive && (
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                    )}
+                    <span className={`relative inline-flex rounded-full h-2 w-2 ${isPlanActive ? "bg-emerald-500" : "bg-rose-500"}`}></span>
+                  </span>
+                  <span>{isPlanActive ? "Plano Ativo" : "Plano Inativo"}</span>
+                </div>
+              )}
               <div className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-stone-100 dark:bg-stone-900 border border-stone-200/50 dark:border-stone-800/50">
                 <div className="flex items-center justify-center size-5 rounded-full bg-indigo-500 text-white text-[10px] font-bold">
                   {user.user_metadata?.full_name?.charAt(0).toUpperCase() || user.email?.charAt(0).toUpperCase()}
@@ -471,11 +532,10 @@ export default function Home() {
                     setActiveTab("create");
                     setResult(undefined);
                   }}
-                  className={`py-2 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                    activeTab === "create"
+                  className={`py-2 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer ${activeTab === "create"
                       ? "bg-background text-foreground shadow-sm"
                       : "text-muted-foreground hover:text-foreground"
-                  }`}
+                    }`}
                 >
                   Criar Novo Post
                 </button>
@@ -485,11 +545,10 @@ export default function Home() {
                     setActiveTab("enhance");
                     setResult(undefined);
                   }}
-                  className={`py-2 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                    activeTab === "enhance"
+                  className={`py-2 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer ${activeTab === "enhance"
                       ? "bg-background text-foreground shadow-sm"
                       : "text-muted-foreground hover:text-foreground"
-                  }`}
+                    }`}
                 >
                   Melhorar Imagem
                 </button>
@@ -526,8 +585,8 @@ export default function Home() {
                       ? savedFormValues?.dimension === "3:4"
                         ? "1080 x 1350 (Feed 3:4)"
                         : savedFormValues?.dimension === "9:16"
-                        ? "1080 x 1920 (Stories 9:16)"
-                        : "1080 x 1080 (Feed 1:1)"
+                          ? "1080 x 1920 (Stories 9:16)"
+                          : "1080 x 1080 (Feed 1:1)"
                       : "1080 x 1080 (Melhorada)"}
                   </span>
                 </div>
@@ -565,22 +624,20 @@ export default function Home() {
                     <button
                       type="button"
                       onClick={() => setShowLogo(true)}
-                      className={`px-3 py-1.5 text-xs font-semibold cursor-pointer transition-all ${
-                        showLogo
+                      className={`px-3 py-1.5 text-xs font-semibold cursor-pointer transition-all ${showLogo
                           ? "bg-stone-900 text-stone-50 dark:bg-stone-50 dark:text-stone-950 shadow-sm"
                           : "bg-muted/30 hover:bg-muted text-muted-foreground"
-                      }`}
+                        }`}
                     >
                       Exibir
                     </button>
                     <button
                       type="button"
                       onClick={() => setShowLogo(false)}
-                      className={`px-3 py-1.5 text-xs font-semibold cursor-pointer transition-all ${
-                        !showLogo
+                      className={`px-3 py-1.5 text-xs font-semibold cursor-pointer transition-all ${!showLogo
                           ? "bg-stone-900 text-stone-50 dark:bg-stone-50 dark:text-stone-950 shadow-sm"
                           : "bg-muted/30 hover:bg-muted text-muted-foreground"
-                      }`}
+                        }`}
                     >
                       Ocultar
                     </button>
@@ -606,11 +663,10 @@ export default function Home() {
                             key={pos.id}
                             type="button"
                             onClick={() => setLogoPosition(pos.id as any)}
-                            className={`px-2 py-2 rounded-xl border text-[10px] font-semibold text-center transition-all cursor-pointer ${
-                              logoPosition === pos.id
+                            className={`px-2 py-2 rounded-xl border text-[10px] font-semibold text-center transition-all cursor-pointer ${logoPosition === pos.id
                                 ? "border-indigo-600 bg-indigo-50/50 text-indigo-600 dark:border-indigo-500 dark:bg-indigo-950/20 dark:text-indigo-400 font-bold shadow-sm"
                                 : "border-muted hover:border-muted-foreground/30 hover:bg-muted/30"
-                            }`}
+                              }`}
                           >
                             {pos.label}
                           </button>

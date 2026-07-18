@@ -9,6 +9,7 @@ export interface ActionResponse<T> {
   success: boolean;
   data?: T;
   error?: string;
+  updatedCredits?: number;
 }
 
 export async function generatePostAction(
@@ -46,7 +47,7 @@ export async function generatePostAction(
     }
 
     const category = template.category || "Produto";
-    let min = 1;
+    const min = 1;
     let max = 1;
     if (category === "Promoção") {
       max = 6;
@@ -104,34 +105,60 @@ export async function generatePostAction(
     let logoUrl = "";
     let contactNumber = "";
     let instagramProfile = "";
+    let userCredits = 30;
+    let isPlanActive = false;
 
-    try {
-      const supabase = await createClient();
-      const { data: { user } } = await supabase.auth.getUser();
+    const supabase = await createClient();
+    const { data: { user } } = await supabase.auth.getUser();
 
-      if (user) {
-        const { data: profile } = await supabase
-          .from("profiles")
-          .select("*")
-          .eq("id", user.id)
-          .single();
+    if (user) {
+      const { data: profile } = await supabase
+        .from("profiles")
+        .select("*")
+        .eq("id", user.id)
+        .single();
 
-        if (profile) {
-          logoUrl = profile.logo_url || "";
-          contactNumber = profile.contact_number || "";
-          instagramProfile = profile.instagram_profile || "";
-        }
+      if (profile) {
+        logoUrl = profile.logo_url || "";
+        contactNumber = profile.contact_number || "";
+        instagramProfile = profile.instagram_profile || "";
+        userCredits = profile.credits !== undefined && profile.credits !== null ? profile.credits : 30;
+        isPlanActive = profile.plan_active !== undefined && profile.plan_active !== null ? profile.plan_active : false;
       }
-    } catch (err) {
-      console.error("Erro ao obter dados de perfil para geração do post:", err);
+    }
+
+    // Check if plan is active
+    if (user && !isPlanActive) {
+      return {
+        success: false,
+        error: "Seu plano está inativo. Ative seu plano para continuar gerando posts.",
+      };
+    }
+
+    // Check credit balance
+    if (userCredits <= 0) {
+      return {
+        success: false,
+        error: "Você não possui créditos suficientes para gerar posts. Saldo atual: 0 créditos.",
+      };
     }
 
     // 3. Execute the post generation orchestration
     const result = await generatePost(data, { logoUrl, contactNumber, instagramProfile });
 
+    // Deduct credits and update DB
+    const finalCredits = userCredits - 1;
+    if (user) {
+      await supabase
+        .from("profiles")
+        .update({ credits: finalCredits })
+        .eq("id", user.id);
+    }
+
     return {
       success: true,
       data: result,
+      updatedCredits: finalCredits,
     };
   } catch (error: any) {
     console.error("Erro na Server Action generatePostAction:", error);
@@ -161,6 +188,40 @@ export async function enhanceImageAction(data: {
       };
     }
 
+    // Fetch user and check credits
+    const supabase = await createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+
+    let userCredits = 30;
+    let isPlanActive = false;
+    if (user) {
+      const { data: profile } = await supabase
+        .from("profiles")
+        .select("*")
+        .eq("id", user.id)
+        .single();
+      
+      if (profile) {
+        userCredits = profile.credits !== undefined && profile.credits !== null ? profile.credits : 30;
+        isPlanActive = profile.plan_active !== undefined && profile.plan_active !== null ? profile.plan_active : false;
+      }
+    }
+
+    // Check if plan is active
+    if (user && !isPlanActive) {
+      return {
+        success: false,
+        error: "Seu plano está inativo. Ative seu plano para continuar melhorando imagens.",
+      };
+    }
+
+    if (userCredits <= 0) {
+      return {
+        success: false,
+        error: "Você não possui créditos suficientes para melhorar imagens. Saldo atual: 0 créditos.",
+      };
+    }
+
     const result = await enhanceProductImage(
       data.productImage,
       data.instructions,
@@ -168,9 +229,19 @@ export async function enhanceImageAction(data: {
       data.secondaryColor
     );
 
+    // Deduct credits and update DB
+    const finalCredits = userCredits - 1;
+    if (user) {
+      await supabase
+        .from("profiles")
+        .update({ credits: finalCredits })
+        .eq("id", user.id);
+    }
+
     return {
       success: true,
       data: result,
+      updatedCredits: finalCredits,
     };
   } catch (error: any) {
     console.error("Erro na Server Action enhanceImageAction:", error);

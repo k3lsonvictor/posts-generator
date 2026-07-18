@@ -33,4 +33,11 @@ export interface PostGenerationData {
 export interface GeneratedPostResponse {
   imageUrl: string;
   revisedPrompt?: string;
+  tokenUsage?: {
+    promptCharacters: number;
+    estimatedPromptTokens: number;
+    imagesCount: number;
+    estimatedCostUsd: number;
+    elapsedTimeSeconds: number;
+  };
 }
