@@ -897,8 +897,6 @@ O resultado final deve lembrar campanhas profissionais e 'moody' de padarias e c
     id: "retail-bakery-offers",
     title: "Encarte de Ofertas Padaria",
     description: "Layout de encarte de supermercado tradicional com selo 3D de destaque e grade de produtos com preços grandes.",
-    category: "Promoção",
-    subcategory: "Comida",
     previewColor: "bg-orange-600 text-white",
     basePrompt: `
 Crie um encarte profissional de ofertas de varejo voltado para Padaria e Supermercado, focado em alta conversão e leitura imediata.
