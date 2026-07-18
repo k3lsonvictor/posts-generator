@@ -111,7 +111,7 @@ export async function editImage(prompt: string, base64Image: string): Promise<st
       prompt: prompt,
       n: 1,
       size: "1024x1024",
-      quality: "low"
+      quality: "low",
     });
 
     const b64Json = response.data?.[0]?.b64_json;
