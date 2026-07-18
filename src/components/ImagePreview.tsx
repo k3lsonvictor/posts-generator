@@ -6,50 +6,7 @@ import { Download, RotateCcw, Edit, Eye, EyeOff, Clipboard, Check } from "lucide
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 
-async function cropImageToDimension(src: string, dimension: "3:4" | "9:16"): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const img = new window.Image();
-    if (src.startsWith("http")) {
-      img.crossOrigin = "anonymous";
-    }
-    
-    img.onload = () => {
-      const canvas = document.createElement("canvas");
-      let targetWidth = 1024;
-      let targetHeight = 1024;
-      let sourceX = 0;
 
-      if (dimension === "3:4") {
-        targetWidth = 768;
-        sourceX = 128;
-      } else if (dimension === "9:16") {
-        targetWidth = 576;
-        sourceX = 224;
-      }
-
-      canvas.width = targetWidth;
-      canvas.height = targetHeight;
-      const ctx = canvas.getContext("2d");
-      if (!ctx) {
-        resolve(src);
-        return;
-      }
-
-      ctx.drawImage(img, sourceX, 0, targetWidth, 1024, 0, 0, targetWidth, 1024);
-      resolve(canvas.toDataURL("image/png"));
-    };
-
-    img.onerror = (e) => {
-      reject(e);
-    };
-
-    if (src.startsWith("http")) {
-      img.src = `/api/download?url=${encodeURIComponent(src)}`;
-    } else {
-      img.src = src;
-    }
-  });
-}
 
 interface ImagePreviewProps {
   imageUrl?: string;
@@ -90,14 +47,7 @@ export function ImagePreview({
 
     let downloadUrl = imageUrl;
     
-    // If it is a vertical aspect ratio, crop the square image dynamically in the browser
-    if (dimension !== "1:1") {
-      try {
-        downloadUrl = await cropImageToDimension(imageUrl, dimension);
-      } catch (e) {
-        console.error("Erro ao cortar imagem para o download:", e);
-      }
-    } else if (imageUrl.startsWith("http")) {
+    if (imageUrl.startsWith("http")) {
       // Use the download API only for external web URLs to bypass CORS.
       // Base64 data URLs are downloaded directly by the browser to avoid URL size limit errors.
       downloadUrl = `/api/download?url=${encodeURIComponent(imageUrl)}&filename=${encodeURIComponent(filename)}`;
