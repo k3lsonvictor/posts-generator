@@ -2,7 +2,7 @@
 
 import React, { useRef, useState } from "react";
 import { UploadCloud, Trash2 } from "lucide-react";
-
+import { compressImageFile } from "@/lib/imageCompressor";
 
 interface ImageUploaderProps {
   value?: string[]; // Array of base64 strings
@@ -21,7 +21,7 @@ export function ImageUploader({ value, onChange, maxImages }: ImageUploaderProps
     ? [value]
     : [];
 
-  const processFiles = (files: FileList | File[]) => {
+  const processFiles = async (files: FileList | File[]) => {
     const validTypes = ["image/jpeg", "image/png", "image/webp"];
     const currentImages = normalizedValue;
     const remainingSlots = maxImages - currentImages.length;
@@ -37,15 +37,9 @@ export function ImageUploader({ value, onChange, maxImages }: ImageUploaderProps
       alert(`Apenas as primeiras ${remainingSlots} imagens serão adicionadas devido ao limite.`);
     }
 
-    const newImages = [...currentImages];
-    let loadedCount = 0;
-    const targetsToLoad = filesToProcess.filter(file => {
+    const targetsToLoad = filesToProcess.filter((file) => {
       if (!validTypes.includes(file.type)) {
         alert(`O arquivo "${file.name}" não é uma imagem suportada. Envie apenas JPG, PNG ou WEBP.`);
-        return false;
-      }
-      if (file.size > 4 * 1024 * 1024) {
-        alert(`A imagem "${file.name}" deve ter no máximo 4MB para processamento rápido.`);
         return false;
       }
       return true;
@@ -53,21 +47,15 @@ export function ImageUploader({ value, onChange, maxImages }: ImageUploaderProps
 
     if (targetsToLoad.length === 0) return;
 
-    targetsToLoad.forEach((file) => {
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const result = e.target?.result;
-        reader.onload = null;
-        if (result && typeof result === "string") {
-          newImages.push(result);
-          loadedCount++;
-          if (loadedCount === targetsToLoad.length) {
-            onChange(newImages);
-          }
-        }
-      };
-      reader.readAsDataURL(file);
-    });
+    try {
+      const compressedResults = await Promise.all(
+        targetsToLoad.map((file) => compressImageFile(file))
+      );
+
+      onChange([...currentImages, ...compressedResults]);
+    } catch (err) {
+      console.error("Erro ao comprimir imagens:", err);
+    }
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
