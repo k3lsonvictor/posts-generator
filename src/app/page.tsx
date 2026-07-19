@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { Sparkles, HelpCircle, LogOut, User as UserIcon } from "lucide-react";
+import { Sparkles, HelpCircle, LogOut, User as UserIcon, Upload, Image as ImageIcon, RefreshCw, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { PostForm, PostFormValues, EnhanceImageForm, EnhanceImageFormValues, RemoveBgForm, RemoveBgFormValues } from "@/components/PostForm";
@@ -20,9 +20,11 @@ async function overlayLogoOnPost(
   logoUrl: string,
   dimension: "1:1" | "3:4" | "9:16",
   position: "top-left" | "top-center" | "top-right" | "bottom-left" | "bottom-center" | "bottom-right" = "top-center",
-  logoScale: number = 100
+  logoScale: number = 100,
+  logoOffsetX: number = 0,
+  logoOffsetY: number = 0
 ): Promise<string> {
-  console.log(`[overlayLogoOnPost] Iniciado. Dimensão: ${dimension}, Posição: ${position}, Escala: ${logoScale}%`);
+  console.log(`[overlayLogoOnPost] Iniciado. Dimensão: ${dimension}, Posição: ${position}, Escala: ${logoScale}%, Offset: (${logoOffsetX}, ${logoOffsetY})`);
   if (!logoUrl) {
     console.log("[overlayLogoOnPost] Sem URL de logo definida.");
     return postImageUrl;
@@ -90,6 +92,10 @@ async function overlayLogoOnPost(
         if (position.startsWith("bottom")) {
           y = 1024 - logoHeight - marginY;
         }
+
+        // Apply fine offsets
+        x += logoOffsetX;
+        y += logoOffsetY;
 
         console.log(`[overlayLogoOnPost] Desenhando logo em x=${x}, y=${y}. Tamanho da logo=${logoWidth}x${logoHeight}`);
         ctx.drawImage(logoImg, x, y, logoWidth, logoHeight);
@@ -220,11 +226,66 @@ export default function Home() {
     "top-left" | "top-center" | "top-right" | "bottom-left" | "bottom-center" | "bottom-right"
   >("top-center");
   const [logoScale, setLogoScale] = useState<number>(100);
+  const [logoOffsetX, setLogoOffsetX] = useState<number>(0);
+  const [logoOffsetY, setLogoOffsetY] = useState<number>(0);
   const [userCredits, setUserCredits] = useState<number | null>(null);
   const [isPlanActive, setIsPlanActive] = useState<boolean | null>(null);
+  const [isUploadingLogo, setIsUploadingLogo] = useState<boolean>(false);
   const router = useRouter();
 
   const supabase = createClient();
+
+  const handleLogoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (file.size > 2 * 1024 * 1024) {
+      toast.error("O logotipo deve ter no máximo 2MB.");
+      return;
+    }
+
+    setIsUploadingLogo(true);
+    try {
+      const localUrl = URL.createObjectURL(file);
+      setUserLogoUrl(localUrl);
+      setShowLogo(true);
+
+      if (user) {
+        const fileExt = file.name.split(".").pop();
+        const fileName = `${user.id}/logo-${Date.now()}.${fileExt}`;
+
+        const { error: uploadError } = await supabase.storage
+          .from("logos")
+          .upload(`private/${fileName}`, file, {
+            upsert: true,
+            cacheControl: "3600",
+          });
+
+        if (!uploadError) {
+          const { data: { publicUrl } } = supabase.storage
+            .from("logos")
+            .getPublicUrl(`private/${fileName}`);
+
+          setUserLogoUrl(publicUrl);
+
+          await supabase
+            .from("profiles")
+            .update({ logo_url: publicUrl })
+            .eq("id", user.id);
+        } else {
+          console.warn("Aviso: Upload da logo no Supabase falhou, usando preview local:", uploadError.message);
+        }
+      }
+
+      toast.success("Logotipo atualizado com sucesso!");
+    } catch (err) {
+      console.error("Erro ao fazer upload do logotipo:", err);
+      toast.error("Erro ao atualizar logotipo.");
+    } finally {
+      setIsUploadingLogo(false);
+      e.target.value = "";
+    }
+  };
 
   useEffect(() => {
     supabase.auth.getUser().then(async ({ data: { user } }) => {
@@ -284,7 +345,9 @@ export default function Home() {
             userLogoUrl,
             currentDimension,
             logoPosition,
-            logoScale
+            logoScale,
+            logoOffsetX,
+            logoOffsetY
           );
         } catch (e) {
           console.error("Erro ao atualizar sobreposição de logotipo:", e);
@@ -301,7 +364,7 @@ export default function Home() {
     return () => {
       active = false;
     };
-  }, [rawImageUrl, showLogo, logoPosition, logoScale, userLogoUrl, savedFormValues?.dimension]);
+  }, [rawImageUrl, showLogo, logoPosition, logoScale, logoOffsetX, logoOffsetY, userLogoUrl, savedFormValues?.dimension]);
 
   const handleLogout = async () => {
     try {
@@ -711,38 +774,108 @@ export default function Home() {
             </div>
 
             {/* Logo Controls */}
-            {activeTab === "create" && result && userLogoUrl && (
+            {activeTab === "create" && (
               <div className="bg-background border rounded-2xl p-4 sm:p-5 shadow-sm space-y-4 animate-fade-in">
                 <div className="flex items-center justify-between pb-3 border-b border-muted">
-                  <h3 className="text-xs font-bold tracking-tight uppercase text-muted-foreground">
-                    Ajustes de Logotipo
-                  </h3>
-                  <div className="flex border rounded-xl overflow-hidden shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => setShowLogo(true)}
-                      className={`px-3 py-1.5 text-xs font-semibold cursor-pointer transition-all ${showLogo
-                          ? "bg-stone-900 text-stone-50 dark:bg-stone-50 dark:text-stone-950 shadow-sm"
-                          : "bg-muted/30 hover:bg-muted text-muted-foreground"
-                        }`}
+                  <div className="flex items-center gap-2">
+                    <ImageIcon className="size-4 text-indigo-600 dark:text-indigo-400" />
+                    <h3 className="text-xs font-bold tracking-tight uppercase text-muted-foreground">
+                      Ajustes de Logotipo
+                    </h3>
+                  </div>
+                  {userLogoUrl && (
+                    <div className="flex border rounded-xl overflow-hidden shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => setShowLogo(true)}
+                        className={`px-3 py-1.5 text-xs font-semibold cursor-pointer transition-all ${showLogo
+                            ? "bg-stone-900 text-stone-50 dark:bg-stone-50 dark:text-stone-950 shadow-sm"
+                            : "bg-muted/30 hover:bg-muted text-muted-foreground"
+                          }`}
+                      >
+                        Exibir
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setShowLogo(false)}
+                        className={`px-3 py-1.5 text-xs font-semibold cursor-pointer transition-all ${!showLogo
+                            ? "bg-stone-900 text-stone-50 dark:bg-stone-50 dark:text-stone-950 shadow-sm"
+                            : "bg-muted/30 hover:bg-muted text-muted-foreground"
+                          }`}
+                      >
+                        Ocultar
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                {/* Current Logo & Upload Control */}
+                <div className="flex items-center justify-between gap-3 p-3 rounded-xl bg-muted/30 border border-muted/50">
+                  <div className="flex items-center gap-3 overflow-hidden">
+                    {userLogoUrl ? (
+                      <div className="relative size-10 rounded-lg border bg-stone-900/10 dark:bg-stone-100/10 flex items-center justify-center overflow-hidden shrink-0">
+                        <img
+                          src={userLogoUrl}
+                          alt="Logo da marca"
+                          className="max-h-full max-w-full object-contain p-0.5"
+                        />
+                      </div>
+                    ) : (
+                      <div className="size-10 rounded-lg border border-dashed flex items-center justify-center bg-muted/20 text-muted-foreground shrink-0">
+                        <ImageIcon className="size-4" />
+                      </div>
+                    )}
+                    <div className="flex flex-col min-w-0">
+                      <span className="text-xs font-bold text-foreground truncate">
+                        {userLogoUrl ? "Logotipo Ativo" : "Nenhum logo configurado"}
+                      </span>
+                      <span className="text-[11px] text-muted-foreground truncate">
+                        {userLogoUrl ? "PNG com fundo transparente" : "Envie o logo da sua marca"}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <label
+                      htmlFor="logo-file-upload"
+                      className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl border bg-background hover:bg-muted cursor-pointer transition-all shadow-sm ${
+                        isUploadingLogo ? "opacity-50 pointer-events-none" : ""
+                      }`}
                     >
-                      Exibir
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setShowLogo(false)}
-                      className={`px-3 py-1.5 text-xs font-semibold cursor-pointer transition-all ${!showLogo
-                          ? "bg-stone-900 text-stone-50 dark:bg-stone-50 dark:text-stone-950 shadow-sm"
-                          : "bg-muted/30 hover:bg-muted text-muted-foreground"
-                        }`}
-                    >
-                      Ocultar
-                    </button>
+                      {isUploadingLogo ? (
+                        <RefreshCw className="size-3.5 animate-spin text-indigo-600 dark:text-indigo-400" />
+                      ) : (
+                        <Upload className="size-3.5 text-indigo-600 dark:text-indigo-400" />
+                      )}
+                      <span>{userLogoUrl ? "Trocar Logo" : "Enviar Logo"}</span>
+                    </label>
+                    <input
+                      id="logo-file-upload"
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={handleLogoUpload}
+                      disabled={isUploadingLogo}
+                    />
+                    {userLogoUrl && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setUserLogoUrl("");
+                          setShowLogo(false);
+                          toast.info("Logotipo removido.");
+                        }}
+                        className="p-1.5 text-xs text-muted-foreground hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30 rounded-lg transition-colors cursor-pointer"
+                        title="Remover logotipo"
+                      >
+                        <Trash2 className="size-4" />
+                      </button>
+                    )}
                   </div>
                 </div>
 
-                {showLogo && (
-                  <div className="space-y-4">
+                {showLogo && userLogoUrl && (
+                  <div className="space-y-4 pt-1">
                     <div className="space-y-2">
                       <span className="text-[11px] font-semibold text-muted-foreground block uppercase">
                         Posição do Logotipo
@@ -795,6 +928,93 @@ export default function Home() {
                         >
                           +
                         </button>
+                      </div>
+                    </div>
+
+                    {/* Ajuste Fino Eixos X e Y */}
+                    <div className="space-y-3 pt-3 border-t border-muted/50">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[11px] font-semibold text-muted-foreground uppercase">
+                          Ajuste Fino (Eixos X / Y)
+                        </span>
+                        {(logoOffsetX !== 0 || logoOffsetY !== 0) && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setLogoOffsetX(0);
+                              setLogoOffsetY(0);
+                            }}
+                            className="text-[10px] text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer font-semibold"
+                          >
+                            Resetar Offsets
+                          </button>
+                        )}
+                      </div>
+
+                      {/* Eixo X */}
+                      <div className="space-y-1">
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-muted-foreground font-medium">Eixo X (Horizontal)</span>
+                          <span className="font-semibold text-[11px] font-mono">{logoOffsetX > 0 ? `+${logoOffsetX}px` : `${logoOffsetX}px`}</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setLogoOffsetX((prev) => Math.max(-200, prev - 5))}
+                            className="px-2 py-1 text-xs font-bold border rounded-lg hover:bg-muted/50 cursor-pointer select-none transition-all"
+                          >
+                            -
+                          </button>
+                          <input
+                            type="range"
+                            min={-200}
+                            max={200}
+                            step={1}
+                            value={logoOffsetX}
+                            onChange={(e) => setLogoOffsetX(Number(e.target.value))}
+                            className="flex-1 accent-indigo-600 dark:accent-indigo-400 cursor-pointer h-1.5 bg-muted rounded-lg appearance-none"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setLogoOffsetX((prev) => Math.min(200, prev + 5))}
+                            className="px-2 py-1 text-xs font-bold border rounded-lg hover:bg-muted/50 cursor-pointer select-none transition-all"
+                          >
+                            +
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Eixo Y */}
+                      <div className="space-y-1">
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-muted-foreground font-medium">Eixo Y (Vertical)</span>
+                          <span className="font-semibold text-[11px] font-mono">{logoOffsetY > 0 ? `+${logoOffsetY}px` : `${logoOffsetY}px`}</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setLogoOffsetY((prev) => Math.max(-200, prev - 5))}
+                            className="px-2 py-1 text-xs font-bold border rounded-lg hover:bg-muted/50 cursor-pointer select-none transition-all"
+                          >
+                            -
+                          </button>
+                          <input
+                            type="range"
+                            min={-200}
+                            max={200}
+                            step={1}
+                            value={logoOffsetY}
+                            onChange={(e) => setLogoOffsetY(Number(e.target.value))}
+                            className="flex-1 accent-indigo-600 dark:accent-indigo-400 cursor-pointer h-1.5 bg-muted rounded-lg appearance-none"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setLogoOffsetY((prev) => Math.min(200, prev + 5))}
+                            className="px-2 py-1 text-xs font-bold border rounded-lg hover:bg-muted/50 cursor-pointer select-none transition-all"
+                          >
+                            +
+                          </button>
+                        </div>
                       </div>
                     </div>
                   </div>

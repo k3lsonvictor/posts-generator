@@ -950,7 +950,7 @@ A composição visual deve ser minimalista, elegante e focar no altíssimo contr
 ### 1. Fundo e Elementos Gráficos
 - **Fundo Principal:** Uma cor sólida e uniforme em tom de vermelho escuro fechado (como carmim, escarlate profundo ou rubi). O fundo deve ser limpo, sem gradientes ou texturas pesadas.
 - **Faixas Dinâmicas:** Adicione faixas brancas puras em formatos de ondas orgânicas e fluidas. Uma faixa larga e curva deve cruzar diagonalmente a metade inferior da imagem. No canto superior esquerdo, inclua linhas curvas abstratas e finas em branco para equilibrar a composição.
-- **Aba do Logo:** No topo centralizado, crie uma aba ou badge branco com a base arredondada (estilo U invertido) que desce suavemente a partir da borda superior para abrigar o logotipo da empresa.
+- **Aba do Logo:** No topo centralizado, crie uma aba ou badge branco totalmente limpo e VAZIO com a base arredondada (estilo U invertido) que desce suavemente a partir da borda superior. ATENÇÃO CRÍTICA: NUNCA escreva textos, palavras ou frases fictícias como "sua marca aqui", "sua logo aqui", "logo" ou qualquer outro texto dentro ou ao redor desta aba. A aba deve permanecer 100% lisa, limpa e completamente em branco, reservando esse espaço livre para a inserção posterior da marca.
 
 ### 2. Produto e Headline Central
 - **O Produto:** Posicione o alimento (ex: salgados, sanduíches ou doces) centralizado no meio da imagem. O produto deve estar disposto sobre uma tábua de madeira escura ou base rústica premium, flutuando sobre o fundo com uma sombra projetada suave e realista para dar profundidade.
@@ -1270,7 +1270,7 @@ REGRAS OBRIGATÓRIAS
 
 • O produto é sempre o protagonista absoluto.
 
-• O logotipo da marca será inserido programaticamente mais tarde. NÃO desenhe, invente, ou tente simular o logotipo da marca na imagem. Em vez disso, deixe o canto superior esquerdo da área ativa do post completamente limpo e livre de textos, preços, ofertas ou elementos chamativos, reservando esse espaço livre para que o logotipo da marca ({{logo_url}}) seja sobreposto posteriormente sem obstruções.
+• O logotipo da marca será inserido programaticamente mais tarde via sistema. NUNCA desenhe, invente, simule ou escreva textos como "sua marca aqui", "sua logo aqui", "logo da empresa", "logo" ou qualquer texto substituto de logotipo na imagem ou dentro de abas e badges. Deixe os espaços, abas e o topo do post totalmente limpos, lisos e 100% vazios para que o logotipo da marca ({{logo_url}}) seja sobreposto posteriormente sem nenhuma obstrução visual.
 
 • Insira o contato do Instagram ({{instagram_profile}}) e o WhatsApp/Telefone de contato ({{contact_number}}) de forma elegante, discreta e minimalista nas margens ou rodapé da arte, preferencialmente acompanhados de ícones muito simples correspondentes.
 
