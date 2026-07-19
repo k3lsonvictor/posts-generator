@@ -473,39 +473,39 @@ export function PostForm({ onSubmit, isLoading, initialValues }: PostFormProps) 
               </div>
             )}
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {/* <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {/* Brand Colors */}
-              <Controller
-                name="primaryColor"
-                control={control}
-                render={({ field }) => (
-                  <ColorPicker
-                    id="primaryColor"
-                    label="Cor Principal"
-                    value={field.value}
-                    onChange={field.onChange}
-                  />
-                )}
-              />
+            {/* <Controller
+              name="primaryColor"
+              control={control}
+              render={({ field }) => (
+                <ColorPicker
+                  id="primaryColor"
+                  label="Cor Principal"
+                  value={field.value}
+                  onChange={field.onChange}
+                />
+              )}
+            /> */}
 
-              <Controller
-                name="secondaryColor"
-                control={control}
-                render={({ field }) => (
-                  <ColorPicker
-                    id="secondaryColor"
-                    label="Cor Secundária"
-                    value={field.value}
-                    onChange={field.onChange}
-                  />
-                )}
-              />
-            </div>
+            {/* <Controller
+              name="secondaryColor"
+              control={control}
+              render={({ field }) => (
+                <ColorPicker
+                  id="secondaryColor"
+                  label="Cor Secundária"
+                  value={field.value}
+                  onChange={field.onChange}
+                />
+              )}
+            /> */}
+            {/* </div> */}
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {/* Modelo Humano */}
+              {/* Selecionar pessoa por IA */}
               <div className="space-y-1.5">
-                <Label className="text-xs font-medium">Modelo Humano</Label>
+                <Label className="text-xs font-medium">Inserir pessoa por IA?</Label>
                 <Controller
                   name="hasHumanModel"
                   control={control}
@@ -519,8 +519,8 @@ export function PostForm({ onSubmit, isLoading, initialValues }: PostFormProps) 
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="false">Não adicionar modelo</SelectItem>
-                        <SelectItem value="true">Adicionar modelo humano</SelectItem>
+                        <SelectItem value="true">Sim</SelectItem>
+                        <SelectItem value="false">Não</SelectItem>
                       </SelectContent>
                     </Select>
                   )}
@@ -558,7 +558,7 @@ export function PostForm({ onSubmit, isLoading, initialValues }: PostFormProps) 
 
             {/* CTA */}
             <div className="space-y-1.5">
-              <Label htmlFor="cta" className="text-xs font-medium">CTA (Chamada para Ação)</Label>
+              <Label htmlFor="cta" className="text-xs font-medium">Frase do botão (Ex: Compre agora, Chame no Whats)</Label>
               <Input
                 id="cta"
                 placeholder="Ex: Compre agora, Peça já, Saiba mais"
