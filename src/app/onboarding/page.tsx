@@ -142,9 +142,11 @@ export default function OnboardingPage() {
         });
 
       if (uploadError) {
-        // If bucket doesn't exist, we fallback to a notice
+        if (uploadError.message.includes("row-level security")) {
+          throw new Error("Erro de permissão no Supabase Storage (RLS). Execute o script SQL em supabase_schema.sql no painel do Supabase para liberar o upload no bucket 'logos'.");
+        }
         if (uploadError.message.includes("bucket not found")) {
-          throw new Error("O bucket 'logos' não foi criado no Supabase. Crie o bucket como público no painel do Supabase.");
+          throw new Error("O bucket 'logos' não foi criado no Supabase. Execute o script supabase_schema.sql no painel do Supabase.");
         }
         throw uploadError;
       }

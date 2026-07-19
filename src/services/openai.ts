@@ -90,7 +90,11 @@ Garanta que o produto principal continue em destaque absoluto e não seja modifi
 /**
  * Edits the product image to integrate it into the post template using gpt-image-2.
  */
-export async function editImage(prompt: string, base64Image: string): Promise<string> {
+export async function editImage(
+  prompt: string,
+  base64Image: string,
+  quality: "low" | "medium" | "high" = "low"
+): Promise<string> {
   const openai = getOpenAIClient();
 
   try {
@@ -108,13 +112,15 @@ export async function editImage(prompt: string, base64Image: string): Promise<st
       type: `image/${type}`,
     });
 
+    console.log(`[editImage] Solicitando geração de imagem com qualidade: "${quality}"`);
+
     const response = await openai.images.edit({
       model: "gpt-image-2",
       image: file,
       prompt: prompt,
       n: 1,
       size: "1024x1024",
-      quality: "medium",
+      quality: quality,
     });
 
     const b64Json = response.data?.[0]?.b64_json;
@@ -187,10 +193,19 @@ export async function generatePost(
       profile
     );
 
+    // Determina a qualidade com base na categoria do template:
+    // - "medium" APENAS para Moda
+    // - "low" para Comida, Embalagem, Varejo e demais categorias
+    const template = TEMPLATES.find((t) => t.id === data.templateId);
+    const category = (template?.category || "").toLowerCase();
+    const isFashion = category.includes("moda") || data.templateId.includes("fashion") || data.templateId.includes("streetwear");
+    const quality: "low" | "medium" = isFashion ? "medium" : "low";
+
+    console.log(`[generatePost] Categoria do Template: "${template?.category || "Geral"}" -> Qualidade enviada à API: "${quality}"`);
     console.log("Prompt gerado para a edição da imagem:\n", finalPrompt);
 
-    // 2. Generate the image using editImage
-    const imageUrl = await editImage(finalPrompt, images[0]);
+    // 2. Generate the image using editImage with the specified quality
+    const imageUrl = await editImage(finalPrompt, images[0], quality);
 
     const elapsed = (Date.now() - startTime) / 1000;
     const tokenUsage = {
