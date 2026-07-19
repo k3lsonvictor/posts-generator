@@ -252,12 +252,12 @@ export default function Home() {
     });
   }, [supabase, router]);
 
-  // Scroll suave automático para a área de preview quando iniciar a geração no mobile
+  // Scroll suave automático para a área de preview centralizada no mobile quando iniciar a geração
   useEffect(() => {
     if (isGenerating && typeof window !== "undefined" && window.innerWidth < 768) {
       const previewElement = document.getElementById("preview-section");
       if (previewElement) {
-        previewElement.scrollIntoView({ behavior: "smooth", block: "start" });
+        previewElement.scrollIntoView({ behavior: "smooth", block: "center" });
       } else {
         window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
       }
@@ -323,7 +323,7 @@ export default function Home() {
     if (typeof window !== "undefined" && window.innerWidth < 768) {
       const previewElement = document.getElementById("preview-section");
       if (previewElement) {
-        previewElement.scrollIntoView({ behavior: "smooth", block: "start" });
+        previewElement.scrollIntoView({ behavior: "smooth", block: "center" });
       }
     }
 
@@ -402,7 +402,7 @@ export default function Home() {
     if (typeof window !== "undefined" && window.innerWidth < 768) {
       const previewElement = document.getElementById("preview-section");
       if (previewElement) {
-        previewElement.scrollIntoView({ behavior: "smooth", block: "start" });
+        previewElement.scrollIntoView({ behavior: "smooth", block: "center" });
       }
     }
 
