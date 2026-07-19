@@ -1,7 +1,13 @@
 "use server";
 
 import { generatePost, validateApiKey, enhanceProductImage, removeProductBackground } from "@/services/openai";
-import { PostGenerationData, GeneratedPostResponse } from "@/types";
+import {
+  PostGenerationData,
+  GeneratedPostResponse,
+  BatchGenerationData,
+  BatchGenerationResponse,
+  BatchGenerationResultItem,
+} from "@/types";
 import { TEMPLATES, isMultiImageTemplate, getMaxImagesForTemplate } from "@/lib/templates";
 import { createClient } from "@/lib/supabase/server";
 
@@ -340,3 +346,150 @@ export async function removeBackgroundAction(data: {
     };
   }
 }
+
+export async function generateBatchPostsAction(
+  data: BatchGenerationData
+): Promise<BatchGenerationResponse> {
+  try {
+    if (!data.products || data.products.length === 0) {
+      return { success: false, results: [], error: "Pelo menos um produto é obrigatório no lote." };
+    }
+    if (!data.cta || !data.cta.trim()) {
+      return { success: false, results: [], error: "O CTA é obrigatório." };
+    }
+    if (!data.templateId) {
+      return { success: false, results: [], error: "O template é obrigatório." };
+    }
+
+    const template = TEMPLATES.find((t) => t.id === data.templateId);
+    if (!template) {
+      return { success: false, results: [], error: "O template selecionado é inválido." };
+    }
+
+    const isKeyValid = await validateApiKey();
+    if (!isKeyValid) {
+      return {
+        success: false,
+        results: [],
+        error: "A chave de API da OpenAI é inválida ou não foi configurada.",
+      };
+    }
+
+    let logoUrl = "";
+    let contactNumber = "";
+    let instagramProfile = "";
+    let userCredits = 30;
+    let isPlanActive = false;
+
+    const supabase = await createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+
+    if (user) {
+      const { data: profile } = await supabase
+        .from("profiles")
+        .select("*")
+        .eq("id", user.id)
+        .single();
+
+      if (profile) {
+        if (profile.is_approved !== true) {
+          return {
+            success: false,
+            results: [],
+            error: "Sua conta ainda está em análise pela nossa equipe. Aguarde a aprovação do cadastro.",
+          };
+        }
+        logoUrl = profile.logo_url || "";
+        contactNumber = profile.contact_number || "";
+        instagramProfile = profile.instagram_profile || "";
+        userCredits = profile.credits !== undefined && profile.credits !== null ? profile.credits : 30;
+        isPlanActive = profile.plan_active !== undefined && profile.plan_active !== null ? profile.plan_active : false;
+
+        if (!data.primaryColor && profile.primary_color) {
+          data.primaryColor = profile.primary_color;
+        }
+        if (!data.secondaryColor && profile.secondary_color) {
+          data.secondaryColor = profile.secondary_color;
+        }
+      }
+    }
+
+    if (user && !isPlanActive) {
+      return {
+        success: false,
+        results: [],
+        error: "Seu plano está inativo. Ative seu plano para continuar gerando posts.",
+      };
+    }
+
+    const totalRequiredCredits = data.products.length;
+    if (userCredits < totalRequiredCredits) {
+      return {
+        success: false,
+        results: [],
+        error: `Você não possui créditos suficientes. Saldo necessário: ${totalRequiredCredits} créditos. Saldo atual: ${userCredits} créditos.`,
+      };
+    }
+
+    const results: BatchGenerationResultItem[] = [];
+    let successfulCount = 0;
+
+    for (const prod of data.products) {
+      try {
+        const postData: PostGenerationData = {
+          productImages: JSON.stringify([prod.productImage]),
+          productName: prod.productName,
+          description: prod.description || "",
+          price: prod.price,
+          primaryColor: data.primaryColor,
+          secondaryColor: data.secondaryColor,
+          cta: data.cta,
+          templateId: data.templateId,
+          hasHumanModel: data.hasHumanModel,
+          humanModelGender: data.humanModelGender,
+          dimension: data.dimension,
+        };
+
+        const postResult = await generatePost(postData, { logoUrl, contactNumber, instagramProfile });
+        successfulCount++;
+        results.push({
+          id: prod.id,
+          productName: prod.productName,
+          imageUrl: postResult.imageUrl,
+          revisedPrompt: postResult.revisedPrompt,
+          success: true,
+        });
+      } catch (err: any) {
+        console.error(`Erro ao gerar post para produto ${prod.productName}:`, err);
+        results.push({
+          id: prod.id,
+          productName: prod.productName,
+          success: false,
+          error: err?.message || "Falha ao gerar post para este produto.",
+        });
+      }
+    }
+
+    const finalCredits = Math.max(0, userCredits - successfulCount);
+    if (user && successfulCount > 0) {
+      await supabase
+        .from("profiles")
+        .update({ credits: finalCredits })
+        .eq("id", user.id);
+    }
+
+    return {
+      success: true,
+      results,
+      updatedCredits: finalCredits,
+    };
+  } catch (error: any) {
+    console.error("Erro na Server Action generateBatchPostsAction:", error);
+    return {
+      success: false,
+      results: [],
+      error: error.message || "Ocorreu um erro inesperado ao gerar os posts em lote.",
+    };
+  }
+}
+

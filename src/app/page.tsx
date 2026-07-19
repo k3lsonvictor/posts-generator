@@ -6,11 +6,13 @@ import { Sparkles, HelpCircle, LogOut, User as UserIcon, Upload, Image as ImageI
 import { toast } from "sonner";
 
 import { PostForm, PostFormValues, EnhanceImageForm, EnhanceImageFormValues, RemoveBgForm, RemoveBgFormValues } from "@/components/PostForm";
+import { BatchPostForm } from "@/components/BatchPostForm";
 import { ImagePreview } from "@/components/ImagePreview";
+import { BatchImagePreview } from "@/components/BatchImagePreview";
 import { LoadingOverlay } from "@/components/LoadingOverlay";
-import { generatePostAction, enhanceImageAction, removeBackgroundAction } from "@/app/actions/generate";
+import { generatePostAction, enhanceImageAction, removeBackgroundAction, generateBatchPostsAction } from "@/app/actions/generate";
 import { deleteUserLogoAction } from "@/app/actions/auth";
-import { GeneratedPostResponse } from "@/types";
+import { GeneratedPostResponse, BatchGenerationData, BatchGenerationResultItem } from "@/types";
 import { createClient } from "@/lib/supabase/client";
 import { User } from "@supabase/supabase-js";
 import { playSuccessSound } from "@/lib/audio";
@@ -256,9 +258,11 @@ async function combineImagesIntoGrid(images: string[], dimension: "1:1" | "3:4" 
 }
 
 export default function Home() {
-  const [activeTab, setActiveTab] = useState<"create" | "enhance" | "bg-remove">("create");
+  const [activeTab, setActiveTab] = useState<"create" | "batch" | "enhance" | "bg-remove">("create");
   const [isGenerating, setIsGenerating] = useState(false);
   const [result, setResult] = useState<GeneratedPostResponse | undefined>(undefined);
+  const [batchResults, setBatchResults] = useState<BatchGenerationResultItem[] | undefined>(undefined);
+  const [batchDimension, setBatchDimension] = useState<"1:1" | "3:4" | "9:16">("1:1");
   const [savedFormValues, setSavedFormValues] = useState<Partial<PostFormValues> | undefined>(undefined);
   const [savedEnhanceValues, setSavedEnhanceValues] = useState<Partial<EnhanceImageFormValues> | undefined>(undefined);
   const [user, setUser] = useState<User | null>(null);
@@ -710,6 +714,40 @@ export default function Home() {
     }
   };
 
+  const handleBatchGenerate = async (data: BatchGenerationData) => {
+    setIsGenerating(true);
+    setBatchResults(undefined);
+    setBatchDimension(data.dimension);
+
+    if (typeof window !== "undefined" && window.innerWidth < 768) {
+      const previewElement = document.getElementById("preview-section");
+      if (previewElement) {
+        previewElement.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }
+
+    try {
+      const response = await generateBatchPostsAction(data);
+
+      if (response.success) {
+        setBatchResults(response.results);
+        if (response.updatedCredits !== undefined) {
+          setUserCredits(response.updatedCredits);
+        }
+        playSuccessSound();
+        const successCount = response.results.filter((r) => r.success).length;
+        toast.success(`Lote gerado com sucesso! ${successCount} post(s) criado(s).`);
+      } else {
+        toast.error(response.error || "Falha ao gerar o lote de posts.");
+      }
+    } catch (error) {
+      console.error(error);
+      toast.error("Ocorreu um erro ao processar a geração em lote.");
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
   const handleGenerateAgain = () => {
     if (activeTab === "create") {
       if (savedFormValues) {
@@ -819,19 +857,34 @@ export default function Home() {
               </div>
 
               {/* Tabs Selector */}
-              <div className="grid grid-cols-3 p-1 bg-muted/20 border rounded-xl gap-1">
+              <div className="grid grid-cols-2 sm:grid-cols-4 p-1 bg-muted/20 border rounded-xl gap-1">
                 <button
                   type="button"
                   onClick={() => {
                     setActiveTab("create");
                     setResult(undefined);
                   }}
-                  className={`py-2 px-2.5 rounded-lg text-xs font-bold transition-all cursor-pointer truncate ${activeTab === "create"
+                  className={`py-2 px-2 rounded-lg text-xs font-bold transition-all cursor-pointer truncate ${
+                    activeTab === "create"
                       ? "bg-background text-foreground shadow-sm"
                       : "text-muted-foreground hover:text-foreground"
-                    }`}
+                  }`}
                 >
                   Criar Novo Post
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveTab("batch");
+                    setResult(undefined);
+                  }}
+                  className={`py-2 px-2 rounded-lg text-xs font-bold transition-all cursor-pointer truncate ${
+                    activeTab === "batch"
+                      ? "bg-background text-foreground shadow-sm"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  Posts em Lote
                 </button>
                 <button
                   type="button"
@@ -839,10 +892,11 @@ export default function Home() {
                     setActiveTab("enhance");
                     setResult(undefined);
                   }}
-                  className={`py-2 px-2.5 rounded-lg text-xs font-bold transition-all cursor-pointer truncate ${activeTab === "enhance"
+                  className={`py-2 px-2 rounded-lg text-xs font-bold transition-all cursor-pointer truncate ${
+                    activeTab === "enhance"
                       ? "bg-background text-foreground shadow-sm"
                       : "text-muted-foreground hover:text-foreground"
-                    }`}
+                  }`}
                 >
                   Melhorar Imagem
                 </button>
@@ -852,10 +906,11 @@ export default function Home() {
                     setActiveTab("bg-remove");
                     setResult(undefined);
                   }}
-                  className={`py-2 px-2.5 rounded-lg text-xs font-bold transition-all cursor-pointer truncate ${activeTab === "bg-remove"
+                  className={`py-2 px-2 rounded-lg text-xs font-bold transition-all cursor-pointer truncate ${
+                    activeTab === "bg-remove"
                       ? "bg-background text-foreground shadow-sm"
                       : "text-muted-foreground hover:text-foreground"
-                    }`}
+                  }`}
                 >
                   Remover Fundo
                 </button>
@@ -867,6 +922,15 @@ export default function Home() {
                 onSubmit={handleGenerate}
                 isLoading={isGenerating}
                 initialValues={savedFormValues}
+              />
+            ) : activeTab === "batch" ? (
+              <BatchPostForm
+                onSubmit={handleBatchGenerate}
+                isLoading={isGenerating}
+                initialValues={{
+                  primaryColor: savedFormValues?.primaryColor,
+                  secondaryColor: savedFormValues?.secondaryColor,
+                }}
               />
             ) : activeTab === "enhance" ? (
               <EnhanceImageForm
@@ -888,7 +952,7 @@ export default function Home() {
               {/* Header inside Preview Box */}
               <div className="flex items-center justify-between pb-4 border-b border-muted mb-4">
                 <h2 className="text-sm font-bold tracking-tight uppercase text-muted-foreground">
-                  Preview do Resultado
+                  {activeTab === "batch" ? "Galeria do Lote" : "Preview do Resultado"}
                 </h2>
                 <div className="flex items-center gap-1 text-[11px] text-muted-foreground">
                   <HelpCircle className="size-3.5" />
@@ -899,33 +963,48 @@ export default function Home() {
                         : savedFormValues?.dimension === "9:16"
                           ? "1080 x 1920 (Stories 9:16)"
                           : "1080 x 1080 (Feed 1:1)"
-                      : activeTab === "enhance"
-                        ? "1080 x 1080 (Melhorada)"
-                        : "1080 x 1080 (Sem Fundo)"}
+                      : activeTab === "batch"
+                        ? batchDimension === "3:4"
+                          ? "1080 x 1350 (Feed 3:4)"
+                          : batchDimension === "9:16"
+                            ? "1080 x 1920 (Stories 9:16)"
+                            : "1080 x 1080 (Feed 1:1)"
+                        : activeTab === "enhance"
+                          ? "1080 x 1080 (Melhorada)"
+                          : "1080 x 1080 (Sem Fundo)"}
                   </span>
                 </div>
               </div>
 
-              {/* Loader Overlay (only active when generating) */}
-              <LoadingOverlay isLoading={isGenerating} />
+              {/* Loader Overlay (only active when generating, handled separately for batch) */}
+              {activeTab !== "batch" && <LoadingOverlay isLoading={isGenerating} />}
 
               {/* Preview Content */}
               <div className="flex-1 flex flex-col justify-center">
-                <ImagePreview
-                  imageUrl={result?.imageUrl}
-                  revisedPrompt={result?.revisedPrompt}
-                  onGenerateAgain={handleGenerateAgain}
-                  onModifyPrompt={handleModifyPrompt}
-                  isGenerating={isGenerating}
-                  dimension={activeTab === "create" ? (savedFormValues?.dimension || "1:1") : "1:1"}
-                  productName={
-                    activeTab === "create"
-                      ? (savedFormValues?.productName || (savedFormValues?.products && savedFormValues.products[0]?.name) || "")
-                      : activeTab === "enhance"
-                        ? "imagem-melhorada"
-                        : "imagem-sem-fundo"
-                  }
-                />
+                {activeTab === "batch" ? (
+                  <BatchImagePreview
+                    results={batchResults}
+                    isGenerating={isGenerating}
+                    dimension={batchDimension}
+                    onReset={() => setBatchResults(undefined)}
+                  />
+                ) : (
+                  <ImagePreview
+                    imageUrl={result?.imageUrl}
+                    revisedPrompt={result?.revisedPrompt}
+                    onGenerateAgain={handleGenerateAgain}
+                    onModifyPrompt={handleModifyPrompt}
+                    isGenerating={isGenerating}
+                    dimension={activeTab === "create" ? (savedFormValues?.dimension || "1:1") : "1:1"}
+                    productName={
+                      activeTab === "create"
+                        ? (savedFormValues?.productName || (savedFormValues?.products && savedFormValues.products[0]?.name) || "")
+                        : activeTab === "enhance"
+                          ? "imagem-melhorada"
+                          : "imagem-sem-fundo"
+                    }
+                  />
+                )}
               </div>
             </div>
 
