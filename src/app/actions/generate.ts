@@ -113,6 +113,12 @@ export async function generatePostAction(
         .single();
 
       if (profile) {
+        if (profile.is_approved !== true) {
+          return {
+            success: false,
+            error: "Sua conta ainda está em análise pela nossa equipe. Aguarde a aprovação do cadastro.",
+          };
+        }
         logoUrl = profile.logo_url || "";
         contactNumber = profile.contact_number || "";
         instagramProfile = profile.instagram_profile || "";
@@ -196,6 +202,12 @@ export async function enhanceImageAction(data: {
         .single();
       
       if (profile) {
+        if (profile.is_approved !== true) {
+          return {
+            success: false,
+            error: "Sua conta ainda está em análise pela nossa equipe. Aguarde a aprovação do cadastro.",
+          };
+        }
         userCredits = profile.credits !== undefined && profile.credits !== null ? profile.credits : 30;
         isPlanActive = profile.plan_active !== undefined && profile.plan_active !== null ? profile.plan_active : false;
       }
@@ -276,6 +288,12 @@ export async function removeBackgroundAction(data: {
         .single();
       
       if (profile) {
+        if (profile.is_approved !== true) {
+          return {
+            success: false,
+            error: "Sua conta ainda está em análise pela nossa equipe. Aguarde a aprovação do cadastro.",
+          };
+        }
         userCredits = profile.credits !== undefined && profile.credits !== null ? profile.credits : 30;
         isPlanActive = profile.plan_active !== undefined && profile.plan_active !== null ? profile.plan_active : false;
       }

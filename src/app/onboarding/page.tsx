@@ -20,12 +20,27 @@ export default function OnboardingPage() {
   const supabase = createClient();
 
   useEffect(() => {
-    supabase.auth.getUser().then(({ data: { user } }) => {
+    supabase.auth.getUser().then(async ({ data: { user } }) => {
       if (!user) {
         router.push("/login");
       } else {
         setUser(user);
         setEmail(user.email || "");
+
+        // Checa se o usuário já concluiu o onboarding
+        const { data: profile } = await supabase
+          .from("profiles")
+          .select("instagram_profile, is_approved")
+          .eq("id", user.id)
+          .single();
+
+        if (profile && profile.instagram_profile) {
+          if (profile.is_approved === true) {
+            router.push("/");
+          } else {
+            router.push("/pending-approval");
+          }
+        }
       }
     });
   }, [supabase, router]);
@@ -115,6 +130,7 @@ export default function OnboardingPage() {
           email: email.trim() || null,
           credits: 30, // Default credit balance for new users
           plan_active: true, // Default plan status to active
+          is_approved: false, // Default: Pending admin approval
           updated_at: new Date().toISOString(),
         });
 
@@ -122,8 +138,8 @@ export default function OnboardingPage() {
         throw profileError;
       }
 
-      toast.success("Perfil configurado com sucesso!");
-      router.push("/");
+      toast.success("Perfil enviado com sucesso! Sua conta está em análise.");
+      router.push("/pending-approval");
       router.refresh();
     } catch (err: any) {
       console.error(err);

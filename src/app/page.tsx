@@ -241,6 +241,8 @@ export default function Home() {
 
           if (error || !profile || !profile.instagram_profile) {
             router.push("/onboarding");
+          } else if (profile.is_approved !== true) {
+            router.push("/pending-approval");
           } else {
             setUserLogoUrl(profile.logo_url || "");
             setUserCredits(profile.credits !== undefined && profile.credits !== null ? profile.credits : 30);
