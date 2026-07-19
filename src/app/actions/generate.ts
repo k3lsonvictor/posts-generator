@@ -75,16 +75,10 @@ export async function generatePostAction(
         if (!prod.price || !prod.price.trim()) {
           return { success: false, error: "O preço de cada produto é obrigatório." };
         }
-        if (!prod.description || prod.description.trim().length < 5) {
-          return { success: false, error: "A descrição de cada produto deve ter pelo menos 5 caracteres." };
-        }
       }
     } else {
       if (!data.productName || !data.productName.trim()) {
         return { success: false, error: "O nome do produto é obrigatório." };
-      }
-      if (!data.description || !data.description.trim()) {
-        return { success: false, error: "A descrição do produto é obrigatória." };
       }
       if (!data.price || !data.price.trim()) {
         return { success: false, error: "O preço do produto é obrigatório." };

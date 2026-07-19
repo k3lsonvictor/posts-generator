@@ -47,7 +47,10 @@ export function generatePrompt(
   let prompt = SYSTEM_PROMPT_TEMPLATE;
   prompt = prompt.replace("{{template_prompt}}", template.basePrompt);
   prompt = prompt.replace("{{product_name}}", data.productName);
-  prompt = prompt.replace("{{description}}", data.description);
+  const descriptionText = data.description && data.description.trim()
+    ? data.description
+    : `Crie e inclua uma pequena descrição comercial curta, persuasiva e atraente perfeitamente adequada ao produto "${data.productName || "divulgado"}" e ao contexto da oferta.`;
+  prompt = prompt.replace("{{description}}", descriptionText);
   prompt = prompt.replace("{{price}}", data.price);
   prompt = prompt.replace("{{cta}}", data.cta);
   prompt = prompt.replace("{{primary_color}}", data.primaryColor);
@@ -156,10 +159,13 @@ export async function generatePost(
     if (data.products && data.products.length > 0) {
       productDesc += "\n\nLista detalhada de cada produto a ser incluído no post:\n" +
         data.products.map((p, idx) => {
+          const descStr = p.description && p.description.trim()
+            ? p.description
+            : `Crie e inclua uma pequena descrição comercial curta, persuasiva e atraente para o produto "${p.name}".`;
           return `Produto #${idx + 1}:
 - Nome: ${p.name}
 - Preço: ${p.price}
-- Descrição da Oferta: ${p.description}`;
+- Descrição da Oferta: ${descStr}`;
         }).join("\n\n");
     }
 

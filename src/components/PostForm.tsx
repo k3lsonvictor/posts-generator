@@ -5,7 +5,7 @@ import Image from "next/image";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { Sparkles } from "lucide-react";
+import { Sparkles, SlidersHorizontal, ChevronDown } from "lucide-react";
 
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -39,7 +39,7 @@ export const postFormSchema = z.object({
     z.object({
       name: z.string().min(2, "O nome deve ter pelo menos 2 caracteres."),
       price: z.string().min(1, "O preço é obrigatório."),
-      description: z.string().min(5, "A descrição deve ter pelo menos 5 caracteres."),
+      description: z.string().optional(),
     })
   ).optional(),
   dimension: z.enum(["1:1", "3:4", "9:16"]),
@@ -88,13 +88,6 @@ export const postFormSchema = z.object({
           path: ["products", index, "price"],
         });
       }
-      if (!prod.description || prod.description.trim().length < 5) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          message: "A descrição deve ter pelo menos 5 caracteres.",
-          path: ["products", index, "description"],
-        });
-      }
     });
   } else {
     if (!data.productName || data.productName.trim().length < 2) {
@@ -109,13 +102,6 @@ export const postFormSchema = z.object({
         code: z.ZodIssueCode.custom,
         message: "O preço é obrigatório.",
         path: ["price"],
-      });
-    }
-    if (!data.description || data.description.trim().length < 5) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        message: "A descrição deve ter pelo menos 5 caracteres.",
-        path: ["description"],
       });
     }
   }
@@ -162,6 +148,9 @@ export function PostForm({ onSubmit, isLoading, initialValues }: PostFormProps) 
   const hasHumanModel = watch("hasHumanModel");
   const templateId = watch("templateId");
   const rawProductImages = watch("productImages");
+
+  const [showAdvanced, setShowAdvanced] = React.useState(false);
+  const [openProductAdvanced, setOpenProductAdvanced] = React.useState<Record<number, boolean>>({});
 
   // Normalize productImages to always be an array of strings
   const productImages = Array.isArray(rawProductImages)
@@ -398,19 +387,39 @@ export function PostForm({ onSubmit, isLoading, initialValues }: PostFormProps) 
                             </div>
                           </div>
 
-                          <div className="space-y-1">
-                            <Label htmlFor={`products.${index}.description`} className="text-[11px] font-medium text-muted-foreground">
-                              Descrição da Oferta
-                            </Label>
-                            <Textarea
-                              id={`products.${index}.description`}
-                              placeholder="Ex: Conforto extremo e design anatômico."
-                              className="min-h-[50px] text-xs resize-none py-1.5"
-                              disabled={isLoading}
-                              {...register(`products.${index}.description` as const)}
-                            />
-                            {prodError?.description && (
-                              <p className="text-[10px] font-semibold text-destructive">{prodError.description.message}</p>
+                          {/* Opções Avançadas do Produto */}
+                          <div className="border rounded-lg p-2.5 bg-background/50 space-y-2">
+                            <button
+                              type="button"
+                              onClick={() => setOpenProductAdvanced(prev => ({ ...prev, [index]: !prev[index] }))}
+                              className="flex items-center justify-between w-full text-[11px] font-medium text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                            >
+                              <div className="flex items-center gap-1.5">
+                                <SlidersHorizontal className="size-3 text-indigo-500" />
+                                <span>Opções Avançadas</span>
+                              </div>
+                              <ChevronDown className={`size-3.5 transition-transform duration-200 ${openProductAdvanced[index] ? "rotate-180" : ""}`} />
+                            </button>
+
+                            {openProductAdvanced[index] && (
+                              <div className="pt-2 border-t space-y-1 animate-in fade-in slide-in-from-top-1 duration-200">
+                                <div className="flex items-center justify-between">
+                                  <Label htmlFor={`products.${index}.description`} className="text-[11px] font-medium text-muted-foreground">
+                                    Descrição da Oferta
+                                  </Label>
+                                  <span className="text-[9px] text-muted-foreground italic">(Opcional - a IA gerará se vazio)</span>
+                                </div>
+                                <Textarea
+                                  id={`products.${index}.description`}
+                                  placeholder="Ex: Conforto extremo e design anatômico."
+                                  className="min-h-[50px] text-xs resize-none py-1.5"
+                                  disabled={isLoading}
+                                  {...register(`products.${index}.description` as const)}
+                                />
+                                {prodError?.description && (
+                                  <p className="text-[10px] font-semibold text-destructive">{prodError.description.message}</p>
+                                )}
+                              </div>
                             )}
                           </div>
                         </div>
@@ -456,56 +465,84 @@ export function PostForm({ onSubmit, isLoading, initialValues }: PostFormProps) 
                   </div>
                 </div>
 
-                {/* Description */}
-                <div className="space-y-1.5">
-                  <Label htmlFor="description" className="text-xs font-medium">Descrição da Oferta</Label>
-                  <Textarea
-                    id="description"
-                    placeholder="Ex: Conforto extremo e design anatômico para suas corridas diárias."
-                    className="min-h-[70px] text-sm resize-none"
-                    disabled={isLoading}
-                    {...register("description")}
-                  />
-                  {errors.description && (
-                    <p className="text-xs font-semibold text-destructive">{errors.description.message}</p>
-                  )}
-                </div>
               </div>
             )}
 
-            {/* <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {/* Brand Colors */}
-            {/* <Controller
-              name="primaryColor"
-              control={control}
-              render={({ field }) => (
-                <ColorPicker
-                  id="primaryColor"
-                  label="Cor Principal"
-                  value={field.value}
-                  onChange={field.onChange}
-                />
-              )}
-            /> */}
+            {/* Opções Avançadas Acordeão */}
+            <div className="border rounded-xl p-3.5 bg-muted/20 space-y-3">
+              <button
+                type="button"
+                onClick={() => setShowAdvanced(!showAdvanced)}
+                className="flex items-center justify-between w-full text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+              >
+                <div className="flex items-center gap-2">
+                  <SlidersHorizontal className="size-3.5 text-indigo-500" />
+                  <span>Opções Avançadas</span>
+                </div>
+                <ChevronDown className={`size-4 transition-transform duration-200 ${showAdvanced ? "rotate-180" : ""}`} />
+              </button>
 
-            {/* <Controller
-              name="secondaryColor"
-              control={control}
-              render={({ field }) => (
-                <ColorPicker
-                  id="secondaryColor"
-                  label="Cor Secundária"
-                  value={field.value}
-                  onChange={field.onChange}
-                />
+              {showAdvanced && (
+                <div className="pt-3 border-t border-muted/40 space-y-4 animate-in fade-in slide-in-from-top-1 duration-200">
+                  {/* Descrição da Oferta (Modo Produto Único) */}
+                  {!showMultipleProducts && (
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between">
+                        <Label htmlFor="description" className="text-xs font-medium">Descrição da Oferta</Label>
+                        <span className="text-[10px] text-muted-foreground italic">(Opcional - a IA gerará se vazio)</span>
+                      </div>
+                      <Textarea
+                        id="description"
+                        placeholder="Ex: Conforto extremo e design anatômico para suas corridas diárias."
+                        className="min-h-[70px] text-sm resize-none"
+                        disabled={isLoading}
+                        {...register("description")}
+                      />
+                      {errors.description && (
+                        <p className="text-xs font-semibold text-destructive">{errors.description.message}</p>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Cores da Identidade Visual */}
+                  <div className="space-y-1.5">
+                    <Label className="text-xs font-medium text-muted-foreground">Cores da Identidade Visual</Label>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <Controller
+                        name="primaryColor"
+                        control={control}
+                        render={({ field }) => (
+                          <ColorPicker
+                            id="primaryColor"
+                            label="Cor Principal"
+                            value={field.value}
+                            onChange={field.onChange}
+                          />
+                        )}
+                      />
+
+                      <Controller
+                        name="secondaryColor"
+                        control={control}
+                        render={({ field }) => (
+                          <ColorPicker
+                            id="secondaryColor"
+                            label="Cor Secundária"
+                            value={field.value}
+                            onChange={field.onChange}
+                          />
+                        )}
+                      />
+                    </div>
+                  </div>
+                </div>
               )}
-            /> */}
-            {/* </div> */}
+            </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {/* Selecionar pessoa por IA */}
               <div className="space-y-1.5">
-                <Label className="text-xs font-medium">Inserir pessoa por IA?</Label>
+                <Label className="text-xs font-medium">Selecionar pessoa por IA</Label>
                 <Controller
                   name="hasHumanModel"
                   control={control}
@@ -516,7 +553,7 @@ export function PostForm({ onSubmit, isLoading, initialValues }: PostFormProps) 
                       disabled={isLoading}
                     >
                       <SelectTrigger className="w-full text-sm h-9">
-                        <SelectValue />
+                        <SelectValue>{field.value ? "Sim" : "Não"}</SelectValue>
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="true">Sim</SelectItem>
