@@ -214,7 +214,7 @@ export function PostForm({ onSubmit, isLoading, initialValues }: PostFormProps) 
   const showMultipleProducts = (category === "Promoção" || category === "Datas") && productImages.length > 1;
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 pb-20 md:pb-0">
       {/* Step 1: Choose Template */}
       <div className="space-y-2">
         <Label className="text-sm font-semibold flex items-center gap-1.5">
@@ -612,7 +612,7 @@ export function PostForm({ onSubmit, isLoading, initialValues }: PostFormProps) 
       </div>
 
       {/* Step 4: Submission */}
-      <div className="pt-2">
+      <div className="fixed bottom-0 left-0 right-0 z-40 p-3 bg-background/90 backdrop-blur-md border-t border-border/40 shadow-xl md:relative md:bottom-auto md:left-auto md:right-auto md:z-auto md:p-0 md:bg-transparent md:border-none md:shadow-none">
         <GenerateButton isLoading={isLoading} />
       </div>
     </form>
@@ -652,7 +652,7 @@ export function EnhanceImageForm({ onSubmit, isLoading, initialValues }: Enhance
   const instructions = watch("instructions") || "";
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 pb-20 md:pb-0">
       {/* Step 1: Upload Image */}
       <div className="space-y-2">
         <Label className="text-sm font-semibold flex items-center gap-1.5">
@@ -699,11 +699,11 @@ export function EnhanceImageForm({ onSubmit, isLoading, initialValues }: Enhance
         )}
       </div>
 
-      <div className="pt-2">
+      <div className="fixed bottom-0 left-0 right-0 z-40 p-3 bg-background/90 backdrop-blur-md border-t border-border/40 shadow-xl md:relative md:bottom-auto md:left-auto md:right-auto md:z-auto md:p-0 md:bg-transparent md:border-none md:shadow-none">
         <button
           type="submit"
           disabled={isLoading}
-          className="w-full flex items-center justify-center gap-2 h-10 px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-bold shadow-md hover:shadow-lg disabled:opacity-50 transition-all cursor-pointer"
+          className="w-full flex items-center justify-center gap-2 h-11 px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-bold shadow-md hover:shadow-lg disabled:opacity-50 transition-all cursor-pointer"
         >
           <Sparkles className="size-4" />
           {isLoading ? "Melhorando Imagem..." : "Melhorar Imagem"}

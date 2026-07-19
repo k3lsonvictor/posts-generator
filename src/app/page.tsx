@@ -252,6 +252,18 @@ export default function Home() {
     });
   }, [supabase, router]);
 
+  // Scroll suave automático para a área de preview quando iniciar a geração no mobile
+  useEffect(() => {
+    if (isGenerating && typeof window !== "undefined" && window.innerWidth < 768) {
+      const previewElement = document.getElementById("preview-section");
+      if (previewElement) {
+        previewElement.scrollIntoView({ behavior: "smooth", block: "start" });
+      } else {
+        window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
+      }
+    }
+  }, [isGenerating]);
+
   // Effect to dynamically redraw the logo when raw image or settings change
   useEffect(() => {
     if (!rawImageUrl) return;
@@ -307,6 +319,13 @@ export default function Home() {
     setResult(undefined);
     setRawImageUrl("");
     setSavedFormValues(data);
+
+    if (typeof window !== "undefined" && window.innerWidth < 768) {
+      const previewElement = document.getElementById("preview-section");
+      if (previewElement) {
+        previewElement.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
 
     try {
       let imagesToSend = [...data.productImages];
@@ -379,6 +398,13 @@ export default function Home() {
     setResult(undefined);
     setRawImageUrl("");
     setSavedEnhanceValues(data);
+
+    if (typeof window !== "undefined" && window.innerWidth < 768) {
+      const previewElement = document.getElementById("preview-section");
+      if (previewElement) {
+        previewElement.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
 
     try {
       const response = await enhanceImageAction({
@@ -574,7 +600,7 @@ export default function Home() {
           </div>
 
           {/* Right Panel: Preview Area */}
-          <div className="md:col-span-6 lg:col-span-5 md:sticky md:top-20 space-y-4">
+          <div id="preview-section" className="md:col-span-6 lg:col-span-5 md:sticky md:top-20 space-y-4">
             <div className="bg-background border rounded-2xl p-5 sm:p-6 shadow-sm relative overflow-hidden min-h-[420px] flex flex-col justify-between">
               {/* Header inside Preview Box */}
               <div className="flex items-center justify-between pb-4 border-b border-muted mb-4">

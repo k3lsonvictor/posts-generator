@@ -102,14 +102,14 @@ export function TemplateSelector({ value, onChange }: TemplateSelectorProps) {
                       {subcategoryName}
                     </h4>
 
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                    <div className="flex overflow-x-auto snap-x snap-mandatory gap-3 pb-2 -mx-1 px-1 sm:mx-0 sm:px-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:pb-0 scrollbar-none">
                       {templates.map((template) => {
                         const isSelected = template.id === value;
                         return (
                           <div
                             key={template.id}
                             onClick={() => onChange(template.id)}
-                            className={`relative flex flex-col justify-between cursor-pointer rounded-xl border-2 p-3 transition-all hover:shadow-sm ${isSelected
+                            className={`relative flex flex-col justify-between cursor-pointer rounded-xl border-2 p-3 transition-all hover:shadow-sm w-[72vw] max-w-[230px] shrink-0 snap-start sm:w-auto sm:max-w-none sm:shrink ${isSelected
                               ? "border-primary bg-primary/5 ring-1 ring-primary"
                               : "border-muted hover:border-muted-foreground/30 bg-card"
                               }`}
