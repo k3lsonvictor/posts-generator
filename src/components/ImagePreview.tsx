@@ -89,12 +89,12 @@ export function ImagePreview({
 
   return (
     <div className="space-y-4">
-      <div className={`relative ${aspectClass} w-full overflow-hidden rounded-2xl border bg-stone-100 shadow-md transition-all duration-300 max-h-[500px] mx-auto`}>
+      <div className={`relative ${aspectClass} w-full overflow-hidden rounded-2xl border bg-[conic-gradient(#e2e8f0_90deg,#f8fafc_90deg_180deg,#e2e8f0_180deg_270deg,#f8fafc_270deg)] [background-size:20px_20px] dark:bg-[conic-gradient(#1e293b_90deg,#0f172a_90deg_180deg,#1e293b_180deg_270deg,#0f172a_270deg)] shadow-md transition-all duration-300 max-h-[500px] mx-auto flex items-center justify-center`}>
         {imageUrl && (
           <img
             src={imageUrl}
             alt="Post Gerado por IA"
-            className="absolute inset-0 w-full h-full object-cover"
+            className="w-full h-full object-contain"
           />
         )}
       </div>

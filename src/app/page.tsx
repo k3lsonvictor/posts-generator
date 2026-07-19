@@ -13,6 +13,7 @@ import { GeneratedPostResponse } from "@/types";
 import { createClient } from "@/lib/supabase/client";
 import { User } from "@supabase/supabase-js";
 import { playSuccessSound } from "@/lib/audio";
+import { makeBackgroundTransparent } from "@/lib/transparentBg";
 
 async function overlayLogoOnPost(
   postImageUrl: string,
@@ -463,7 +464,13 @@ export default function Home() {
       });
 
       if (response.success && response.data) {
-        setResult(response.data);
+        // Converte a imagem isolada pela IA em um PNG com fundo transparente real (Canal Alfa)
+        const transparentPng = await makeBackgroundTransparent(response.data.imageUrl);
+
+        setResult({
+          ...response.data,
+          imageUrl: transparentPng,
+        });
 
         if (response.updatedCredits !== undefined) {
           setUserCredits(response.updatedCredits);

@@ -314,14 +314,14 @@ export async function removeProductBackground(
 ): Promise<GeneratedPostResponse> {
   try {
     const startTime = Date.now();
-    const prompt = `Edite esta imagem com um único objetivo: remova completamente o fundo da fotografia e substitua por um fundo estúdio branco neutro, limpo e uniforme (fundo fotográfico studio isolado).
+    const prompt = `Isole completamente o produto desta imagem sobre um fundo plano, limpo e uniforme de cor verde fluorescente Chroma Key pura (Hex: #00FF00 / RGB: 0, 255, 0).
 
 REGRAS RÍGIDAS DE PRESERVAÇÃO INTEGRAL DO PRODUTO:
 - O produto principal deve permanecer 100% EXATAMENTE IGUAL ao original em todos os seus detalhes.
 - NUNCA altere, substitua, modifique, corte ou deforme o produto, sua embalagem, formato, logotipo, marcas, rótulos, texto, cores reais, textura, iluminação original ou proporções.
 - Preserve fielmente o enquadramento, perspectiva e aparência original do produto.
-- Remova exclusivamente o cenário de fundo, sombras indesejadas do ambiente antigo, pessoas, paredes, objetos secundários ou superfícies.
-- O resultado final deve ser apenas o produto perfeitamente recortado e isolado em destaque absoluto sobre o fundo branco studio limpo e profissional.`;
+- Preencha TODO o fundo atrás do produto com uma superfície totalmente plana, lisa e uniforme na cor verde puro #00FF00, sem gradientes, sem sombras complexas do ambiente, sem objetos secundários e sem texturas.
+- O resultado deve ser o produto perfeitamente isolado sobre a cor verde pura #00FF00.`;
 
     console.log("Prompt gerado para remoção de fundo:\n", prompt);
 
