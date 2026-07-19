@@ -415,6 +415,13 @@ export default function Home() {
             }
             setUserCredits(profile.credits !== undefined && profile.credits !== null ? profile.credits : 30);
             setIsPlanActive(profile.plan_active !== undefined && profile.plan_active !== null ? profile.plan_active : false);
+            if (profile.primary_color || profile.secondary_color) {
+              setSavedFormValues((prev) => ({
+                ...prev,
+                primaryColor: profile.primary_color || "#4f46e5",
+                secondaryColor: profile.secondary_color || "#f59e0b",
+              }));
+            }
             fetchUserLogos(user.id);
           }
         } catch (err) {

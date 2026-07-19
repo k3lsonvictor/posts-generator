@@ -156,6 +156,15 @@ export function PostForm({ onSubmit, isLoading, initialValues }: PostFormProps) 
       : [];
 
   React.useEffect(() => {
+    if (initialValues?.primaryColor) {
+      setValue("primaryColor", initialValues.primaryColor);
+    }
+    if (initialValues?.secondaryColor) {
+      setValue("secondaryColor", initialValues.secondaryColor);
+    }
+  }, [initialValues?.primaryColor, initialValues?.secondaryColor, setValue]);
+
+  React.useEffect(() => {
     if (!templateId) return;
     const selectedTemplate = TEMPLATES.find((t) => t.id === templateId);
     const max = getMaxImagesForTemplate(selectedTemplate);

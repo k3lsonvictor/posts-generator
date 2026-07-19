@@ -119,6 +119,13 @@ export async function generatePostAction(
         instagramProfile = profile.instagram_profile || "";
         userCredits = profile.credits !== undefined && profile.credits !== null ? profile.credits : 30;
         isPlanActive = profile.plan_active !== undefined && profile.plan_active !== null ? profile.plan_active : false;
+
+        if (!data.primaryColor && profile.primary_color) {
+          data.primaryColor = profile.primary_color;
+        }
+        if (!data.secondaryColor && profile.secondary_color) {
+          data.secondaryColor = profile.secondary_color;
+        }
       }
     }
 

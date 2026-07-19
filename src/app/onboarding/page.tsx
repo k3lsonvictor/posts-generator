@@ -1,11 +1,10 @@
-"use client";
-
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { Sparkles, Upload, Phone, Mail, Loader2, ArrowRight, Camera } from "lucide-react";
+import { Sparkles, Upload, Phone, Mail, Loader2, ArrowRight, Camera, Palette } from "lucide-react";
 import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
 import { User } from "@supabase/supabase-js";
+import { extractColorsFromImage } from "@/lib/colorExtractor";
 
 export default function OnboardingPage() {
   const router = useRouter();
@@ -16,6 +15,9 @@ export default function OnboardingPage() {
   const [instagram, setInstagram] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
+  const [primaryColor, setPrimaryColor] = useState("#4f46e5");
+  const [secondaryColor, setSecondaryColor] = useState("#f59e0b");
+  const [isExtractingColors, setIsExtractingColors] = useState(false);
 
   const supabase = createClient();
 
@@ -45,6 +47,20 @@ export default function OnboardingPage() {
     });
   }, [supabase, router]);
 
+  const runColorExtraction = async (imageSrc: string) => {
+    setIsExtractingColors(true);
+    try {
+      const extracted = await extractColorsFromImage(imageSrc);
+      setPrimaryColor(extracted.primary);
+      setSecondaryColor(extracted.secondary);
+      toast.success("Cores principais identificadas a partir da sua logo!");
+    } catch (err) {
+      console.error("Erro ao extrair cores da logo:", err);
+    } finally {
+      setIsExtractingColors(false);
+    }
+  };
+
   const handleLogoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
@@ -53,8 +69,18 @@ export default function OnboardingPage() {
         return;
       }
       setLogoFile(file);
-      setLogoPreview(URL.createObjectURL(file));
+      const objectUrl = URL.createObjectURL(file);
+      setLogoPreview(objectUrl);
+      runColorExtraction(objectUrl);
     }
+  };
+
+  const handleExtractColorsAI = () => {
+    if (!logoPreview) {
+      toast.error("Por favor, selecione uma logo primeiro.");
+      return;
+    }
+    runColorExtraction(logoPreview);
   };
 
   const formatPhoneNumber = (value: string) => {
@@ -128,6 +154,8 @@ export default function OnboardingPage() {
           contact_number: phone,
           instagram_profile: cleanInstagram,
           email: email.trim() || null,
+          primary_color: primaryColor,
+          secondary_color: secondaryColor,
           credits: 30, // Default credit balance for new users
           plan_active: true, // Default plan status to active
           is_approved: false, // Default: Pending admin approval
@@ -232,6 +260,87 @@ export default function OnboardingPage() {
                 <p className="text-xs text-muted-foreground">
                   Suporta PNG, JPG ou WEBP. Recomendado proporção quadrada, máximo 2MB.
                 </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Cores da Identidade Visual */}
+          <div className="space-y-3 p-4 rounded-xl border border-stone-200 dark:border-stone-800 bg-stone-100/30 dark:bg-stone-900/10">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Palette className="size-4 text-indigo-500" />
+                <label className="text-xs font-bold uppercase tracking-wider text-stone-600 dark:text-stone-400">
+                  Cores da Identidade Visual
+                </label>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleExtractColorsAI}
+                disabled={isExtractingColors || !logoPreview}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 cursor-pointer transition-colors bg-indigo-50 dark:bg-indigo-950/40 px-3 py-1.5 rounded-lg border border-indigo-200/60 dark:border-indigo-800/60 shadow-sm disabled:opacity-50 disabled:cursor-not-allowed self-start sm:self-auto"
+                title={logoPreview ? "Extrair cores automaticamente da logo enviada" : "Envie uma logo para usar esta opção"}
+              >
+                {isExtractingColors ? (
+                  <Loader2 className="size-3.5 animate-spin text-indigo-600 dark:text-indigo-400" />
+                ) : (
+                  <Sparkles className="size-3.5 text-indigo-500" />
+                )}
+                <span>Escolher cores da logo por IA</span>
+              </button>
+            </div>
+
+            <p className="text-xs text-muted-foreground leading-relaxed">
+              Selecione as 2 cores principais da sua marca. Se não souber, envie a sua logo e clique no botão acima para a IA identificar as cores automaticamente!
+            </p>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+              {/* Cor Principal */}
+              <div className="space-y-1.5">
+                <label htmlFor="primaryColor" className="text-xs font-semibold text-stone-700 dark:text-stone-300">
+                  Cor Principal
+                </label>
+                <div className="flex items-center gap-2.5 p-2 bg-background border border-stone-200 dark:border-stone-800 rounded-xl shadow-sm">
+                  <input
+                    type="color"
+                    id="primaryColorPicker"
+                    value={primaryColor}
+                    onChange={(e) => setPrimaryColor(e.target.value)}
+                    className="size-8 rounded-lg border-0 cursor-pointer bg-transparent p-0 shrink-0"
+                  />
+                  <input
+                    type="text"
+                    id="primaryColor"
+                    value={primaryColor}
+                    onChange={(e) => setPrimaryColor(e.target.value)}
+                    className="flex-1 bg-transparent border-0 text-sm font-mono uppercase font-bold focus:outline-none"
+                    placeholder="#4F46E5"
+                  />
+                </div>
+              </div>
+
+              {/* Cor Secundária */}
+              <div className="space-y-1.5">
+                <label htmlFor="secondaryColor" className="text-xs font-semibold text-stone-700 dark:text-stone-300">
+                  Cor Secundária
+                </label>
+                <div className="flex items-center gap-2.5 p-2 bg-background border border-stone-200 dark:border-stone-800 rounded-xl shadow-sm">
+                  <input
+                    type="color"
+                    id="secondaryColorPicker"
+                    value={secondaryColor}
+                    onChange={(e) => setSecondaryColor(e.target.value)}
+                    className="size-8 rounded-lg border-0 cursor-pointer bg-transparent p-0 shrink-0"
+                  />
+                  <input
+                    type="text"
+                    id="secondaryColor"
+                    value={secondaryColor}
+                    onChange={(e) => setSecondaryColor(e.target.value)}
+                    className="flex-1 bg-transparent border-0 text-sm font-mono uppercase font-bold focus:outline-none"
+                    placeholder="#F59E0B"
+                  />
+                </div>
               </div>
             </div>
           </div>
