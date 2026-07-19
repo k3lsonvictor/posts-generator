@@ -225,7 +225,18 @@ export function PostForm({ onSubmit, isLoading, initialValues }: PostFormProps) 
           name="templateId"
           control={control}
           render={({ field }) => (
-            <TemplateSelector value={field.value} onChange={field.onChange} />
+            <TemplateSelector
+              value={field.value}
+              onChange={(id) => {
+                field.onChange(id);
+                if (typeof window !== "undefined") {
+                  const step2Element = document.getElementById("step-2-dimensions");
+                  if (step2Element) {
+                    step2Element.scrollIntoView({ behavior: "smooth", block: "start" });
+                  }
+                }
+              }}
+            />
           )}
         />
         {errors.templateId && (
@@ -234,7 +245,7 @@ export function PostForm({ onSubmit, isLoading, initialValues }: PostFormProps) 
       </div>
 
       {/* Step 2: Choose Dimension */}
-      <div className="space-y-2">
+      <div id="step-2-dimensions" className="space-y-2 scroll-mt-24">
         <Label className="text-sm font-semibold flex items-center gap-1.5">
           <span className="flex items-center justify-center size-5 rounded-full bg-primary/10 text-primary text-[11px] font-bold">2</span>
           Dimensões do Post

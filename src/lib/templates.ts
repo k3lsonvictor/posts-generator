@@ -180,7 +180,7 @@ export const TEMPLATES: Template[] = [
     title: "Dark Fashion",
     description: "Campanhas masculinas com visual cinematográfico e premium.",
     previewColor: "bg-zinc-950 text-zinc-100 border border-zinc-800",
-    category: "Produto",
+    category: "Moda",
     subcategory: "Moda Adulta",
     basePrompt: `
 Crie um post comercial inspirado em campanhas premium de moda masculina.
@@ -244,7 +244,7 @@ O resultado final deve transmitir exclusividade, moda contemporânea, masculinid
     title: "Streetwear",
     description: "Visual urbano inspirado em campanhas de moda e streetwear.",
     previewColor: "bg-violet-700 text-white",
-    category: "Produto",
+    category: "Moda",
     subcategory: "Moda Adulta",
     basePrompt: `
 Crie um post publicitário inspirado em campanhas de marcas de streetwear e moda urbana.
@@ -277,7 +277,7 @@ A composição deve transmitir energia, juventude e personalidade, mantendo acab
     title: "Fashion",
     description: "Elegante, clean e ideal para lojas de roupas e acessórios.",
     previewColor: "bg-stone-100 text-stone-900 border border-stone-300",
-    category: "Produto",
+    category: "Moda",
     subcategory: "Moda Adulta",
     basePrompt: `
 Crie um post comercial sofisticado para uma marca de moda.
@@ -327,7 +327,7 @@ O resultado final deve transmitir sofisticação, qualidade, leveza e acabamento
     title: "Kids Fashi",
     description: "Colorido, delicado e ideal para produtos infantis.",
     previewColor: "bg-pink-200 text-pink-900 border border-pink-300",
-    category: "Produto",
+    category: "Moda",
     subcategory: "Moda Infantil",
     basePrompt: `
 Crie um post comercial delicado e divertido para produtos infantis.
@@ -384,8 +384,8 @@ A arte final deve transmitir delicadeza, alegria, conforto e profissionalismo, c
     title: "Promoção Grid",
     description: "Mosaico moderno para destacar promoções de vários produtos.",
     previewColor: "bg-red-600 text-white",
-    category: "Promoção",
-    subcategory: "Moda Adulta",
+    category: "Moda",
+    subcategory: "Promoção",
     basePrompt: `
 Crie um post promocional moderno utilizando um layout em mosaico (grid), inspirado em campanhas de grandes lojas de moda.
 
@@ -447,8 +447,8 @@ A composição deve parecer criada para campanhas de lojas como Renner, C&A, Dec
     title: "Oferta Única",
     description: "Tipografia gigante integrada ao produto, ideal para campanhas de moda.",
     previewColor: "bg-zinc-900 text-white",
-    category: "Promoção",
-    subcategory: "Moda Adulta",
+    category: "Moda",
+    subcategory: "Destaque",
     basePrompt: `
 Crie um post publicitário moderno inspirado em campanhas premium de moda.
 
@@ -519,7 +519,7 @@ A arte deve transmitir elegância, modernidade e acabamento editorial de alto pa
     title: "Kids Promo",
     description: "Promoções alegres para lojas de moda infantil.",
     previewColor: "bg-sky-200 text-pink-700 border border-sky-300",
-    category: "Promoção",
+    category: "Moda",
     subcategory: "Moda Infantil",
     basePrompt: `
 Crie um post promocional para uma loja de moda infantil.
@@ -593,8 +593,8 @@ Inspire-se em campanhas de lojas de moda infantil premium, mantendo acabamento e
     title: "Dia das Crianças",
     description: "Datas comemorativas com visual alegre e comercial.",
     previewColor: "bg-fuchsia-600 text-white",
-    category: "Datas",
-    subcategory: "Moda Infantil",
+    category: "Moda",
+    subcategory: "Datas Comemorativas",
     basePrompt: `
 Crie um post comercial para uma campanha sazonal ou data comemorativa.
 
@@ -667,9 +667,9 @@ O resultado deve parecer desenvolvido por um designer profissional especializado
     id: "dia-dos-pais",
     title: "Dia dos Pais",
     description: "Campanha promocional elegante para vendas em datas comemorativas.",
-    category: "Datas",
-    subcategory: "Moda Adulta",
     previewColor: "bg-blue-700 text-white",
+    category: "Moda",
+    subcategory: "Datas Comemorativas",
     basePrompt: `
 Crie um post comercial para uma campanha especial de Dia dos Pais.
 
@@ -746,6 +746,8 @@ O resultado deve transmitir emoção, confiança e desejo de compra.
     title: "Food Promo",
     description: "Promocional moderno para restaurantes, pizzarias e delivery.",
     previewColor: "bg-orange-600 text-white",
+    category: "Comida",
+    subcategory: "Promoção",
     basePrompt: `
 Crie um post promocional para um restaurante, pizzaria, hamburgueria ou negócio de alimentação.
 
@@ -791,7 +793,8 @@ O resultado final deve lembrar campanhas modernas de redes de alimentação prem
     id: "bakery-spotlight",
     title: "Padaria Artesanal (Fundo Escuro)",
     description: "Produto em destaque com visual acolhedor, artesanal e fundo em tons de vermelho escuro.",
-    // Atualizado para refletir a nova paleta sugerida no prompt
+    category: "Comida",
+    subcategory: "Destaque",
     previewColor: "bg-red-950 text-cream",
     basePrompt: `
 Crie um post profissional para Instagram destacando um único produto de padaria, cafeteria ou confeitaria.
@@ -897,6 +900,8 @@ O resultado final deve lembrar campanhas profissionais e 'moody' de padarias e c
     id: "retail-bakery-offers",
     title: "Encarte de Ofertas Padaria",
     description: "Layout de encarte de supermercado tradicional com selo 3D de destaque e grade de produtos com preços grandes.",
+    category: "Comida",
+    subcategory: "Promoção",
     previewColor: "bg-orange-600 text-white",
     basePrompt: `
 Crie um encarte profissional de ofertas de varejo voltado para Padaria e Supermercado, focado em alta conversão e leitura imediata.
@@ -934,6 +939,8 @@ A composição visual deve ser dividida claramente em três seções verticais (
     id: "bakery-red-impact",
     title: "Impacto Vermelho - Salgados e Confeitaria",
     description: "Design de alto contraste com fundo vermelho fechado, faixas dinâmicas em curvas brancas e selo de preço em destaque.",
+    category: "Comida",
+    subcategory: "Destaque",
     previewColor: "bg-red-700 text-white",
     basePrompt: `
 Crie um post profissional e de alto impacto para Instagram focado no varejo de alimentação (padarias, lanchonetes ou docerias).
@@ -963,6 +970,8 @@ A composição visual deve ser minimalista, elegante e focar no altíssimo contr
     id: "bakery-split-diagonal",
     title: "Divisão Diagonal - Encomendas e Festas",
     description: "Design moderno com divisão diagonal assimétrica, blocos de texto sólidos em vermelho escuro e foco macro no produto.",
+    category: "Comida",
+    subcategory: "Destaque",
     previewColor: "bg-red-800 text-stone-100",
     basePrompt: `
 Crie um post profissional para Instagram com composição geométrica assimétrica e corte diagonal, ideal para divulgação de encomendas, festas ou eventos.
@@ -1037,6 +1046,8 @@ O design deve ser dividido de forma diagonal, criando uma área limpa para infor
     id: "quick-offer",
     title: "Oferta Rápida",
     description: "Layout clean e moderno para divulgação rápida de produtos.",
+    category: "Varejo",
+    subcategory: "Promoção",
     previewColor: "bg-sky-600 text-white",
     basePrompt: `
 Crie um post comercial moderno e minimalista para divulgação rápida de um único produto.
@@ -1121,6 +1132,8 @@ A arte deve transmitir:
     id: "retail-impact",
     title: "Impacto Comercial",
     description: "Promoções de alto impacto para supermercados, atacados e varejo.",
+    category: "Varejo",
+    subcategory: "Destaque",
     previewColor: "bg-blue-700 text-white",
     basePrompt: `
 Crie um post promocional de alto impacto para varejo, supermercados, distribuidoras e lojas de utilidades.

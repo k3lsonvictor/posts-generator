@@ -2,18 +2,31 @@
 
 import React, { useEffect, useState } from "react";
 import { Progress } from "@/components/ui/progress";
-import { Sparkles, Image, Palette, FileText } from "lucide-react";
+import { Sparkles, Image, Palette, FileText, Lightbulb } from "lucide-react";
 
 interface LoadingOverlayProps {
   isLoading: boolean;
 }
 
 const STAGES = [
-  { progress: 15, text: "Processando imagem do produto...", icon: Image },
-  { progress: 40, text: "Gerando prompt do designer otimizado...", icon: Sparkles },
-  { progress: 75, text: "Criando post publicitário com GPT Image 2...", icon: Palette },
-  { progress: 90, text: "Renderizando textos e ajustando tipografia...", icon: FileText },
-  { progress: 98, text: "Aplicando cores da marca e finalizando imagem...", icon: Sparkles },
+  { progress: 15, icon: Image },
+  { progress: 40, icon: Sparkles },
+  { progress: 75, icon: Palette },
+  { progress: 90, icon: FileText },
+  { progress: 98, icon: Sparkles },
+];
+
+export const loadingTips = [
+  "Removendo o fundo e destacando o produto...",
+  "Sabia que posts com preços claros e visíveis vendem até 40% mais?",
+  "Ajustando a iluminação e as sombras para um acabamento profissional...",
+  "Dica de ouro: uma Chamada para Ação (CTA) clara aumenta os cliques na sua oferta.",
+  "Harmonizando as cores da sua identidade visual com o template...",
+  "Imagens com bom contraste atraem 3x mais atenção no feed do Instagram.",
+  "Renderizando a tipografia e alinhando os textos com precisão...",
+  "Dica: utilize fotos bem iluminadas para transmitir mais confiança na sua loja.",
+  "Garantindo margens de segurança perfeitas para evitar cortes nos Stories...",
+  "Aplicando os toques finais de qualidade no seu post..."
 ];
 
 const CAROUSEL_IMAGES = [
@@ -27,15 +40,34 @@ const CAROUSEL_IMAGES = [
 
 export function LoadingOverlay({ isLoading }: LoadingOverlayProps) {
   const [progress, setProgress] = useState(0);
-  const [stageText, setStageText] = useState("Iniciando geração...");
   const [ActiveIcon, setActiveIcon] = useState<React.ComponentType<{ className?: string }>>(Sparkles);
   const [currentImgIdx, setCurrentImgIdx] = useState(0);
+  
+  const [tipIndex, setTipIndex] = useState(0);
+  const [isFading, setIsFading] = useState(false);
+
+  useEffect(() => {
+    if (!isLoading) {
+      setTipIndex(0);
+      setIsFading(false);
+      return;
+    }
+
+    const tipInterval = setInterval(() => {
+      setIsFading(true);
+      setTimeout(() => {
+        setTipIndex((prev) => (prev + 1) % loadingTips.length);
+        setIsFading(false);
+      }, 400);
+    }, 5000);
+
+    return () => clearInterval(tipInterval);
+  }, [isLoading]);
 
   useEffect(() => {
     if (!isLoading) {
       const timer = setTimeout(() => {
         setProgress(0);
-        setStageText("Iniciando geração...");
         setActiveIcon(Sparkles);
         setCurrentImgIdx(0);
       }, 0);
@@ -44,18 +76,15 @@ export function LoadingOverlay({ isLoading }: LoadingOverlayProps) {
 
     const startTimer = setTimeout(() => {
       setProgress(5);
-      setStageText("Processando imagem do produto...");
       setActiveIcon(Image);
     }, 0);
 
-    // Transiciona as imagens de exemplo a cada 3.5 segundos
     const carouselInterval = setInterval(() => {
       setCurrentImgIdx((prev) => (prev + 1) % CAROUSEL_IMAGES.length);
     }, 3500);
 
     let currentProgress = 5;
     const interval = setInterval(() => {
-      // Find current stage based on progress
       const currentStage = STAGES.find(
         (stage, idx) =>
           currentProgress < stage.progress &&
@@ -63,11 +92,9 @@ export function LoadingOverlay({ isLoading }: LoadingOverlayProps) {
       );
 
       if (currentStage) {
-        setStageText(currentStage.text);
         setActiveIcon(currentStage.icon);
       }
 
-      // Slower increments as progress gets higher
       let increment = 1;
       if (currentProgress < 30) {
         increment = 3;
@@ -76,9 +103,9 @@ export function LoadingOverlay({ isLoading }: LoadingOverlayProps) {
       } else if (currentProgress < 90) {
         increment = 1;
       } else if (currentProgress < 98) {
-        increment = 0.2; // Very slow at the end
+        increment = 0.2;
       } else {
-        increment = 0; // Freeze at 99% until complete
+        increment = 0;
       }
 
       currentProgress = Math.min(currentProgress + increment, 99);
@@ -96,7 +123,6 @@ export function LoadingOverlay({ isLoading }: LoadingOverlayProps) {
 
   return (
     <div className="absolute inset-0 z-50 flex flex-col items-center justify-center rounded-2xl overflow-hidden p-6 transition-all duration-300 animate-in fade-in">
-      {/* Carrossel de imagens inspiradoras em background */}
       <div className="absolute inset-0 z-0 select-none pointer-events-none">
         {CAROUSEL_IMAGES.map((img, idx) => (
           <div
@@ -114,28 +140,34 @@ export function LoadingOverlay({ isLoading }: LoadingOverlayProps) {
             />
           </div>
         ))}
-        {/* Overlay escuro de alta legibilidade com desfoque de fundo */}
         <div className="absolute inset-0 bg-slate-950/80 backdrop-blur-[3px]" />
       </div>
 
       <div className="w-full max-w-md space-y-6 text-center z-10 relative">
-        {/* Animated Icon */}
         <div className="relative mx-auto flex items-center justify-center size-16 rounded-2xl bg-indigo-500/20 text-indigo-400 shadow-inner">
           <div className="absolute inset-0 size-full rounded-2xl bg-indigo-500/10 animate-ping opacity-70" />
           {ActiveIcon && <ActiveIcon className="size-8 animate-pulse" />}
         </div>
 
-        {/* Text and Progress */}
         <div className="space-y-3">
-          <h3 className="text-lg font-bold tracking-tight text-white drop-shadow-sm">
-            Sua arte está sendo criada
+          <h3 className="text-lg font-bold tracking-tight text-white drop-shadow-sm flex items-center justify-center gap-2">
+            <span>Sua arte está sendo criada</span>
+            <Sparkles className="size-4 text-indigo-400 animate-spin" />
           </h3>
-          <p className="text-sm text-slate-200 min-h-[40px] px-4 font-medium drop-shadow-sm">
-            {stageText}
-          </p>
+          
+          <div className="min-h-[52px] flex items-center justify-center px-4 bg-slate-900/40 border border-slate-700/50 rounded-xl p-3 backdrop-blur-sm shadow-inner">
+            <p
+              className={`text-xs sm:text-sm font-medium text-slate-100 text-center leading-relaxed transition-all duration-500 flex items-center justify-center gap-2 ${
+                isFading ? "opacity-0 scale-95 translate-y-1" : "opacity-100 scale-100 translate-y-0"
+              }`}
+            >
+              <Lightbulb className="size-4 text-amber-400 shrink-0" />
+              <span>{loadingTips[tipIndex]}</span>
+            </p>
+          </div>
         </div>
 
-        <div className="space-y-1">
+        <div className="space-y-1.5">
           <Progress value={progress} className="h-2 w-full bg-slate-800/80 overflow-hidden" />
           <div className="flex justify-between items-center text-[10px] sm:text-xs">
             <span className="text-slate-400 italic">
