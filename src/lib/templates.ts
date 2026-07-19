@@ -1414,3 +1414,20 @@ Priorize:
 
 Cada elemento presente na arte deve possuir uma função visual clara.
 `;
+
+export function isMultiImageTemplate(template?: Template | null): boolean {
+  if (!template) return false;
+  const subcategory = template.subcategory || "";
+  const category = template.category || "";
+  return (
+    subcategory === "Promoção" ||
+    subcategory === "Datas Comemorativas" ||
+    subcategory === "Destaque" ||
+    category === "Promoção" ||
+    category === "Datas"
+  );
+}
+
+export function getMaxImagesForTemplate(template?: Template | null): number {
+  return isMultiImageTemplate(template) ? 4 : 1;
+}

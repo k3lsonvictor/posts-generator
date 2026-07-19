@@ -2,7 +2,7 @@
 
 import { generatePost, validateApiKey, enhanceProductImage, removeProductBackground } from "@/services/openai";
 import { PostGenerationData, GeneratedPostResponse } from "@/types";
-import { TEMPLATES } from "@/lib/templates";
+import { TEMPLATES, isMultiImageTemplate, getMaxImagesForTemplate } from "@/lib/templates";
 import { createClient } from "@/lib/supabase/server";
 
 export interface ActionResponse<T> {
@@ -40,29 +40,24 @@ export async function generatePostAction(
       return { success: false, error: "A dimensão do post é obrigatória e deve ser válida." };
     }
 
-    // Validate images count based on template category
+    // Validate images count based on template category/subcategory
     const template = TEMPLATES.find((t) => t.id === data.templateId);
     if (!template) {
       return { success: false, error: "O template selecionado é inválido." };
     }
 
-    const category = template.category || "Produto";
     const min = 1;
-    let max = 1;
-    if (category === "Promoção") {
-      max = 6;
-    } else if (category === "Datas") {
-      max = 3;
-    }
+    const max = getMaxImagesForTemplate(template);
+    const categoryName = template.subcategory || template.category || "Produto";
 
     if (productImages.length < min || productImages.length > max) {
       return {
         success: false,
-        error: `Número de imagens inválido para o template selecionado (${category}). Permitido de ${min} a ${max}.`,
+        error: `Número de imagens inválido para o template selecionado (${categoryName}). Permitido de ${min} a ${max}.`,
       };
     }
 
-    const showMultipleProducts = (category === "Promoção" || category === "Datas") && productImages.length > 1;
+    const showMultipleProducts = isMultiImageTemplate(template) && productImages.length > 1;
 
     if (showMultipleProducts) {
       if (!data.products || data.products.length !== productImages.length) {

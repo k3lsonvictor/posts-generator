@@ -15,7 +15,7 @@ import { ImageUploader } from "./ImageUploader";
 import { TemplateSelector } from "./TemplateSelector";
 import { ColorPicker } from "./ColorPicker";
 import { GenerateButton } from "./GenerateButton";
-import { TEMPLATES } from "@/lib/templates";
+import { TEMPLATES, isMultiImageTemplate, getMaxImagesForTemplate } from "@/lib/templates";
 import {
   Select,
   SelectContent,
@@ -45,23 +45,19 @@ export const postFormSchema = z.object({
   dimension: z.enum(["1:1", "3:4", "9:16"]),
 }).superRefine((data, ctx) => {
   const template = TEMPLATES.find((t) => t.id === data.templateId);
-  const category = template?.category || "Produto";
-  let max = 1;
-  if (category === "Promoção") {
-    max = 6;
-  } else if (category === "Datas") {
-    max = 3;
-  }
+  const isMultiImageStyle = isMultiImageTemplate(template);
+  const max = getMaxImagesForTemplate(template);
+  const categoryLabel = template?.subcategory || template?.category || "";
 
   if (data.productImages.length > max) {
     ctx.addIssue({
       code: z.ZodIssueCode.custom,
-      message: `Para o template selecionado (${category}), o máximo de fotos permitido é ${max}.`,
+      message: `Para o estilo de template selecionado (${categoryLabel}), o máximo de fotos permitido é ${max}.`,
       path: ["productImages"],
     });
   }
 
-  const showMultipleProducts = (category === "Promoção" || category === "Datas") && data.productImages.length > 1;
+  const showMultipleProducts = isMultiImageStyle && data.productImages.length > 1;
 
   if (showMultipleProducts) {
     if (!data.products || data.products.length !== data.productImages.length) {
@@ -162,16 +158,7 @@ export function PostForm({ onSubmit, isLoading, initialValues }: PostFormProps) 
   React.useEffect(() => {
     if (!templateId) return;
     const selectedTemplate = TEMPLATES.find((t) => t.id === templateId);
-    const subcategory = selectedTemplate?.subcategory || "";
-    const category = selectedTemplate?.category || "";
-    const isMultiImageStyle =
-      subcategory === "Promoção" ||
-      subcategory === "Datas Comemorativas" ||
-      subcategory === "Destaque" ||
-      category === "Promoção" ||
-      category === "Datas";
-
-    const max = isMultiImageStyle ? 4 : 1;
+    const max = getMaxImagesForTemplate(selectedTemplate);
 
     if (typeof rawProductImages === "string" && rawProductImages) {
       setValue("productImages", [rawProductImages]);
@@ -183,14 +170,7 @@ export function PostForm({ onSubmit, isLoading, initialValues }: PostFormProps) 
   React.useEffect(() => {
     if (!templateId) return;
     const selectedTemplate = TEMPLATES.find((t) => t.id === templateId);
-    const subcategory = selectedTemplate?.subcategory || "";
-    const category = selectedTemplate?.category || "";
-    const isMultiImageStyle =
-      subcategory === "Promoção" ||
-      subcategory === "Datas Comemorativas" ||
-      subcategory === "Destaque" ||
-      category === "Promoção" ||
-      category === "Datas";
+    const isMultiImageStyle = isMultiImageTemplate(selectedTemplate);
 
     const showMultipleProducts = isMultiImageStyle && productImages.length > 1;
 
@@ -213,16 +193,9 @@ export function PostForm({ onSubmit, isLoading, initialValues }: PostFormProps) 
   }, [templateId, productImages, setValue, getValues]);
 
   const selectedTemplate = TEMPLATES.find((t) => t.id === templateId);
-  const subcategory = selectedTemplate?.subcategory || "";
-  const category = selectedTemplate?.category || "";
-  const isMultiImageStyle =
-    subcategory === "Promoção" ||
-    subcategory === "Datas Comemorativas" ||
-    subcategory === "Destaque" ||
-    category === "Promoção" ||
-    category === "Datas";
+  const isMultiImageStyle = isMultiImageTemplate(selectedTemplate);
 
-  const maxImages = isMultiImageStyle ? 4 : 1;
+  const maxImages = getMaxImagesForTemplate(selectedTemplate);
   const showMultipleProducts = isMultiImageStyle && productImages.length > 1;
 
   return (
