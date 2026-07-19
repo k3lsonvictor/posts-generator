@@ -1,12 +1,10 @@
 "use client";
 
-import React, { useState } from "react";
-import { Download, RotateCcw, Edit, Eye, EyeOff, Clipboard, Check } from "lucide-react";
+import React from "react";
+import { Download, RotateCcw, Edit } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
-
-
 
 interface ImagePreviewProps {
   imageUrl?: string;
@@ -27,8 +25,6 @@ export function ImagePreview({
   dimension = "1:1",
   productName,
 }: ImagePreviewProps) {
-  const [showPrompt, setShowPrompt] = useState(false);
-  const [copied, setCopied] = useState(false);
 
   const handleDownload = async () => {
     if (!imageUrl) return;
@@ -141,36 +137,6 @@ export function ImagePreview({
           Alterar Dados
         </Button>
       </div>
-
-      {revisedPrompt && (
-        <div className="border rounded-xl p-3 bg-muted/40 space-y-2">
-          <div className="flex items-center justify-between">
-            <button
-              onClick={() => setShowPrompt(!showPrompt)}
-              className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
-            >
-              {showPrompt ? <EyeOff className="size-3.5" /> : <Eye className="size-3.5" />}
-              {showPrompt ? "Ocultar Prompt da Imagem" : "Visualizar Prompt da Imagem"}
-            </button>
-            
-            {showPrompt && (
-              <button
-                onClick={copyToClipboard}
-                className="text-muted-foreground hover:text-foreground transition-colors p-1 rounded hover:bg-muted cursor-pointer"
-                title="Copiar prompt"
-              >
-                {copied ? <Check className="size-3.5 text-emerald-600" /> : <Clipboard className="size-3.5" />}
-              </button>
-            )}
-          </div>
-
-          {showPrompt && (
-            <p className="text-xs text-muted-foreground font-mono leading-relaxed bg-background p-2.5 rounded border max-h-40 overflow-y-auto whitespace-pre-wrap">
-              {revisedPrompt}
-            </p>
-          )}
-        </div>
-      )}
     </div>
   );
 }
