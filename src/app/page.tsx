@@ -445,6 +445,43 @@ export default function Home() {
     }
   };
 
+  const handleRemoveBg = async (data: RemoveBgFormValues) => {
+    setIsGenerating(true);
+    setResult(undefined);
+    setRawImageUrl("");
+
+    if (typeof window !== "undefined" && window.innerWidth < 768) {
+      const previewElement = document.getElementById("preview-section");
+      if (previewElement) {
+        previewElement.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }
+
+    try {
+      const response = await removeBackgroundAction({
+        productImage: data.productImage,
+      });
+
+      if (response.success && response.data) {
+        setResult(response.data);
+
+        if (response.updatedCredits !== undefined) {
+          setUserCredits(response.updatedCredits);
+        }
+
+        playSuccessSound();
+        toast.success("Fundo removido com sucesso!");
+      } else {
+        toast.error(response.error || "Falha ao remover o fundo da imagem.");
+      }
+    } catch (error) {
+      console.error(error);
+      toast.error("Ocorreu um erro ao processar a remoção do fundo.");
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
   const handleGenerateAgain = () => {
     if (activeTab === "create") {
       if (savedFormValues) {

@@ -12,13 +12,13 @@ export interface Template {
 export interface ProductInfo {
   name: string;
   price: string;
-  description: string;
+  description?: string;
 }
 
 export interface PostGenerationData {
   productImages: string; // JSON string of array of base64 strings of the uploaded product photos
   productName: string;
-  description: string;
+  description?: string;
   price: string;
   primaryColor: string;
   secondaryColor: string;

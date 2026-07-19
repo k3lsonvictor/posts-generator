@@ -59,14 +59,6 @@ export function ImagePreview({
     toast.success("Download iniciado com sucesso!");
   };
 
-  const copyToClipboard = () => {
-    if (!revisedPrompt) return;
-    navigator.clipboard.writeText(revisedPrompt);
-    setCopied(true);
-    toast.success("Prompt copiado para a área de transferência!");
-    setTimeout(() => setCopied(false), 2000);
-  };
-
   if (!imageUrl && !isGenerating) {
     return (
       <div className="h-full min-h-[350px] flex flex-col items-center justify-center border-2 border-dashed border-muted rounded-2xl bg-card p-6 text-center space-y-3">
