@@ -162,13 +162,16 @@ export function PostForm({ onSubmit, isLoading, initialValues }: PostFormProps) 
   React.useEffect(() => {
     if (!templateId) return;
     const selectedTemplate = TEMPLATES.find((t) => t.id === templateId);
-    const category = selectedTemplate?.category || "Produto";
-    let max = 1;
-    if (category === "Promoção") {
-      max = 6;
-    } else if (category === "Datas") {
-      max = 3;
-    }
+    const subcategory = selectedTemplate?.subcategory || "";
+    const category = selectedTemplate?.category || "";
+    const isMultiImageStyle =
+      subcategory === "Promoção" ||
+      subcategory === "Datas Comemorativas" ||
+      subcategory === "Destaque" ||
+      category === "Promoção" ||
+      category === "Datas";
+
+    const max = isMultiImageStyle ? 4 : 1;
 
     if (typeof rawProductImages === "string" && rawProductImages) {
       setValue("productImages", [rawProductImages]);
@@ -180,9 +183,16 @@ export function PostForm({ onSubmit, isLoading, initialValues }: PostFormProps) 
   React.useEffect(() => {
     if (!templateId) return;
     const selectedTemplate = TEMPLATES.find((t) => t.id === templateId);
-    const category = selectedTemplate?.category || "Produto";
+    const subcategory = selectedTemplate?.subcategory || "";
+    const category = selectedTemplate?.category || "";
+    const isMultiImageStyle =
+      subcategory === "Promoção" ||
+      subcategory === "Datas Comemorativas" ||
+      subcategory === "Destaque" ||
+      category === "Promoção" ||
+      category === "Datas";
 
-    const showMultipleProducts = (category === "Promoção" || category === "Datas") && productImages.length > 1;
+    const showMultipleProducts = isMultiImageStyle && productImages.length > 1;
 
     if (showMultipleProducts) {
       const currentProducts = getValues("products") || [];
@@ -203,15 +213,17 @@ export function PostForm({ onSubmit, isLoading, initialValues }: PostFormProps) 
   }, [templateId, productImages, setValue, getValues]);
 
   const selectedTemplate = TEMPLATES.find((t) => t.id === templateId);
-  const category = selectedTemplate?.category || "Produto";
-  let maxImages = 1;
-  if (category === "Promoção") {
-    maxImages = 6;
-  } else if (category === "Datas") {
-    maxImages = 3;
-  }
+  const subcategory = selectedTemplate?.subcategory || "";
+  const category = selectedTemplate?.category || "";
+  const isMultiImageStyle =
+    subcategory === "Promoção" ||
+    subcategory === "Datas Comemorativas" ||
+    subcategory === "Destaque" ||
+    category === "Promoção" ||
+    category === "Datas";
 
-  const showMultipleProducts = (category === "Promoção" || category === "Datas") && productImages.length > 1;
+  const maxImages = isMultiImageStyle ? 4 : 1;
+  const showMultipleProducts = isMultiImageStyle && productImages.length > 1;
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 pb-20 md:pb-0">
