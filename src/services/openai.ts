@@ -305,3 +305,53 @@ Preservar integralmente:
     throw error;
   }
 }
+
+/**
+ * Service orchestration function to remove the background of a product image while keeping the product 100% identical.
+ */
+export async function removeProductBackground(
+  base64Image: string
+): Promise<GeneratedPostResponse> {
+  try {
+    const startTime = Date.now();
+    const prompt = `Edite esta imagem com um único objetivo: remova completamente o fundo da fotografia e substitua por um fundo estúdio branco neutro, limpo e uniforme (fundo fotográfico studio isolado).
+
+REGRAS RÍGIDAS DE PRESERVAÇÃO INTEGRAL DO PRODUTO:
+- O produto principal deve permanecer 100% EXATAMENTE IGUAL ao original em todos os seus detalhes.
+- NUNCA altere, substitua, modifique, corte ou deforme o produto, sua embalagem, formato, logotipo, marcas, rótulos, texto, cores reais, textura, iluminação original ou proporções.
+- Preserve fielmente o enquadramento, perspectiva e aparência original do produto.
+- Remova exclusivamente o cenário de fundo, sombras indesejadas do ambiente antigo, pessoas, paredes, objetos secundários ou superfícies.
+- O resultado final deve ser apenas o produto perfeitamente recortado e isolado em destaque absoluto sobre o fundo branco studio limpo e profissional.`;
+
+    console.log("Prompt gerado para remoção de fundo:\n", prompt);
+
+    const imageUrl = await editImage(prompt, base64Image);
+
+    const elapsed = (Date.now() - startTime) / 1000;
+    const tokenUsage = {
+      promptCharacters: prompt.length,
+      estimatedPromptTokens: Math.ceil(prompt.length / 4),
+      imagesCount: 1,
+      estimatedCostUsd: 0.04,
+      elapsedTimeSeconds: Number(elapsed.toFixed(2)),
+    };
+
+    console.log("=========================================");
+    console.log("📊 LOG DE CONSUMO DE TOKENS (ESTIMADO)");
+    console.log(`- Caracteres do Prompt: ${tokenUsage.promptCharacters}`);
+    console.log(`- Tokens de Prompt Estimados: ${tokenUsage.estimatedPromptTokens} tokens`);
+    console.log(`- Quantidade de Imagens: ${tokenUsage.imagesCount}`);
+    console.log(`- Custo Estimado: $${tokenUsage.estimatedCostUsd} USD`);
+    console.log(`- Tempo de Geração: ${tokenUsage.elapsedTimeSeconds}s`);
+    console.log("=========================================");
+
+    return {
+      imageUrl,
+      revisedPrompt: prompt,
+      tokenUsage,
+    };
+  } catch (error) {
+    console.error("Erro no fluxo removeProductBackground:", error);
+    throw error;
+  }
+}

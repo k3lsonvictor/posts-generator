@@ -1,6 +1,6 @@
 "use server";
 
-import { generatePost, validateApiKey, enhanceProductImage } from "@/services/openai";
+import { generatePost, validateApiKey, enhanceProductImage, removeProductBackground } from "@/services/openai";
 import { PostGenerationData, GeneratedPostResponse } from "@/types";
 import { TEMPLATES } from "@/lib/templates";
 import { createClient } from "@/lib/supabase/server";
@@ -242,6 +242,81 @@ export async function enhanceImageAction(data: {
     return {
       success: false,
       error: error.message || "Ocorreu um erro inesperado ao melhorar a imagem.",
+    };
+  }
+}
+
+export async function removeBackgroundAction(data: {
+  productImage: string;
+}): Promise<ActionResponse<GeneratedPostResponse>> {
+  try {
+    if (!data.productImage) {
+      return { success: false, error: "A imagem do produto é obrigatória." };
+    }
+
+    const isKeyValid = await validateApiKey();
+    if (!isKeyValid) {
+      return {
+        success: false,
+        error: "A chave de API da OpenAI é inválida ou não foi configurada. Por favor, verifique suas variáveis de ambiente no servidor.",
+      };
+    }
+
+    // Fetch user and check credits
+    const supabase = await createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+
+    let userCredits = 30;
+    let isPlanActive = false;
+    if (user) {
+      const { data: profile } = await supabase
+        .from("profiles")
+        .select("*")
+        .eq("id", user.id)
+        .single();
+      
+      if (profile) {
+        userCredits = profile.credits !== undefined && profile.credits !== null ? profile.credits : 30;
+        isPlanActive = profile.plan_active !== undefined && profile.plan_active !== null ? profile.plan_active : false;
+      }
+    }
+
+    // Check if plan is active
+    if (user && !isPlanActive) {
+      return {
+        success: false,
+        error: "Seu plano está inativo. Ative seu plano para continuar removendo o fundo de imagens.",
+      };
+    }
+
+    if (userCredits <= 0) {
+      return {
+        success: false,
+        error: "Você não possui créditos suficientes para remover o fundo de imagens. Saldo atual: 0 créditos.",
+      };
+    }
+
+    const result = await removeProductBackground(data.productImage);
+
+    // Deduct credits and update DB
+    const finalCredits = userCredits - 1;
+    if (user) {
+      await supabase
+        .from("profiles")
+        .update({ credits: finalCredits })
+        .eq("id", user.id);
+    }
+
+    return {
+      success: true,
+      data: result,
+      updatedCredits: finalCredits,
+    };
+  } catch (error: any) {
+    console.error("Erro na Server Action removeBackgroundAction:", error);
+    return {
+      success: false,
+      error: error.message || "Ocorreu um erro inesperado ao remover o fundo da imagem.",
     };
   }
 }

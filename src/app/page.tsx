@@ -5,10 +5,10 @@ import { useRouter } from "next/navigation";
 import { Sparkles, HelpCircle, LogOut, User as UserIcon } from "lucide-react";
 import { toast } from "sonner";
 
-import { PostForm, PostFormValues, EnhanceImageForm, EnhanceImageFormValues } from "@/components/PostForm";
+import { PostForm, PostFormValues, EnhanceImageForm, EnhanceImageFormValues, RemoveBgForm, RemoveBgFormValues } from "@/components/PostForm";
 import { ImagePreview } from "@/components/ImagePreview";
 import { LoadingOverlay } from "@/components/LoadingOverlay";
-import { generatePostAction, enhanceImageAction } from "@/app/actions/generate";
+import { generatePostAction, enhanceImageAction, removeBackgroundAction } from "@/app/actions/generate";
 import { GeneratedPostResponse } from "@/types";
 import { createClient } from "@/lib/supabase/client";
 import { User } from "@supabase/supabase-js";
@@ -206,7 +206,7 @@ async function combineImagesIntoGrid(images: string[], dimension: "1:1" | "3:4" 
 }
 
 export default function Home() {
-  const [activeTab, setActiveTab] = useState<"create" | "enhance">("create");
+  const [activeTab, setActiveTab] = useState<"create" | "enhance" | "bg-remove">("create");
   const [isGenerating, setIsGenerating] = useState(false);
   const [result, setResult] = useState<GeneratedPostResponse | undefined>(undefined);
   const [savedFormValues, setSavedFormValues] = useState<Partial<PostFormValues> | undefined>(undefined);
@@ -554,14 +554,14 @@ export default function Home() {
               </div>
 
               {/* Tabs Selector */}
-              <div className="grid grid-cols-2 p-1 bg-muted/20 border rounded-xl">
+              <div className="grid grid-cols-3 p-1 bg-muted/20 border rounded-xl gap-1">
                 <button
                   type="button"
                   onClick={() => {
                     setActiveTab("create");
                     setResult(undefined);
                   }}
-                  className={`py-2 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer ${activeTab === "create"
+                  className={`py-2 px-2.5 rounded-lg text-xs font-bold transition-all cursor-pointer truncate ${activeTab === "create"
                       ? "bg-background text-foreground shadow-sm"
                       : "text-muted-foreground hover:text-foreground"
                     }`}
@@ -574,12 +574,25 @@ export default function Home() {
                     setActiveTab("enhance");
                     setResult(undefined);
                   }}
-                  className={`py-2 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer ${activeTab === "enhance"
+                  className={`py-2 px-2.5 rounded-lg text-xs font-bold transition-all cursor-pointer truncate ${activeTab === "enhance"
                       ? "bg-background text-foreground shadow-sm"
                       : "text-muted-foreground hover:text-foreground"
                     }`}
                 >
                   Melhorar Imagem
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveTab("bg-remove");
+                    setResult(undefined);
+                  }}
+                  className={`py-2 px-2.5 rounded-lg text-xs font-bold transition-all cursor-pointer truncate ${activeTab === "bg-remove"
+                      ? "bg-background text-foreground shadow-sm"
+                      : "text-muted-foreground hover:text-foreground"
+                    }`}
+                >
+                  Remover Fundo
                 </button>
               </div>
             </div>
@@ -590,11 +603,16 @@ export default function Home() {
                 isLoading={isGenerating}
                 initialValues={savedFormValues}
               />
-            ) : (
+            ) : activeTab === "enhance" ? (
               <EnhanceImageForm
                 onSubmit={handleEnhance}
                 isLoading={isGenerating}
                 initialValues={savedEnhanceValues}
+              />
+            ) : (
+              <RemoveBgForm
+                onSubmit={handleRemoveBg}
+                isLoading={isGenerating}
               />
             )}
           </div>
@@ -616,7 +634,9 @@ export default function Home() {
                         : savedFormValues?.dimension === "9:16"
                           ? "1080 x 1920 (Stories 9:16)"
                           : "1080 x 1080 (Feed 1:1)"
-                      : "1080 x 1080 (Melhorada)"}
+                      : activeTab === "enhance"
+                        ? "1080 x 1080 (Melhorada)"
+                        : "1080 x 1080 (Sem Fundo)"}
                   </span>
                 </div>
               </div>
@@ -636,7 +656,9 @@ export default function Home() {
                   productName={
                     activeTab === "create"
                       ? (savedFormValues?.productName || (savedFormValues?.products && savedFormValues.products[0]?.name) || "")
-                      : "imagem-melhorada"
+                      : activeTab === "enhance"
+                        ? "imagem-melhorada"
+                        : "imagem-sem-fundo"
                   }
                 />
               </div>
