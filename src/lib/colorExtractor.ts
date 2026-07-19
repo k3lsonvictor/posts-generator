@@ -2,10 +2,18 @@ export function extractColorsFromImage(imageSrc: string): Promise<{ primary: str
   return new Promise((resolve) => {
     const img = new Image();
     img.crossOrigin = "anonymous";
+
+    const cleanup = () => {
+      img.onload = null;
+      img.onerror = null;
+      img.src = "";
+    };
+
     img.onload = () => {
       const canvas = document.createElement("canvas");
       const ctx = canvas.getContext("2d");
       if (!ctx) {
+        cleanup();
         resolve({ primary: "#4f46e5", secondary: "#f59e0b" });
         return;
       }
@@ -21,6 +29,9 @@ export function extractColorsFromImage(imageSrc: string): Promise<{ primary: str
         imageData = ctx.getImageData(0, 0, width, height).data;
       } catch (e) {
         console.error("Erro ao ler dados da imagem no canvas:", e);
+        canvas.width = 0;
+        canvas.height = 0;
+        cleanup();
         resolve({ primary: "#4f46e5", secondary: "#f59e0b" });
         return;
       }
@@ -58,6 +69,10 @@ export function extractColorsFromImage(imageSrc: string): Promise<{ primary: str
       const toHex = (r: number, g: number, b: number) =>
         "#" + [r, g, b].map((x) => Math.min(255, Math.max(0, x)).toString(16).padStart(2, "0")).join("");
 
+      canvas.width = 0;
+      canvas.height = 0;
+      cleanup();
+
       if (sortedColors.length === 0) {
         resolve({ primary: "#4f46e5", secondary: "#f59e0b" });
         return;
@@ -80,6 +95,7 @@ export function extractColorsFromImage(imageSrc: string): Promise<{ primary: str
     };
 
     img.onerror = () => {
+      cleanup();
       resolve({ primary: "#4f46e5", secondary: "#f59e0b" });
     };
 

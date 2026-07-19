@@ -1,3 +1,5 @@
+"use client";
+
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Sparkles, Upload, Phone, Mail, Loader2, ArrowRight, Camera, Palette } from "lucide-react";
@@ -61,12 +63,23 @@ export default function OnboardingPage() {
     }
   };
 
+  useEffect(() => {
+    return () => {
+      if (logoPreview && logoPreview.startsWith("blob:")) {
+        URL.revokeObjectURL(logoPreview);
+      }
+    };
+  }, [logoPreview]);
+
   const handleLogoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
       if (file.size > 2 * 1024 * 1024) {
         toast.error("A imagem do logotipo deve ter no máximo 2MB.");
         return;
+      }
+      if (logoPreview && logoPreview.startsWith("blob:")) {
+        URL.revokeObjectURL(logoPreview);
       }
       setLogoFile(file);
       const objectUrl = URL.createObjectURL(file);

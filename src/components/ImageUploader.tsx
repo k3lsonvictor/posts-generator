@@ -56,8 +56,10 @@ export function ImageUploader({ value, onChange, maxImages }: ImageUploaderProps
     targetsToLoad.forEach((file) => {
       const reader = new FileReader();
       reader.onload = (e) => {
-        if (e.target?.result && typeof e.target.result === "string") {
-          newImages.push(e.target.result);
+        const result = e.target?.result;
+        reader.onload = null;
+        if (result && typeof result === "string") {
+          newImages.push(result);
           loadedCount++;
           if (loadedCount === targetsToLoad.length) {
             onChange(newImages);

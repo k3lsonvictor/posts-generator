@@ -37,19 +37,36 @@ async function overlayLogoOnPost(
 
   return new Promise((resolve) => {
     const postImg = new window.Image();
+    const logoImg = new window.Image();
+    let canvas: HTMLCanvasElement | null = null;
+
+    const cleanup = () => {
+      postImg.onload = null;
+      postImg.onerror = null;
+      postImg.src = "";
+      logoImg.onload = null;
+      logoImg.onerror = null;
+      logoImg.src = "";
+      if (canvas) {
+        canvas.width = 0;
+        canvas.height = 0;
+        canvas = null;
+      }
+    };
+
     postImg.crossOrigin = "anonymous";
     postImg.onload = () => {
       console.log("[overlayLogoOnPost] Imagem do post carregada com sucesso.");
-      const logoImg = new window.Image();
       logoImg.crossOrigin = "anonymous";
       logoImg.onload = () => {
         console.log("[overlayLogoOnPost] Logo carregada com sucesso. Iniciando desenho no canvas.");
-        const canvas = document.createElement("canvas");
+        canvas = document.createElement("canvas");
         canvas.width = 1024;
         canvas.height = 1024;
         const ctx = canvas.getContext("2d");
         if (!ctx) {
           console.error("[overlayLogoOnPost] Falha ao obter contexto 2D do canvas.");
+          cleanup();
           resolve(postImageUrl);
           return;
         }
@@ -100,10 +117,13 @@ async function overlayLogoOnPost(
 
         console.log(`[overlayLogoOnPost] Desenhando logo em x=${x}, y=${y}. Tamanho da logo=${logoWidth}x${logoHeight}`);
         ctx.drawImage(logoImg, x, y, logoWidth, logoHeight);
-        resolve(canvas.toDataURL("image/png"));
+        const resultUrl = canvas.toDataURL("image/png");
+        cleanup();
+        resolve(resultUrl);
       };
       logoImg.onerror = (e) => {
         console.error(`[overlayLogoOnPost] Erro ao carregar a logo para sobreposição (URL: ${correctedLogoUrl}):`, e);
+        cleanup();
         resolve(postImageUrl);
       };
       if (correctedLogoUrl.startsWith("http")) {
@@ -114,6 +134,7 @@ async function overlayLogoOnPost(
     };
     postImg.onerror = (e) => {
       console.error(`[overlayLogoOnPost] Erro ao carregar a imagem do post para sobreposição (URL: ${postImageUrl}):`, e);
+      cleanup();
       resolve(postImageUrl);
     };
     if (postImageUrl.startsWith("http")) {
@@ -128,11 +149,31 @@ async function combineImagesIntoGrid(images: string[], dimension: "1:1" | "3:4" 
   if (images.length === 0) return "";
 
   return new Promise((resolve) => {
-    const canvas = document.createElement("canvas");
+    let canvas: HTMLCanvasElement | null = document.createElement("canvas");
     canvas.width = 1024;
     canvas.height = 1024;
     const ctx = canvas.getContext("2d");
+
+    const loadedImages: HTMLImageElement[] = [];
+    let loadedCount = 0;
+
+    const cleanup = () => {
+      loadedImages.forEach((img) => {
+        if (img) {
+          img.onload = null;
+          img.onerror = null;
+          img.src = "";
+        }
+      });
+      if (canvas) {
+        canvas.width = 0;
+        canvas.height = 0;
+        canvas = null;
+      }
+    };
+
     if (!ctx) {
+      cleanup();
       resolve(images[0] || "");
       return;
     }
@@ -155,13 +196,10 @@ async function combineImagesIntoGrid(images: string[], dimension: "1:1" | "3:4" 
       boxX = 224; // (1024 - 576) / 2
     }
 
-    const loadedImages: HTMLImageElement[] = [];
-    let loadedCount = 0;
-
     images.forEach((src, index) => {
       const img = new window.Image();
+      loadedImages[index] = img;
       img.onload = () => {
-        loadedImages[index] = img;
         loadedCount++;
         if (loadedCount === images.length) {
           const count = images.length;
@@ -196,16 +234,20 @@ async function combineImagesIntoGrid(images: string[], dimension: "1:1" | "3:4" 
             const drawX = x + (cellWidth - drawWidth) / 2;
             const drawY = y + (cellHeight - drawHeight) / 2;
 
-            ctx.drawImage(curImg, drawX, drawY, drawWidth, drawHeight);
+            if (ctx) ctx.drawImage(curImg, drawX, drawY, drawWidth, drawHeight);
           }
 
-          resolve(canvas.toDataURL("image/png"));
+          const resultUrl = canvas ? canvas.toDataURL("image/png") : "";
+          cleanup();
+          resolve(resultUrl);
         }
       };
       img.onerror = () => {
         loadedCount++;
         if (loadedCount === images.length) {
-          resolve(images[0] || "");
+          const fallback = images[0] || "";
+          cleanup();
+          resolve(fallback);
         }
       };
       img.src = src;
@@ -443,13 +485,13 @@ export default function Home() {
     }
   }, [isGenerating]);
 
-  // Effect to dynamically redraw the logo when raw image or settings change
+  // Effect to dynamically redraw the logo when raw image or settings change (debounced for smooth slider adjustments)
   useEffect(() => {
     if (!rawImageUrl) return;
 
     let active = true;
 
-    const updateImage = async () => {
+    const timer = setTimeout(async () => {
       let finalImageUrl = rawImageUrl;
       const currentDimension = savedFormValues?.dimension || "1:1";
 
@@ -472,12 +514,11 @@ export default function Home() {
       if (active) {
         setResult((prev) => prev ? { ...prev, imageUrl: finalImageUrl } : undefined);
       }
-    };
-
-    updateImage();
+    }, 120);
 
     return () => {
       active = false;
+      clearTimeout(timer);
     };
   }, [rawImageUrl, showLogo, logoPosition, logoScale, logoOffsetX, logoOffsetY, userLogoUrl, savedFormValues?.dimension]);
 

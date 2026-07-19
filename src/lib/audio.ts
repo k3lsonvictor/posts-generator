@@ -1,3 +1,18 @@
+let sharedAudioCtx: AudioContext | null = null;
+
+function getAudioContext(): AudioContext | null {
+  if (typeof window === "undefined") return null;
+  const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
+  if (!AudioContextClass) return null;
+  if (!sharedAudioCtx || sharedAudioCtx.state === "closed") {
+    sharedAudioCtx = new AudioContextClass();
+  }
+  if (sharedAudioCtx.state === "suspended") {
+    sharedAudioCtx.resume();
+  }
+  return sharedAudioCtx;
+}
+
 /**
  * Toca um som de notificação agradável ("chime" de sucesso) usando a Web Audio API.
  * Não depende de arquivos externos, funcionando 100% offline e de forma leve.
@@ -6,10 +21,8 @@ export function playSuccessSound() {
   if (typeof window === "undefined") return;
 
   try {
-    const AudioContext = window.AudioContext || (window as any).webkitAudioContext;
-    if (!AudioContext) return;
-
-    const ctx = new AudioContext();
+    const ctx = getAudioContext();
+    if (!ctx) return;
 
     // Primeira nota (G5 - 783.99 Hz)
     const osc1 = ctx.createOscillator();
@@ -45,6 +58,18 @@ export function playSuccessSound() {
 
     osc2.start(ctx.currentTime + 0.08);
     osc2.stop(ctx.currentTime + 0.5);
+
+    // Desconecta os nós após o término do som para liberar memória
+    setTimeout(() => {
+      try {
+        osc1.disconnect();
+        gain1.disconnect();
+        osc2.disconnect();
+        gain2.disconnect();
+      } catch (e) {
+        // Ignora caso já estejam desconectados
+      }
+    }, 600);
 
   } catch (error) {
     console.warn("Falha ao reproduzir o som de notificação (Web Audio API):", error);

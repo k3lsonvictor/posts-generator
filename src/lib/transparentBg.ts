@@ -9,12 +9,22 @@ export async function makeBackgroundTransparent(imageUrl: string): Promise<strin
 
     const img = new Image();
     img.crossOrigin = "anonymous";
+
+    const cleanup = () => {
+      img.onload = null;
+      img.onerror = null;
+      img.src = "";
+    };
+
     img.onload = () => {
       const canvas = document.createElement("canvas");
       canvas.width = img.width;
       canvas.height = img.height;
       const ctx = canvas.getContext("2d");
-      if (!ctx) return resolve(imageUrl);
+      if (!ctx) {
+        cleanup();
+        return resolve(imageUrl);
+      }
 
       ctx.drawImage(img, 0, 0);
       const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
@@ -68,10 +78,17 @@ export async function makeBackgroundTransparent(imageUrl: string): Promise<strin
       }
 
       ctx.putImageData(imageData, 0, 0);
-      resolve(canvas.toDataURL("image/png"));
+      const resultDataUrl = canvas.toDataURL("image/png");
+      canvas.width = 0;
+      canvas.height = 0;
+      cleanup();
+      resolve(resultDataUrl);
     };
 
-    img.onerror = () => resolve(imageUrl);
+    img.onerror = () => {
+      cleanup();
+      resolve(imageUrl);
+    };
     img.src = imageUrl;
   });
 }
