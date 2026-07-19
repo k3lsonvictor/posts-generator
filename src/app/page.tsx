@@ -2,13 +2,14 @@
 
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { Sparkles, HelpCircle, LogOut, User as UserIcon, Upload, Image as ImageIcon, RefreshCw, Trash2 } from "lucide-react";
+import { Sparkles, HelpCircle, LogOut, User as UserIcon, Upload, Image as ImageIcon, RefreshCw, Trash2, Check, AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
 
 import { PostForm, PostFormValues, EnhanceImageForm, EnhanceImageFormValues, RemoveBgForm, RemoveBgFormValues } from "@/components/PostForm";
 import { ImagePreview } from "@/components/ImagePreview";
 import { LoadingOverlay } from "@/components/LoadingOverlay";
 import { generatePostAction, enhanceImageAction, removeBackgroundAction } from "@/app/actions/generate";
+import { deleteUserLogoAction } from "@/app/actions/auth";
 import { GeneratedPostResponse } from "@/types";
 import { createClient } from "@/lib/supabase/client";
 import { User } from "@supabase/supabase-js";
@@ -228,12 +229,56 @@ export default function Home() {
   const [logoScale, setLogoScale] = useState<number>(100);
   const [logoOffsetX, setLogoOffsetX] = useState<number>(0);
   const [logoOffsetY, setLogoOffsetY] = useState<number>(0);
+  const [userLogos, setUserLogos] = useState<string[]>([]);
+  const [logoToDelete, setLogoToDelete] = useState<string | null>(null);
   const [userCredits, setUserCredits] = useState<number | null>(null);
   const [isPlanActive, setIsPlanActive] = useState<boolean | null>(null);
   const [isUploadingLogo, setIsUploadingLogo] = useState<boolean>(false);
   const router = useRouter();
 
   const supabase = createClient();
+
+  const fetchUserLogos = async (userId?: string) => {
+    const targetUserId = userId || user?.id;
+    if (!targetUserId) return;
+
+    try {
+      const { data: files, error } = await supabase.storage
+        .from("logos")
+        .list(`private/${targetUserId}`, {
+          limit: 50,
+          sortBy: { column: "created_at", order: "desc" },
+        });
+
+      if (error) {
+        console.warn("Erro ao listar logos do storage:", error.message);
+        return;
+      }
+
+      if (files && files.length > 0) {
+        const urls: string[] = files
+          .filter((file) => file.name && !file.name.startsWith("."))
+          .map((file) => {
+            const { data: { publicUrl } } = supabase.storage
+              .from("logos")
+              .getPublicUrl(`private/${targetUserId}/${file.name}`);
+            return publicUrl;
+          });
+
+        setUserLogos((prev) => {
+          const combined = Array.from(new Set([...urls, ...prev]));
+          if (userLogoUrl && !combined.includes(userLogoUrl)) {
+            combined.unshift(userLogoUrl);
+          }
+          return combined;
+        });
+      } else if (userLogoUrl) {
+        setUserLogos((prev) => Array.from(new Set([userLogoUrl, ...prev])));
+      }
+    } catch (err) {
+      console.error("Erro ao buscar galeria de logos:", err);
+    }
+  };
 
   const handleLogoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -249,6 +294,7 @@ export default function Home() {
       const localUrl = URL.createObjectURL(file);
       setUserLogoUrl(localUrl);
       setShowLogo(true);
+      setUserLogos((prev) => [localUrl, ...prev.filter((u) => u !== localUrl)]);
 
       if (user) {
         const fileExt = file.name.split(".").pop();
@@ -272,18 +318,75 @@ export default function Home() {
             .from("profiles")
             .update({ logo_url: publicUrl })
             .eq("id", user.id);
+
+          await fetchUserLogos(user.id);
         } else {
           console.warn("Aviso: Upload da logo no Supabase falhou, usando preview local:", uploadError.message);
         }
       }
 
-      toast.success("Logotipo atualizado com sucesso!");
+      toast.success("Novo logotipo salvo com sucesso!");
     } catch (err) {
       console.error("Erro ao fazer upload do logotipo:", err);
       toast.error("Erro ao atualizar logotipo.");
     } finally {
       setIsUploadingLogo(false);
       e.target.value = "";
+    }
+  };
+
+  const handleSelectLogo = async (url: string) => {
+    setUserLogoUrl(url);
+    setShowLogo(true);
+    toast.success("Logotipo selecionado!");
+
+    if (user) {
+      try {
+        await supabase
+          .from("profiles")
+          .update({ logo_url: url })
+          .eq("id", user.id);
+      } catch (err) {
+        console.error("Erro ao atualizar logo padrão do perfil:", err);
+      }
+    }
+  };
+
+  const handleDeleteLogoClick = (urlToDelete: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    setLogoToDelete(urlToDelete);
+  };
+
+  const confirmDeleteLogo = async () => {
+    if (!logoToDelete) return;
+    const url = logoToDelete;
+    setLogoToDelete(null);
+
+    try {
+      setUserLogos((prev) => prev.filter((u) => u !== url));
+
+      if (userLogoUrl === url) {
+        const remaining = userLogos.filter((u) => u !== url);
+        const nextLogo = remaining[0] || "";
+        setUserLogoUrl(nextLogo);
+        if (!nextLogo) setShowLogo(false);
+      }
+
+      const res = await deleteUserLogoAction(url);
+      if (!res.success) {
+        console.error("Erro ao excluir logo:", res.error);
+        toast.error(res.error || "Erro ao excluir logotipo.");
+        return;
+      }
+
+      if (user) {
+        await fetchUserLogos(user.id);
+      }
+
+      toast.success("Logotipo excluído permanentemente!");
+    } catch (err) {
+      console.error("Erro ao excluir logotipo:", err);
+      toast.error("Erro ao excluir logotipo.");
     }
   };
 
@@ -305,9 +408,14 @@ export default function Home() {
           } else if (profile.is_approved !== true) {
             router.push("/pending-approval");
           } else {
-            setUserLogoUrl(profile.logo_url || "");
+            const activeLogo = profile.logo_url || "";
+            setUserLogoUrl(activeLogo);
+            if (activeLogo) {
+              setUserLogos((prev) => (prev.includes(activeLogo) ? prev : [activeLogo, ...prev]));
+            }
             setUserCredits(profile.credits !== undefined && profile.credits !== null ? profile.credits : 30);
             setIsPlanActive(profile.plan_active !== undefined && profile.plan_active !== null ? profile.plan_active : false);
+            fetchUserLogos(user.id);
           }
         } catch (err) {
           console.error("Erro ao verificar onboarding:", err);
@@ -874,6 +982,61 @@ export default function Home() {
                   </div>
                 </div>
 
+                {/* Galeria de Logos Disponíveis */}
+                {userLogos.length > 0 && (
+                  <div className="space-y-2 pt-1">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[11px] font-semibold text-muted-foreground uppercase">
+                        Sua Galeria de Logos ({userLogos.length})
+                      </span>
+                      <span className="text-[10px] text-muted-foreground">
+                        Clique para selecionar
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-4 sm:grid-cols-5 gap-2 max-h-36 overflow-y-auto p-1 border rounded-xl bg-muted/20">
+                      {userLogos.map((url, idx) => {
+                        const isSelected = userLogoUrl === url && showLogo;
+                        return (
+                          <div
+                            key={url + idx}
+                            onClick={() => handleSelectLogo(url)}
+                            className={`group relative aspect-square rounded-xl border bg-stone-900/10 dark:bg-stone-100/10 flex items-center justify-center p-1.5 cursor-pointer transition-all ${
+                              isSelected
+                                ? "border-indigo-600 ring-2 ring-indigo-600/40 bg-indigo-50/30 dark:bg-indigo-950/30 shadow-sm"
+                                : "border-muted/80 hover:border-indigo-400 hover:bg-muted/50"
+                            }`}
+                            title="Selecionar esta logo"
+                          >
+                            <img
+                              src={url}
+                              alt={`Logo ${idx + 1}`}
+                              className="max-h-full max-w-full object-contain"
+                            />
+
+                            {/* Selection Check Badge */}
+                            {isSelected && (
+                              <div className="absolute -top-1 -right-1 size-4 rounded-full bg-indigo-600 text-white flex items-center justify-center shadow">
+                                <Check className="size-2.5 stroke-[3]" />
+                              </div>
+                            )}
+
+                            {/* Delete button on hover */}
+                            <button
+                              type="button"
+                              onClick={(e) => handleDeleteLogoClick(url, e)}
+                              className="absolute top-0.5 right-0.5 p-1 bg-red-600 text-white rounded-md opacity-0 group-hover:opacity-100 transition-opacity hover:bg-red-700 shadow"
+                              title="Excluir logo"
+                            >
+                              <Trash2 className="size-2.5" />
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
                 {showLogo && userLogoUrl && (
                   <div className="space-y-4 pt-1">
                     <div className="space-y-2">
@@ -1024,6 +1187,54 @@ export default function Home() {
           </div>
         </div>
       </main>
+
+      {/* Modal de Confirmação de Exclusão de Logo */}
+      {logoToDelete && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in">
+          <div className="bg-background border border-stone-200 dark:border-stone-800 rounded-2xl p-6 max-w-md w-full shadow-2xl space-y-5 animate-in fade-in zoom-in-95">
+            <div className="flex items-center gap-3">
+              <div className="size-10 rounded-full bg-red-100 dark:bg-red-950/40 text-red-600 dark:text-red-400 flex items-center justify-center shrink-0">
+                <AlertTriangle className="size-5" />
+              </div>
+              <div>
+                <h3 className="text-base font-bold text-foreground">
+                  Excluir Logotipo?
+                </h3>
+                <p className="text-xs text-muted-foreground">
+                  Esta ação é irreversível.
+                </p>
+              </div>
+            </div>
+
+            <div className="p-3 rounded-xl bg-muted/30 border border-muted/50 flex items-center gap-3">
+              <div className="size-12 rounded-lg border bg-stone-900/10 dark:bg-stone-100/10 flex items-center justify-center overflow-hidden shrink-0">
+                <img src={logoToDelete} alt="Logo a ser excluído" className="max-h-full max-w-full object-contain p-1" />
+              </div>
+              <p className="text-xs text-muted-foreground leading-relaxed">
+                Este logotipo será excluído permanentemente do sistema e do armazenamento do seu banco de dados.
+              </p>
+            </div>
+
+            <div className="flex items-center justify-end gap-3 pt-2">
+              <button
+                type="button"
+                onClick={() => setLogoToDelete(null)}
+                className="px-4 py-2 text-xs font-semibold rounded-xl border border-muted bg-background hover:bg-muted cursor-pointer transition-all"
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                onClick={confirmDeleteLogo}
+                className="px-4 py-2 text-xs font-semibold rounded-xl bg-red-600 hover:bg-red-700 text-white cursor-pointer transition-all shadow-sm flex items-center gap-1.5"
+              >
+                <Trash2 className="size-3.5" />
+                <span>Sim, Excluir</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Footer */}
       <footer className="border-t py-6 mt-12 bg-background">
