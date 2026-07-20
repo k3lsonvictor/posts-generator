@@ -25,9 +25,9 @@ import mosaicoPromocional from "@/assets/mosaico-promocional.png";
 import comboLook from "@/assets/combo-look.png";
 import modaEditorial from "@/assets/moda-editorial.png";
 import modaBotanica from "@/assets/moda-botanica.png";
-import hortifruti from "@/assets/hortifruti.png";
-import mosaicoOfertas from "@/assets/mosaico-ofertas.png";
-import ofertaCarnivora from "@/assets/oferta-carnivora.png";
+import hortifruti from "@/assets/hortifruti.jpg";
+import mosaicoOfertas from "@/assets/mosaico-ofertas.jpg";
+import ofertaCarnivora from "@/assets/oferta-carnivora.jpg";
 
 interface TemplateSelectorProps {
   value: string;
