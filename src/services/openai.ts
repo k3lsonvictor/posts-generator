@@ -212,8 +212,13 @@ export async function generatePost(
     console.log(`[generatePost] Categoria do Template: "${template?.category || "Geral"}" -> Qualidade enviada à API: "${quality}"`);
     console.log("Prompt gerado para a edição da imagem:\n", finalPrompt);
 
-    // 2. Generate the image using editImage with the specified quality
-    const imageUrl = await editImage(finalPrompt, images[0], quality);
+    // Base64 de imagem canvas neutra de fallback caso nenhuma foto de produto tenha sido enviada
+    const DEFAULT_CANVAS_BASE64 = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
+    const targetImage = images && images.length > 0 && images[0] ? images[0] : DEFAULT_CANVAS_BASE64;
+
+    // 2. Generate the image strictly using editImage with model "gpt-image-2"
+    console.log(`[generatePost] Gerando imagem do post usando gpt-image-2...`);
+    const imageUrl = await editImage(finalPrompt, targetImage, quality);
 
     const elapsed = (Date.now() - startTime) / 1000;
     const tokenUsage = {

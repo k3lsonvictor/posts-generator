@@ -1,0 +1,58 @@
+import { NextResponse } from "next/server";
+import { generatePost } from "@/services/openai";
+import { TEMPLATES } from "@/lib/templates";
+
+export async function POST(request: Request) {
+  try {
+    const body = await request.json();
+
+    const {
+      templateId,
+      productName,
+      price,
+      description,
+      primaryColor = "#4f46e5",
+      secondaryColor = "#f59e0b",
+      cta,
+      dimension = "1:1",
+      hasHumanModel = false,
+      productImages = "[]",
+    } = body;
+
+    if (!templateId || !productName || !price) {
+      return NextResponse.json(
+        { error: "templateId, productName e price são campos obrigatórios." },
+        { status: 400 }
+      );
+    }
+
+    const template = TEMPLATES.find((t) => t.id === templateId);
+    if (!template) {
+      return NextResponse.json(
+        { error: `Template com ID '${templateId}' não encontrado.` },
+        { status: 404 }
+      );
+    }
+
+    const result = await generatePost({
+      productImages: typeof productImages === "string" ? productImages : JSON.stringify(productImages),
+      productName,
+      price,
+      description,
+      primaryColor,
+      secondaryColor,
+      cta,
+      templateId,
+      hasHumanModel,
+      dimension,
+    });
+
+    return NextResponse.json({ success: true, ...result });
+  } catch (error: any) {
+    console.error("Erro na rota /api/generate-post do gerador-posts-ia:", error);
+    return NextResponse.json(
+      { error: error.message || "Erro ao gerar post no gerador-posts-ia." },
+      { status: 500 }
+    );
+  }
+}

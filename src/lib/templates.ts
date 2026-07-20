@@ -1422,6 +1422,8 @@ O resultado deve lembrar campanhas promocionais modernas de grandes supermercado
     id: "grocery-color-block-spotlight",
     title: "Hortifrúti / Varejo - Color Block e Destaque",
     description: "Design vibrante no estilo color block com sobreposição de painéis geométricos, integração natural do produto sem cortes abruptos e preço em destaque.",
+    category: "Varejo",
+    subcategory: "Destaque",
     previewColor: "bg-blue-600 text-yellow-300",
     basePrompt: `
 Crie um post/story profissional e vibrante para varejo de supermercado, hortifrúti, quitanda ou feira de ofertas, utilizando a técnica de 'Color Blocking' (blocos de cores sólidas e contrastantes).
