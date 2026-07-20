@@ -573,6 +573,7 @@ export default function Home() {
         secondaryColor: data.secondaryColor,
         cta: data.cta,
         templateId: data.templateId,
+        campaignTitle: data.campaignTitle,
         hasHumanModel: data.hasHumanModel,
         humanModelGender: data.humanModelGender,
         products: data.products,

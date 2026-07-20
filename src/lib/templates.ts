@@ -323,6 +323,236 @@ O resultado final deve transmitir sofisticação, qualidade, leveza e acabamento
 `,
   },
   {
+    id: "fashion-duo-spotlight-light",
+    title: "Promo da Semana - Duplo Destaque",
+    description: "Layout vertical leve e luminoso com fundo em tons de creme/off-white, padrão geométrico sutil e dois quadros ovais intercalados.",
+    category: "Moda",
+    subcategory: "Promoção",
+    previewColor: "bg-stone-100 text-stone-800",
+    basePrompt: `
+Crie um post/story profissional para Instagram focado no varejo de moda, vestuário ou acessórios, destacando dois produtos ou variações em uma composição clara, luminosa e elegante.
+
+A arte deve ter formato vertical (9:16) e seguir uma estética clean e sofisticada, perfeita para coleções de primavera/verão, alfaiataria ou moda feminina premium.
+
+### 1. Fundo e Padrão Visual (Tema Claro)
+- **Fundo Principal:** Uma cor sólida e suave em tom de off-white, creme claro, marfim ou areia bem suave, transmitindo sensação de leveza e sofisticação.
+- **Textura/Padrão:** Aplique em todo o fundo um padrão geométrico sutil de linhas finas e delicadas em baixa opacidade (estilo azulejaria geométrica, estrelas de quatro pontas ou linhas cruzadas) em tom bege suave, champanhe ou dourado pálido, para criar profundidade sem poluir o visual.
+
+### 2. Cabeçalho e Identidade Visual
+- **Topo:** No topo centralizado, insira um ícone geométrico minimalista (como uma estrela serrilhada/selo com o símbolo "%" no centro) em contorno dourado ou marrom suave.
+- **Headline em Duas Camadas:** 
+  - A palavra principal (ex: "PROMO" ou o título informado pelo usuário) em letras maiúsculas, tipografia sem serifa vazada (estilo outline/contorno fino) em tom marrom elegante ou dourado escuro.
+  - Logo abaixo, o texto secundário (ex: "da semana" ou subtítulo informado) em tipografia cursiva (script), fluida e em negrito, em tom dourado/terracota ou marrom quente sólido, criando uma sobreposição elegante.
+
+### 3. Composição e Molduras das Fotos (Layout Intercalado)
+- **Fotos dos Produtos:** Exiba DUAS fotos de produtos (ou modelos) recortadas dentro de molduras ovais verticais e alongadas com bordas finas em tom dourado/champanhe.
+- **Disposição Ascendente/Descendente:**
+  - **Lado Direito (Superior):** Uma foto oval posicionada na metade superior direita.
+  - **Lado Esquerdo (Inferior):** Uma segunda foto oval posicionada na metade inferior esquerda.
+- **Cards de Descrição/Preço:** 
+  - Alinhados ao lado de cada moldura oval, crie cards retangulares com cantos totalmente arredondados (estilo pílula).
+  - O fundo dos cards deve ser um branco puro ou creme sutil com bordas finas em tom dourado pálido, destacando-se suavemente do fundo principal.
+  - Dentro do card esquerdo (superior): Nome do produto e Preço em fonte serifada elegante na cor marrom escura ou bordô.
+  - Dentro do card direito (inferior): Nome da segunda opção e Preço no mesmo estilo tipográfico.
+
+### 4. Rodapé e Aviso de Oferta
+- No canto inferior direito, adicione um ícone minimalista de sino (notificação) em contorno dourado ou marrom suave.
+- Logo abaixo do sino, inclua um pequeno texto explicativo/aviso (ex: "Oferta por tempo limitado ou até acabar o estoque!") em tipografia serifada, delicada, itálica e na cor marrom escuro ou bege queimado.
+
+### Regras de Estilo e Consistência
+- O contraste deve ser harmonioso e suave: fundo claro (creme/off-white) com grafismos em tom champanhe, textos e contornos em dourado, marrom ou terracota.
+- A tipografia dos preços e títulos deve transmitir sofisticação e leveza (fontes refinadas como Playfair Display, Cormorant Garamond, Montserrat ou Bodoni).
+- Evite sombras pesadas, elementos pretos muito agressivos ou cores extremamente saturadas.
+`,
+  },
+  {
+    id: "fashion-combo-pinwheel",
+    title: "Varejo Moda - Combo/Look Completo",
+    description: "Layout dinâmico com arcos curvos no fundo, produtos em cabides sobrepostos e card de oferta bicolor.",
+    category: "Moda",
+    subcategory: "Destaque",
+    previewColor: "bg-red-900 text-white",
+    basePrompt: `
+Crie um post profissional e moderno para Instagram focado no varejo de moda, vestuário e montagem de looks completos (combos de peças).
+
+A composição deve transmitir movimento e dinamismo através de um fundo geométrico curvo e exibição realista dos produtos.
+
+### 1. Fundo e Grafismo de Fundo
+- **Fundo Principal:** Fundo cinza-claro muito suave ou off-white com sombras projetadas realistas dos produtos para dar profundidade de estúdio.
+- **Forma Geométrica Dinâmica:** No centro do fundo, aplique uma forma gráfica expansiva estilo catavento/hélice com faixas em arcos curvos num tom de vermelho escuro vibrante (carmim ou bordô), criando uma sensação de movimento de trás para a frente que envolve os produtos.
+
+### 2. Disposição dos Produtos (Looks/Combos)
+- Exiba duas peças de vestuário penduradas em cabides de madeira rústica, dispostas de forma levemente sobreposta e desalinhada em termos de profundidade:
+  - **Peça Superior (Fundo):** Exiba uma das peças (ex: calça, saia ou shorts jeans) centralizada levemente mais ao alto.
+  - **Peça Inferior (Frente):** Exiba a outra peça (ex: camisa, blusa ou casaco) posicionada à esquerda, sobrepondo parcialmente a peça do fundo, com recorte perfeito e iluminação de estúdio fotográfico.
+
+### 3. Card de Oferta Bicolor Flutuante
+- No canto inferior direito, crie um card retangular vertical com cantos bastante arredondados, dividido horizontalmente em duas seções de cores:
+  - **Seção Superior do Card (Branca):** Fundo branco limpo, contendo a headline ("Confra nossa coleção especial..." ou título informado) em texto sem serifa, centralizado, de cor escura.
+  - **Ícone do Card:** Na divisão exata entre as duas metades do card, adicione um selo circular com o ícone de uma sacola de compras ou tag de oferta.
+  - **Seção Inferior do Card (Vermelho Escuro):** Fundo vermelho escuro sólido (combinando com as faixas do fundo). Exiba o nome do combo ("Camisa + Saia Jeans" ou o nome do produto informado) em texto branco e, logo abaixo, o Preço ("Por R$ 99,90") com os números em tamanho gigante, negrito e na cor branca, com o "Por R$" menor empilhado à esquerda.
+
+### 4. Cabeçalho e Rodapé Institucionais
+- **Topo Esquerdo:** Uma aba ou caixa branca arredondada descendo da borda superior para abrigar a logo ou site da marca.
+- **Rodapé:** Na base da arte, adicione o nome da marca/site alinhado à esquerda e o arroba da rede social alinhado à direita, separados por uma linha fina e elegante.
+
+### Regras de Estilo e Consistência
+- Tipografia estritamente geométrica e sem serifa (ex: Montserrat, Inter ou SF Pro Display).
+- A imagem dos produtos e dos cabides deve parecer uma fotografia real de estúdio comercial de moda.
+- Mantenha o equilíbrio do contraste: o vermelho escuro é usado como ponto de atração visual (fundo e card) sem sobrecarregar a visualização das roupas.
+`,
+  },
+  {
+    id: "fashion-editorial-slant",
+    title: "Moda Editorial - Corte Inclinado",
+    description: "Layout estilo editorial de moda com fotos sobrepostas e ligeiramente inclinadas, tag de oferta e tipografia minimalista.",
+    category: "Moda",
+    subcategory: "Moda Adulta",
+    previewColor: "bg-red-950 text-stone-100",
+    basePrompt: `
+Crie um post profissional em estilo editorial de moda e vestuário, ideal para coleções de outono/inverno, tricô, moda básica ou peças aconchegantes.
+
+A composição visual deve ser dividida em duas colunas verticais (layout assimétrico) com sobreposição dinâmica de fotografias e foco em tipografia minimalista.
+
+### 1. Divisão do Layout e Fundo
+- **Coluna da Esquerda (Fotos/Galeria):** Ocupa cerca de 50% a 55% da largura. Deve conter duas fotografias de alta resolução do produto/modelo:
+  - **Foto Superior:** Ligeiramente rotacionada/inclinada para a esquerda (estilo foto impressa/polaroid sobreposta), projetando uma sombra suave e realista sobre a foto de baixo.
+  - **Foto Inferior:** Retangular e perfeitamente alinhada com a base da arte, mostrando detalhes de textura, pilhas de roupas dobradas ou variações de cores.
+- **Coluna da Direita (Área de Texto e Fundo Escuro):** Fundo sólido e elegante em tom de vermelho escuro fechado (como vinho encorpado, bordô ou terracota profunda). O fundo deve ser limpo e fosco para dar destaque às informações.
+
+### 2. Elementos Gráficos e Tag de Oferta
+- No topo da coluna da direita, adicione um ícone em formato de tag de desconto/etiqueta de roupas pendurada por um fio minimalista.
+- A etiqueta deve ser em tom vermelho vivo ou destaque contrastante, contendo o símbolo de porcentagem (%) em cor clara (creme ou off-white).
+
+### 3. Tipografia e Hierarquia do Preço
+- Todas as informações de texto devem ficar alinhadas à esquerda na coluna da direita, utilizando tipografia e texto em tom creme, off-white ou bege claro para máximo contraste e sofisticação:
+  - **Subtítulo/Categoria:** Texto em caixa alta (ex: "BÁSICO" ou categoria informada pelo usuário) em fonte sem serifa, leve e com bom espaçamento entre letras.
+  - **Título do Produto:** Logo abaixo, o NOME DO PRODUTO INFORMADO PELO USUÁRIO (ex: "SUÉTER") em caixa alta, tamanho grande e peso extra-bold/negrito para leitura imediata.
+  - **Prefixo do Preço:** Texto secundário em caixa baixa ("a partir de" ou condição informada) em peso regular.
+  - **Preço Principal:** O valor em tamanho gigante e negrito. O valor numérico deve ser renderizado em tom vermelho claro vibrante, coral ou creme de altíssimo contraste contra o fundo escuro.
+
+### 4. Rodapé Institucional
+- Na parte inferior da coluna de texto, insira a identificação da marca ou rede social (ex: "@grandesite" ou o usuário informado) em tipografia sem serifa, limpa, discreta e em tom claro.
+
+### Regras de Estilo e Consistência
+- Utilize tipografia moderna e elegante (como Montserrat, Inter, SF Pro Display ou DM Sans).
+- A inclinação da foto superior deve ser sutil e natural para passar sensação de catálogo ou revista de moda moderna.
+- Evite sombras pesadas fora do contorno da foto superior, brilhos artificiais, degrades poluídos ou excesso de texto.
+`,
+  },
+  {
+    id: "luxury-single-oval-light",
+    title: "Boutique Luxo - Destaque Oval Minimalista",
+    description: "Design minimalista e luminoso com fundo em tom creme/off-white, moldura oval de borda dupla, arcos delicados e card de preço sofisticado.",
+    category: "Moda",
+    subcategory: "Moda Adulta",
+    previewColor: "bg-stone-100 text-amber-900",
+    basePrompt: `
+Crie um post profissional e minimalista para Instagram focado no varejo de moda de alto padrão, bolsas, calçados, joias, perfumaria ou acessórios de luxo.
+
+A composição visual deve transmitir sofisticação, leveza, delicadeza e elegância atemporal, utilizando espaço negativo amplo e elementos geométricos finos sobre uma paleta clara e Luminosa.
+
+### 1. Fundo e Grafismo Minimalista (Tema Claro)
+- **Fundo Principal:** Uma cor sólida e suave em tom de off-white, creme claro, marfim, champanhe ou areia bem suave. O fundo deve ser limpo e fosco para transmitir sensação de exclusividade e pureza.
+- **Arcos e Linhas Guia:** Adicione arcos finos e delicados (linhas de contorno) em tom dourado pálido, bronze suave ou bege queimado. Dois arcos simétricos devem curvar-se nas laterais superiores, partindo do topo e se expandindo em direção às bordas da imagem.
+
+### 2. Moldura e Exibição do Produto
+- **Moldura Central Oval:** No centro da imagem, posicionada na metade superior, crie uma moldura oval vertical e alongada com **borda dupla fina** em tom dourado pálido ou bronze.
+- **Detalhes Geométricos:** Nas interseções externas da moldura oval com os arcos do fundo (laterais e topo), insira pequenos e discretos brilhos geométricos de quatro pontas (estrelas minimalistas) em tom dourado.
+- **O Produto:** Exiba a imagem do produto (ex: bolsa, sapato, perfume ou joia) centralizada dentro do quadro oval. A fotografia do produto deve ter iluminação suave, natural e tonalidade limpa e bem destacada.
+
+### 3. Tipografia e Headline
+- **Título do Produto:** Logo abaixo da moldura oval, insira o NOME DO PRODUTO INFORMADO PELO USUÁRIO (ex: "Bolsa Serena") em tamanho destaque. Utilize uma tipografia serifada clássica, sofisticada e itálica (estilo Bodoni, Playfair Display, Didot ou Cormorant Garamond) na cor dourado escuro, bronze ou marrom elegante para alto contraste e sofisticação.
+- **Subtítulo/Conceito:** Logo abaixo do título, adicione um pequeno texto com três palavras conceituais separadas por hífens ou pontos (ex: "Beleza - Elegância - Simplicidade" ou atributos do produto) em tipografia sem serifa leve, em caixa alta/itálica, na cor marrom suave ou bronze.
+
+### 4. Card de Preço e Oferta
+- **Card Flutuante:** Na parte inferior centralizada, crie um card retangular com cantos bastante arredondados e borda dupla/fina na cor dourado pálido.
+- **Fundo do Card:** O fundo do card deve ser em branco puro ou tom levemente destacado do fundo principal, com uma sombra projetada extremamente sutil para dar efeito flutuante elegante.
+- **Conteúdo do Card:**
+  - No topo do card, a palavra "APENAS" ou "POR" em texto sem serifa bem pequeno, espaçado e em caixa alta.
+  - O valor do preço em tamanho destaque, com o símbolo "R$" menor ao lado esquerdo e os centavos menores no canto superior direito do número principal.
+  - A tipografia do preço e do texto no card deve ser geométrica, fina e sofisticada (como Montserrat, Inter ou DM Sans) na cor dourada/bronze ou marrom escuro.
+
+### Regras de Estilo e Consistência
+- Mantenha o equilíbrio visual perfeito e um uso abundante de espaço negativo (área livre ao redor dos elementos).
+- Evite sombras pesadas, cores pretas puras agressivas, tons extremamente saturados ou tipografia pesada.
+- O resultado final deve parecer uma propaganda oficial de revista de alta moda internacional ou boutique editorial *clean*.
+`,
+  },
+  {
+    id: "promo-grid-lace-header",
+    title: "Mosaico Promocional - Duplo Destaque",
+    description: "Layout de promoção com fundo vibrante, topo com padrão delicado de renda, headline em duas camadas sobrepostas e cards brancos de produto.",
+    category: "Moda",
+    subcategory: "Promoção",
+    previewColor: "bg-rose-700 text-white",
+    basePrompt: `
+Crie um post profissional e de alto impacto para Instagram focado em campanhas promocionais, liquidações ou lançamentos de varejo (moda, lingeries, cosméticos ou moda feminina).
+
+A composição deve harmonizar o visual comercial forte com detalhes delicados e uma estrutura limpa para exibição de dois produtos lado a lado.
+
+### 1. Fundo e Detalhes Decorativos
+- **Fundo Principal:** Uma cor sólida e envolvente em tom de rosa-carmim escuro, magenta vibrante, vermelho profundo ou vinho, garantindo uma atmosfera marcante e feminina.
+- **Detalhe do Topo:** No topo da arte, adicione uma faixa horizontal com padrão vazado estilizado de renda (lace pattern), arabescos ou recortes geométricos em tom rosa ligeiramente mais claro ou suave, criando uma moldura delicada na borda superior.
+
+### 2. Cabeçalho e Headline (Texto Dinâmico)
+- **Título da Campanha (Laranja/Principal):** No centro superior, exiba a chamada principal informada pelo usuário (ex: "BLACK FRIDAY", "OFERTAS DA SEMANA" ou "LIQUIDAÇÃO") em texto gigante, caixa alta e tipografia sem serifa de peso extra-bold / sans-serif pesada na cor branca pura.
+- **Subtítulo/Categoria sobreposta:** Logo abaixo (ou ligeiramente sobreposta às letras da chamada principal), insira o nome da categoria ou conceito (ex: "Lingeries", "Coleção", "Acessórios") em tipografia cursiva (script), elegante e fluida, em cor preta sólida, criando um efeito de contraste manual e moderno.
+
+### 3. Cards de Produtos Lado a Lado (Grid Duplo)
+- **Dois Cards de Produtos:** Na metade inferior da imagem, posicione dois cards retangulares verticais dispostos lado a lado com espaçamento uniforme entre eles.
+- **Estrutura dos Cards:**
+  - **Área da Foto (Topo do Card):** Recorte fotográfico do produto/modelo em alta definição com cantos superiores arredondados.
+  - **Base do Card (Branca):** Uma faixa retangular com fundo branco puro e cantos inferiores arredondados para abrigar as informações.
+- **Conteúdo dos Cards:**
+  - Alinhado à esquerda na base branca: O NOME DO PRODUTO informado pelo usuário em tipografia sem serifa na cor rosa-carmim / vermelho (combinando com o fundo).
+  - Alinhado à direita na base branca: O PREÇO DO PRODUTO em tom escuro / preto com excelente legibilidade.
+
+### 4. Rodapé Institucional
+- Na base inferior centralizada, adicione a identificação da marca ou rede social do cliente (ex: "@grandesite" ou o usuário informado) em tipografia sem serifa, limpa, na cor branca pura.
+
+### Regras de Estilo e Consistência
+- Garantir alinhamento perfeito entre os dois cards de produtos.
+- A sobreposição do texto em caligrafia sobre o título em caixa alta deve ser perfeitamente legível, mantendo o charme do contraste entre a fonte geométrica pesada e a escrita fluida.
+- Evite sombras pesadas, efeitos 3D exagerados ou excesso de elementos decorativos poluídos fora da renda superior.
+`,
+  },
+  {
+    id: "fashion-botanical-discount",
+    title: "Moda Botânica - Destaque % OFF",
+    description: "Layout leve e natural com ilustrações de folhagens em line art, modelo recortada em corpo inteiro e chamada de desconto em destaque.",
+    category: "Moda",
+    subcategory: "Destaque",
+    previewColor: "bg-stone-200 text-stone-800",
+    basePrompt: `
+Crie um post/story profissional e minimalista para Instagram focado no varejo de moda, vestuário ou acessórios, transmitindo uma estética natural, leve e elegante.
+
+A composição visual deve combinar o recorte completo de uma modelo/produto com ilustrações botânicas delicadas e foco direto na chamada promocional.
+
+### 1. Fundo e Ilustrações Botânicas (Line Art)
+- **Fundo Principal:** Uma cor sólida e suave em tom de creme claro, areia, off-white ou marfim fosco.
+- **Ilustrações de Apoio:** Nas áreas vazias do fundo (canto superior esquerdo e canto inferior direito), adicione ramos de folhagens e plantas desenhados em estilo line art (contorno fino em vetor). As ilustrações devem ser em tom verde-oliva suave, bege ou sálvia em baixa opacidade, criando textura sem poluir a composição.
+
+### 2. Disposição da Modelo / Produto
+- Posicione o recorte em corpo inteiro da modelo (ou do produto principal) alinhado à metade direita do layout.
+- A imagem da modelo deve ter recorte perfeito em alta definição e sombras suaves projetadas no chão para garantir realismo e integração ao fundo.
+
+### 3. Chamada Promocional e Tipografia (Coluna da Esquerda)
+- **Porcentagem / Headline em Destaque:** No centro-esquerdo, exiba a oferta informada pelo usuário (ex: "10% OFF", "20% OFF" ou "OFERTA ESPACIAL") em tipografia sem serifa, limpa, robusta, em caixa alta e na cor escura (preto suave ou marrom escuro), caso o usuário não informe a porcentagem destacar apenas o título do produto.
+- **Tarja de Chamada (CTA secundário):** Logo abaixo da porcentagem, crie uma tarja retangular suave em tom verde-sálvia ou tom pastel correspondente à paleta do produto. Dentro dela, insira o texto curto de apoio ("Confira a seleção agora!" ou chamada informada) em tipografia sem serifa escura.
+- **Link do Site:** Logo abaixo da tarja, destaque o endereço do site do cliente (ex: "www.grandesite.com.br" ou link informado) em texto sem serifa, limpo e legível na cor escura.
+
+### 4. Rodapé e Identificação
+- Na base inferior esquerda, insira o arroba da rede social (ex: "@grandesite" ou perfil informado).
+- Estenda uma linha horizontal fina e minimalista partindo do arroba em direção ao canto direito, passando suavemente por trás dos pés da modelo/produto para ancorar o layout.
+
+### Regras de Estilo e Consistência
+- Tipografia estritamente geométrica, moderna e sem serifa (ex: Inter, Montserrat, DM Sans ou SF Pro Display).
+- A paleta de cores das ilustrações e da tarja deve harmonizar diretamente com as cores da roupa ou do produto exibido na foto.
+- Evite sombras pesadas no texto, gradientes agressivos ou qualquer efeito 3D artificial.
+`,
+  },
+  {
     id: "kids",
     title: "Kids Fashi",
     description: "Colorido, delicado e ideal para produtos infantis.",
@@ -1425,6 +1655,24 @@ export function isMultiImageTemplate(template?: Template | null): boolean {
     subcategory === "Destaque" ||
     category === "Promoção" ||
     category === "Datas"
+  );
+}
+
+export function isPromoTemplate(template?: Template | null): boolean {
+  if (!template) return false;
+  const subcategory = (template.subcategory || "").toLowerCase();
+  const category = (template.category || "").toLowerCase();
+  const title = (template.title || "").toLowerCase();
+  const id = (template.id || "").toLowerCase();
+
+  return (
+    subcategory.includes("promo") ||
+    category.includes("promo") ||
+    title.includes("promo") ||
+    title.includes("oferta") ||
+    title.includes("liquida") ||
+    id.includes("promo") ||
+    id.includes("oferta")
   );
 }
 

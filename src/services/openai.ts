@@ -50,9 +50,11 @@ export function generatePrompt(
   const descriptionText = data.description && data.description.trim()
     ? data.description
     : `Crie e inclua uma pequena descrição comercial curta, persuasiva e atraente perfeitamente adequada ao produto "${data.productName || "divulgado"}" e ao contexto da oferta.`;
-  prompt = prompt.replace("{{description}}", descriptionText);
   prompt = prompt.replace("{{price}}", data.price);
-  prompt = prompt.replace("{{cta}}", data.cta);
+  const ctaText = data.cta && data.cta.trim()
+    ? data.cta.trim()
+    : "Não fornecido (NÃO inclua nenhum botão de CTA, pílula ou texto de ação no post. Deixe a arte totalmente sem botão).";
+  prompt = prompt.replace("{{cta}}", ctaText);
   prompt = prompt.replace("{{primary_color}}", data.primaryColor);
   prompt = prompt.replace("{{secondary_color}}", data.secondaryColor);
   prompt = prompt.replace("{{product_description}}", productDescription);
@@ -83,6 +85,12 @@ Garanta que o produto principal continue em destaque absoluto e não seja modifi
     formatStr = "Proporção do design final: Stories/Vertical 9:16 (Stories do Instagram, 1080x1920). IMPORTANTE: Como a imagem original de saída é quadrada e será cortada nas laterais esquerda e direita para se ajustar ao formato vertical de Stories (9:16), e também para evitar que os elementos fiquem sob a interface nativa do Instagram (cabeçalho de usuário no topo e campo de mensagens no rodapé), você DEVE obrigatoriamente: 1) Agrupar e centralizar TODOS os elementos informativos (textos de títulos, slogans, preços, ofertas, produtos e botão de CTA) estritamente na faixa vertical central da imagem. Deixe margens vazias gigantes nas laterais esquerda e direita (pelo menos 25% de largura livre em cada lateral, contendo apenas o fundo sólido). 2) Manter margens de segurança verticais generosas no topo e no rodapé (deixando pelo menos 15% de altura vazia no topo e no rodapé). NENHUM texto, produto, CTA ou preço deve se aproximar das bordas superior, inferior, esquerda ou direita. Tudo deve estar concentrado em uma 'ilha central vertical' segura para que nada seja cortado ou coberto pelas interfaces dos Stories.";
   }
   prompt = prompt.replace("• Formato quadrado 1080x1080.", `• ${formatStr}`);
+
+  if (data.campaignTitle && data.campaignTitle.trim()) {
+    prompt += `\n\nTÍTULO DA CAMPANHA PROMOCIONAL INFORMADO PELO USUÁRIO:
+"${data.campaignTitle.trim()}"
+- Destaque o título da campanha "${data.campaignTitle.trim()}" em evidência visual (letras garrafais/maiúsculas, tipografia promocional de alto impacto) no topo do layout como o slogan/título principal da oferta (ex: "${data.campaignTitle.trim()}").`;
+  }
 
   return prompt;
 }

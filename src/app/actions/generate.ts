@@ -12,6 +12,30 @@ export interface ActionResponse<T> {
   updatedCredits?: number;
 }
 
+/**
+ * Registra o log de geração na tabela 'geracoes_logs' em segundo plano de forma não-bloqueante.
+ */
+async function logGenerationInBackground(
+  supabase: any,
+  templateId: string,
+  format: string,
+  hasHumanModel: boolean
+) {
+  try {
+    const template = TEMPLATES.find((t) => t.id === templateId);
+    const categoryName = template?.category || template?.subcategory || "Geral";
+
+    await supabase.from("geracoes_logs").insert({
+      template_id: templateId,
+      category: categoryName,
+      format: format,
+      has_human_model: hasHumanModel ?? false,
+    });
+  } catch (err) {
+    console.error("[geracoes_logs] Erro ao gravar log de geração em segundo plano:", err);
+  }
+}
+
 export async function generatePostAction(
   data: PostGenerationData
 ): Promise<ActionResponse<GeneratedPostResponse>> {
@@ -29,9 +53,6 @@ export async function generatePostAction(
 
     if (!productImages || productImages.length === 0) {
       return { success: false, error: "A imagem do produto é obrigatória." };
-    }
-    if (!data.cta.trim()) {
-      return { success: false, error: "O CTA é obrigatório." };
     }
     if (!data.templateId) {
       return { success: false, error: "O template é obrigatório." };
@@ -147,6 +168,9 @@ export async function generatePostAction(
 
     // 3. Execute the post generation orchestration
     const result = await generatePost(data, { logoUrl, contactNumber, instagramProfile });
+
+    // Registra o log de geração em segundo plano (não-bloqueante)
+    logGenerationInBackground(supabase, data.templateId, data.dimension, data.hasHumanModel);
 
     // Deduct credits and update DB
     const finalCredits = userCredits - 1;

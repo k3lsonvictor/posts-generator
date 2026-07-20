@@ -19,6 +19,12 @@ import retailImpact from "@/assets/retail-impact.png";
 import bakeryRedImpact from "@/assets/bakery-red-impact.png";
 import retailBakeryOffers from "@/assets/retail-bakery-offers.png";
 import bakerySplitDiagonal from "@/assets/bakery-split-diagonal.png";
+import boutiqueLuxo from "@/assets/boutique-luxo.png";
+import PromoDaSemana from "@/assets/promo-da-semana.png";
+import mosaicoPromocional from "@/assets/mosaico-promocional.png";
+import comboLook from "@/assets/combo-look.png";
+import modaEditorial from "@/assets/moda-editorial.png";
+import modaBotanica from "@/assets/moda-botanica.png";
 
 interface TemplateSelectorProps {
   value: string;
@@ -180,6 +186,68 @@ export function TemplateSelector({ value, onChange }: TemplateSelectorProps) {
                                   <div className="absolute inset-0 flex flex-col items-center justify-between p-2 bg-gradient-to-b from-fuchsia-400 to-fuchsia-600 text-white font-bold overflow-hidden">
                                     <img
                                       src={darkFashion.src}
+                                      alt="Dark Fashion"
+                                      className="absolute inset-0 w-full h-full object-cover"
+                                    />
+                                  </div>
+                                )}
+
+                                {template.id === "promo-grid-lace-header" && (
+                                  <div className="absolute inset-0 flex flex-col items-center justify-between p-2 bg-gradient-to-b from-fuchsia-400 to-fuchsia-600 text-white font-bold overflow-hidden">
+                                    <img
+                                      src={mosaicoPromocional.src}
+                                      alt="Dark Fashion"
+                                      className="absolute inset-0 w-full h-full object-cover"
+                                    />
+                                  </div>
+                                )}
+
+                                {template.id === "fashion-combo-pinwheel" && (
+                                  <div className="absolute inset-0 flex flex-col items-center justify-between p-2 bg-gradient-to-b from-fuchsia-400 to-fuchsia-600 text-white font-bold overflow-hidden">
+                                    <img
+                                      src={comboLook.src}
+                                      alt="Dark Fashion"
+                                      className="absolute inset-0 w-full h-full object-cover"
+                                    />
+                                  </div>
+                                )}
+
+
+                                {template.id === "fashion-editorial-slant" && (
+                                  <div className="absolute inset-0 flex flex-col items-center justify-between p-2 bg-gradient-to-b from-fuchsia-400 to-fuchsia-600 text-white font-bold overflow-hidden">
+                                    <img
+                                      src={modaEditorial.src}
+                                      alt="Dark Fashion"
+                                      className="absolute inset-0 w-full h-full object-cover"
+                                    />
+                                  </div>
+                                )}
+
+                                {template.id === "fashion-botanical-discount" && (
+                                  <div className="absolute inset-0 flex flex-col items-center justify-between p-2 bg-gradient-to-b from-fuchsia-400 to-fuchsia-600 text-white font-bold overflow-hidden">
+                                    <img
+                                      src={modaBotanica.src}
+                                      alt="Dark Fashion"
+                                      className="absolute inset-0 w-full h-full object-cover"
+                                    />
+                                  </div>
+                                )}
+
+                                {template.id === "luxury-single-oval-light" && (
+                                  <div className="absolute inset-0 flex flex-col items-center justify-between p-2 bg-gradient-to-b from-fuchsia-400 to-fuchsia-600 text-white font-bold overflow-hidden">
+                                    <img
+                                      src={boutiqueLuxo.src}
+                                      alt="Dark Fashion"
+                                      className="absolute inset-0 w-full h-full object-cover"
+                                    />
+                                  </div>
+                                )}
+
+
+                                {template.id === "fashion-duo-spotlight-light" && (
+                                  <div className="absolute inset-0 flex flex-col items-center justify-between p-2 bg-gradient-to-b from-fuchsia-400 to-fuchsia-600 text-white font-bold overflow-hidden">
+                                    <img
+                                      src={PromoDaSemana.src}
                                       alt="Dark Fashion"
                                       className="absolute inset-0 w-full h-full object-cover"
                                     />

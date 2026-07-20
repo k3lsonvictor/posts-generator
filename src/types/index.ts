@@ -22,8 +22,9 @@ export interface PostGenerationData {
   price: string;
   primaryColor: string;
   secondaryColor: string;
-  cta: string;
+  cta?: string;
   templateId: string;
+  campaignTitle?: string;
   hasHumanModel: boolean;
   humanModelGender?: "man" | "woman";
   products?: ProductInfo[];
@@ -40,4 +41,24 @@ export interface GeneratedPostResponse {
     estimatedCostUsd: number;
     elapsedTimeSeconds: number;
   };
+}
+
+export interface BatchProductItem {
+  id: string;
+  productImage: string; // base64 string of product photo
+  productName: string;
+  price: string;
+  description?: string;
+}
+
+export interface BatchGenerationData {
+  products: BatchProductItem[];
+  primaryColor: string;
+  secondaryColor: string;
+  cta?: string;
+  templateId: string;
+  campaignTitle?: string;
+  hasHumanModel: boolean;
+  humanModelGender?: "man" | "woman";
+  dimension: "1:1" | "3:4" | "9:16";
 }

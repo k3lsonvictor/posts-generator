@@ -81,3 +81,34 @@ CREATE POLICY "Permitir exclusao de logo para usuarios autenticados"
 ON storage.objects FOR DELETE
 TO authenticated
 USING (bucket_id = 'logos');
+
+
+-- ========================================================
+-- 4. Criação da Tabela de Logs de Gerações (geracoes_logs)
+-- ========================================================
+CREATE TABLE IF NOT EXISTS public.geracoes_logs (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  template_id TEXT NOT NULL,
+  category TEXT,
+  format TEXT NOT NULL,
+  has_human_model BOOLEAN DEFAULT FALSE,
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- Habilita Row Level Security (RLS)
+ALTER TABLE public.geracoes_logs ENABLE ROW LEVEL SECURITY;
+
+-- Permite inserção por usuários autenticados e anônimos
+DROP POLICY IF EXISTS "Permitir insercao de logs por usuarios" ON public.geracoes_logs;
+CREATE POLICY "Permitir insercao de logs por usuarios"
+ON public.geracoes_logs FOR INSERT
+TO authenticated, anon
+WITH CHECK (true);
+
+-- Permite leitura de logs por usuários autenticados
+DROP POLICY IF EXISTS "Permitir leitura de logs por usuarios autenticados" ON public.geracoes_logs;
+CREATE POLICY "Permitir leitura de logs por usuarios autenticados"
+ON public.geracoes_logs FOR SELECT
+TO authenticated
+USING (true);
+

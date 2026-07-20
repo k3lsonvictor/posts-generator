@@ -15,7 +15,7 @@ import { ImageUploader } from "./ImageUploader";
 import { TemplateSelector } from "./TemplateSelector";
 import { ColorPicker } from "./ColorPicker";
 import { GenerateButton } from "./GenerateButton";
-import { TEMPLATES, isMultiImageTemplate, getMaxImagesForTemplate } from "@/lib/templates";
+import { TEMPLATES, isMultiImageTemplate, getMaxImagesForTemplate, isPromoTemplate } from "@/lib/templates";
 import {
   Select,
   SelectContent,
@@ -31,8 +31,9 @@ export const postFormSchema = z.object({
   price: z.string().optional(),
   primaryColor: z.string().regex(/^#[0-9A-F]{6}$/i, "Formato de cor inválido (HEX)."),
   secondaryColor: z.string().regex(/^#[0-9A-F]{6}$/i, "Formato de cor inválido (HEX)."),
-  cta: z.string().min(2, "O CTA deve ter pelo menos 2 caracteres."),
+  cta: z.string().optional(),
   templateId: z.string().min(1, "Selecione um template."),
+  campaignTitle: z.string().optional(),
   hasHumanModel: z.boolean(),
   humanModelGender: z.enum(["man", "woman"]).optional(),
   products: z.array(
@@ -118,7 +119,7 @@ const DEFAULT_VALUES: PostFormValues = {
   price: "",
   primaryColor: "#4f46e5", // Indigo 600
   secondaryColor: "#f59e0b", // Amber 500
-  cta: "Compre agora",
+  cta: "",
   templateId: "minimalist",
   hasHumanModel: false,
   humanModelGender: "woman",
@@ -332,6 +333,29 @@ export function PostForm({ onSubmit, isLoading, initialValues }: PostFormProps) 
 
         <Card className="border border-muted/60 bg-muted/10 shadow-none">
           <CardContent className="p-4 space-y-4">
+            {/* Título da Campanha para Templates Promocionais */}
+            {isPromoTemplate(selectedTemplate) && (
+              <div className="space-y-1.5 p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-900 dark:text-amber-200">
+                <div className="flex items-center justify-between">
+                  <Label htmlFor="campaignTitle" className="text-xs font-semibold flex items-center gap-1.5">
+                    <Sparkles className="size-3.5 text-amber-500" />
+                    Título da Campanha Promocional
+                  </Label>
+                  <span className="text-[10px] text-amber-600 dark:text-amber-400 italic">(Opcional)</span>
+                </div>
+                <Input
+                  id="campaignTitle"
+                  placeholder="Ex: Oferta da Semana, Liquidação de Verão, Queima de Estoque, Black Friday"
+                  className="h-9 text-sm bg-background border-amber-500/30"
+                  disabled={isLoading}
+                  {...register("campaignTitle")}
+                />
+                <p className="text-[11px] text-muted-foreground">
+                  Título de destaque para aparecer no topo da promoção (ex: "OFERTA DA SEMANA").
+                </p>
+              </div>
+            )}
+
             {showMultipleProducts ? (
               <div className="space-y-4">
                 {productImages.map((imgBase64, index) => {
@@ -600,10 +624,13 @@ export function PostForm({ onSubmit, isLoading, initialValues }: PostFormProps) 
 
             {/* CTA */}
             <div className="space-y-1.5">
-              <Label htmlFor="cta" className="text-xs font-medium">Frase do botão (Ex: Compre agora, Chame no Whats)</Label>
+              <div className="flex items-center justify-between">
+                <Label htmlFor="cta" className="text-xs font-medium">Frase do Botão / CTA</Label>
+                <span className="text-[10px] text-muted-foreground italic">(Opcional)</span>
+              </div>
               <Input
                 id="cta"
-                placeholder="Ex: Compre agora, Peça já, Saiba mais"
+                placeholder="Ex: Compre agora, Peça já, Saiba mais (ou deixe em branco sem botão)"
                 className="h-9 text-sm"
                 disabled={isLoading}
                 {...register("cta")}
