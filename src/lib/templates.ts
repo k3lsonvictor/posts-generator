@@ -1421,44 +1421,45 @@ O resultado deve lembrar campanhas promocionais modernas de grandes supermercado
   {
     id: "grocery-color-block-spotlight",
     title: "Hortifrúti / Varejo - Color Block e Destaque",
-    description: "Design vibrante no estilo color block com sobreposição de painéis geométricos, tipografia ultra-bold e produto em destaque central.",
-    category: "Varejo",
-    subcategory: "Destaque",
+    description: "Design vibrante no estilo color block com sobreposição de painéis geométricos, integração natural do produto sem cortes abruptos e preço em destaque.",
     previewColor: "bg-blue-600 text-yellow-300",
     basePrompt: `
 Crie um post/story profissional e vibrante para varejo de supermercado, hortifrúti, quitanda ou feira de ofertas, utilizando a técnica de 'Color Blocking' (blocos de cores sólidas e contrastantes).
 
-A composição deve focar na legibilidade imediata, dinamismo visual e destaque do produto com sobreposição de cards geométricos.
+A composição deve focar na legibilidade imediata, dinamismo visual e na apresentação harmoniosa do produto, garantindo que o volume das frutas/produtos fique perfeitamente integrado ao layout sem cortes retos ou artificiais na base.
 
 ### 1. Fundo e Estrutura Geométrica (Color Block)
-- **Fundo Base:** Dividido em três áreas de cores vibrantes e sólidas para criar impacto:
-  - **Fundo Laranja:** Preenche a maior parte do fundo superior e lateral.
-  - **Onda Amarela:** Uma forma fluida e curva em amarelo vibrante preenche a extremidade inferior direita do layout.
-- **Painel Superior (Azul Royal):** No canto superior esquerdo, insira um retângulo vertical grande em azul royal com cantos levemente arredondados, ocupando aproximadamente 60% da altura da imagem. Ele servirá de base para a logo e a headline principal.
-- **Card de Preço (Creme/Off-white):** No canto inferior direito, sobrepondo o painel azul e a base amarela, crie um card retangular vertical em tom creme/off-white claro com cantos arredondados e sombra projetada suave, garantindo efeito de profundidade.
+- **Fundo Base:** Dividido em três áreas de cores vibrantes e sólidas:
+  - **Fundo Laranja:** Preenche a área superior e lateral.
+  - **Onda Amarela (Rodapé):** Uma forma fluida e curva em amarelo vibrante que preenche toda a extremidade inferior do layout, servindo como base sólida para ancorar o produto e as informações de contato.
+- **Painel Superior (Azul Royal):** No canto superior esquerdo, insira um retângulo vertical grande em azul royal com cantos arredondados (aproximadamente 55% a 60% da altura da imagem) para abrigar a logo e a headline principal.
+- **Card de Preço (Creme/Off-white):** No canto médio-direito, sobrepondo ligeiramente o painel azul e a onda amarela, crie um card retangular vertical em tom creme/off-white com cantos arredondados e sombra projetada suave.
 
 ### 2. Cabeçalho e Identidade Visual (Painel Azul)
-- **Logo da Marca:** No topo superior esquerdo do bloco azul, insira o logotipo e o nome da empresa (acompanhado de um ícone minimalista de carrinho de compras) na cor branca pura.
-- **Headline em Destaque:** Logo abaixo da logo, exiba a chamada principal (ex: "OFERTA DO DIA", "PROMOÇÃO DA SEMANA" ou título informado pelo usuário) em caixa alta, tipografia condensada e ultra-bold (peso extra pesado) na cor creme/off-white, ocupando a largura do bloco azul em duas linhas.
+- **Logo da Marca:** No topo superior centralizado/esquerdo do bloco azul, insira o logotipo da empresa na cor branca pura.
+- **Headline em Destaque:** Logo abaixo da logo, exiba a chamada principal (ex: "OFERTA DO DIA", "PROMOÇÃO DA SEMANA" ou título informado pelo usuário) em caixa alta, tipografia condensada e ultra-bold (peso extra pesado) na cor creme/off-white.
 
-### 3. Exibição do Produto e Detalhes do Preço
-- **Imagem do Produto (Efeito Tridimensional):**
-  - Posicione a imagem do produto informado pelo usuário (ex: bananas, frutas, verduras, carnes ou laticínios) centralizada, **sobrepondo a interseção entre o bloco azul e o card creme**.
-  - A imagem deve ter recorte perfeito em alta definição e uma sombra realista projetada sobre o card inferior para dar sensação de flutuação.
-- **Nome do Produto:** Dentro do card creme, no canto superior direito (abaixo do alimento), insira o NOME DO PRODUTO INFORMADO PELO USUÁRIO em tipografia condensada e em negrito, na cor azul royal.
-- **Hierarquia do Preço:**
-  - Abaixo do nome do produto, exiba o valor da oferta em tamanho gigante e negrito na cor azul royal.
-  - O símbolo "R$" fica alinhado à esquerda do número em tamanho menor.
-  - A unidade de medida (ex: "KG", "UN" ou "CX") fica posicionada abaixo dos centavos em caixa alta e fonte menor.
+### 3. Exibição do Produto e Integração na Base (Ajuste de Composição)
+- **Disposição e Ancoragem do Produto:**
+  - Posicione o produto/conjunto de produtos informado pelo usuário (ex: cocos, bananas, maçãs, melancias) centralizado na composição.
+  - **Tratamento da Base (Evitando Cortes Abruptos):** A base da imagem do produto deve descansar de forma natural e realista sobre a curva da onda amarela do rodapé.
+  - Aplique uma **sombra de contato projetada suave e realista (drop shadow/ambient occlusion)** na cor escura/marrom logo abaixo da pilha de produtos na transição para o fundo amarelo. Isso evita que a imagem pareça flutuar ou ser cortada reto.
+  - Caso o produto venha em um cacho, pilha ou cesto amplo, certifique-se de que a foto termine dentro do limite da curva amarela ou que fique posicionado estrategicamente em uma camada (layer) que passe por trás do card de preço creme, mantendo os contornos naturais das frutas visíveis na base.
 
-### 4. Rodapé e Avisos Institucionais
-- **Aviso Legal:** No canto inferior esquerdo (sobre a base amarela), adicione um pequeno texto legal (ex: "Ofertas válidas somente no dia de hoje ou enquanto durarem o estoque") em tipografia sem serifa limpa e cor escura.
-- **Contatos da Empresa:** Alinhado à direita no rodapé amarelo, exiba o ícone de telefone/WhatsApp acompanhado do número e o perfil da rede social em texto limpo na cor azul escura/marrom.
+### 4. Hierarquia de Preço (Card Creme)
+- **Nome do Produto:** No canto superior do card creme (acima do preço), insira o NOME DO PRODUTO INFORMADO PELO USUÁRIO em tipografia condensada, negrito e na cor azul royal.
+- **Preço:**
+  - Logo abaixo do nome, exiba o valor da oferta em tamanho gigante e negrito na cor azul royal.
+  - O símbolo "R$" fica alinhado à esquerda do número principal em tamanho menor.
+  - A unidade de medida (ex: "KG", "UN" ou "CX") fica posicionada abaixo dos centavos em caixa alta.
+
+### 5. Rodapé e Avisos Institucionais
+- **Aviso Legal:** No canto inferior esquerdo (sobre o rodapé amarelo), adicione um pequeno texto legal (ex: "Ofertas válidas somente no dia de hoje ou enquanto durarem o estoque") em tipografia sem serifa limpa e cor escura.
+- **Contatos da Empresa:** Alinhado à direita no rodapé amarelo, exiba os ícones e dados de contato (WhatsApp e Instagram) em texto limpo e legível na cor azul escura.
 
 ### Regras de Estilo e Consistência
-- Utilizar apenas tipografia moderna, condensada e geométrica (como Bebas Neue, Impact, Anton ou Oswald para as chamadas; e Montserrat/Inter para os dados secundários).
-- Manter o alto contraste entre as cores primárias (Laranja, Azul Royal e Amarelo), garantindo que os textos em creme/azul tenham leitura perfeita.
-- Evite gradientes pesados, sombras borradas fora do card e efeitos 3D artificiais.
+- Utilizar apenas tipografia moderna, condensada e geométrica (como Bebas Neue, Impact ou Oswald para chamadas; e Montserrat/Inter para dados secundários).
+- Garantir acabamento fotográfico natural na base dos produtos: nunca permitir cortes secos/retos visíveis. As frutas devem parecer apoiadas sobre o fundo amarelo com sombreamento natural.
 `,
   },
   {
