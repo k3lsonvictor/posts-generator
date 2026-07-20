@@ -1507,6 +1507,56 @@ A composição utiliza a técnica de 'Color Block' comercial e divide o espaço 
 - Mantenha alto contraste: textos escuros (azul royal) sobre os fundos claros (creme e amarelo pílula).
 `,
   },
+  {
+    id: "flash-offer-carnivora",
+    title: "Oferta Relâmpago - Varejo Agressivo",
+    description: "Layout de alto impacto para ofertas relâmpago com título 3D metálico, produto centralizado entre chamas, sem tag de desconto e com preço gigante.",
+    category: "Varejo",
+    subcategory: "Destaque",
+    previewColor: "bg-red-700 text-amber-100",
+    basePrompt: `
+Crie um post/story profissional para Instagram focado em ofertas relâmpago, liquidações expressas ou destaques de alta conversão para varejo (açougue, churrasco, hortifrúti ou supermercado).
+
+A composição deve ter energia intensa, dividida entre um topo promocional vibrante e uma base limpa de excelente leitura.
+
+### 1. Fundo e Estrutura do Layout
+- **Divisão do Fundo:**
+  - **Topo Promocional (Vermelho/Preto):** O terço superior deve ter um bloco com cantos arredondados na cor vermelho escuro vibrante, acompanhado de painéis pretos e elementos circulares 3D ao fundo (estilo autofalante ou moldura tecnológica), criando um ambiente de urgência e evento especial.
+  - **Base do Layout (Creme/Off-white):** A metade inferior deve ser em tom creme suave, bege claro ou off-white fosco para garantir contraste absoluto com o produto e os textos de preço.
+
+### 2. Cabeçalho com Título 3D Metálico
+- No centro do bloco superior, crie a headline principal informada pelo usuário (ex: "OFERTA RELÂMPAGO", "DESCONTO IMPERDÍVEL" ou título informado).
+- **Estilo Tipográfico do Título:**
+  - "OFERTA" em texto pequeno, caixa alta, em tom vermelho/laranja sobre o selo.
+  - O texto principal (ex: "RELÂMPAGO") renderizado em **letras 3D cromadas/prateadas volumosas**, com reflexos metálicos realistas, bordas chanfradas e sombra projetada sobre o produto.
+
+### 3. Exibição do Produto e Elementos de Fogo
+- **Produto em Destaque:** Posicione o produto informado pelo usuário (ex: peça de carne, corte bovino, caixa de produto) centralizado na transição entre o topo vermelho e a base creme.
+- **Efeitos de Fogo:** Nas extremidades laterais do produto (esquerda e direita), adicione ilustrações ou efeitos realistas de chamas de fogo quentes (em tons de laranja e amarelo vibrante) para transmitir a ideia de "oferta quente" ou "recém-saído do fogo".
+- **IMPORTANTE:** Não inclua nenhuma etiqueta, tag flutuante ou selo de porcentagem de desconto sobreposta ao produto ou às chamas.
+
+### 4. Chamada de Ação (CTA) e Preço Gigante
+- **Botão de Pedido (CTA):** Logo abaixo do produto, insira uma cápsula/card em formato de pílula preta com os cantos arredondados.
+  - Lado esquerdo (fundo preto): Texto "Peça agora" em fonte sem serifa branca.
+  - Lado direito (fundo vermelho): Número do telefone/WhatsApp de contato em destaque.
+- **Nome do Produto:** Centralizado na área clara abaixo da pílula, exiba o NOME DO PRODUTO INFORMADO PELO USUÁRIO (ex: "Picanha selecionada") em tipografia sem serifa robusta e cor preta sólida.
+- **Preço Gigante:**
+  - O valor numérico principal deve ser exibido em tamanho gigante e negrito na cor vermelha viva.
+  - A unidade de medida (ex: "kg", "un") alinhada à esquerda em cor preta.
+  - Os centavos (ex: ",99") posicionados na parte superior direita do preço principal em cor preta.
+
+### 5. Rodapé Institucional
+- Na base da imagem, inclua as informações de localização e marca do cliente dispostas horizontalmente:
+  - Canto esquerdo: Ícone de pino de mapa (vermelho) + Endereço completo em texto escuro.
+  - Centro: Cápsula preta arredondada com o site da empresa em texto branco.
+  - Canto direito: Logotipo da empresa (ex: ícone de carne/marca) + Nome da loja.
+
+### Regras de Estilo e Consistência
+- Manter o equilíbrio entre a energia comercial do topo 3D e a clareza limpa da base de preços.
+- Tipografia do preço e dados institucionais estritamente geométrica e sem serifa (como Montserrat, Inter ou SF Pro Display).
+- Evite ruídos visuais excessivos fora dos efeitos de fogo e do título metálico.
+`,
+  },
 ];
 
 export const SYSTEM_PROMPT_TEMPLATE = `
