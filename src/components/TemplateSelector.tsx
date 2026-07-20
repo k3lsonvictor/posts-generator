@@ -25,6 +25,8 @@ import mosaicoPromocional from "@/assets/mosaico-promocional.png";
 import comboLook from "@/assets/combo-look.png";
 import modaEditorial from "@/assets/moda-editorial.png";
 import modaBotanica from "@/assets/moda-botanica.png";
+import hortifruti from "@/assets/hortifruti.png";
+import mosaicoOfertas from "@/assets/mosaico-ofertas.png";
 
 interface TemplateSelectorProps {
   value: string;
@@ -202,6 +204,16 @@ export function TemplateSelector({ value, onChange }: TemplateSelectorProps) {
                                   </div>
                                 )}
 
+                                {template.id === "grocery-tabloid-grid" && (
+                                  <div className="absolute inset-0 flex flex-col items-center justify-between p-2 bg-gradient-to-b from-fuchsia-400 to-fuchsia-600 text-white font-bold overflow-hidden">
+                                    <img
+                                      src={mosaicoOfertas.src}
+                                      alt="Dark Fashion"
+                                      className="absolute inset-0 w-full h-full object-cover"
+                                    />
+                                  </div>
+                                )}
+
                                 {template.id === "fashion-combo-pinwheel" && (
                                   <div className="absolute inset-0 flex flex-col items-center justify-between p-2 bg-gradient-to-b from-fuchsia-400 to-fuchsia-600 text-white font-bold overflow-hidden">
                                     <img
@@ -237,6 +249,17 @@ export function TemplateSelector({ value, onChange }: TemplateSelectorProps) {
                                   <div className="absolute inset-0 flex flex-col items-center justify-between p-2 bg-gradient-to-b from-fuchsia-400 to-fuchsia-600 text-white font-bold overflow-hidden">
                                     <img
                                       src={boutiqueLuxo.src}
+                                      alt="Dark Fashion"
+                                      className="absolute inset-0 w-full h-full object-cover"
+                                    />
+                                  </div>
+                                )}
+
+                                grocery-color-block-spotlight
+                                {template.id === "grocery-color-block-spotlight" && (
+                                  <div className="absolute inset-0 flex flex-col items-center justify-between p-2 bg-gradient-to-b from-fuchsia-400 to-fuchsia-600 text-white font-bold overflow-hidden">
+                                    <img
+                                      src={hortifruti.src}
                                       alt="Dark Fashion"
                                       className="absolute inset-0 w-full h-full object-cover"
                                     />

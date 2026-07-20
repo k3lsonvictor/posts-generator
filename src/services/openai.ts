@@ -101,7 +101,7 @@ Garanta que o produto principal continue em destaque absoluto e não seja modifi
 export async function editImage(
   prompt: string,
   base64Image: string,
-  quality: "low" | "medium" | "high" = "low"
+  quality: "low" | "medium" | "standard" | "high" = "standard"
 ): Promise<string> {
   const openai = getOpenAIClient();
 
@@ -207,7 +207,7 @@ export async function generatePost(
     const template = TEMPLATES.find((t) => t.id === data.templateId);
     const category = (template?.category || "").toLowerCase();
     const isFashion = category.includes("moda") || data.templateId.includes("fashion") || data.templateId.includes("streetwear");
-    const quality: "low" | "medium" = isFashion ? "medium" : "low";
+    const quality: "low" | "medium" | "standard" = isFashion ? "medium" : "standard";
 
     console.log(`[generatePost] Categoria do Template: "${template?.category || "Geral"}" -> Qualidade enviada à API: "${quality}"`);
     console.log("Prompt gerado para a edição da imagem:\n", finalPrompt);

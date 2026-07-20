@@ -1418,6 +1418,95 @@ Apesar do visual impactante, mantenha excelente organização, alinhamento e leg
 O resultado deve lembrar campanhas promocionais modernas de grandes supermercados, atacadistas e distribuidores, mantendo aparência profissional e comercial.
 `,
   },
+  {
+    id: "grocery-color-block-spotlight",
+    title: "Hortifrúti / Varejo - Color Block e Destaque",
+    description: "Design vibrante no estilo color block com sobreposição de painéis geométricos, tipografia ultra-bold e produto em destaque central.",
+    category: "Varejo",
+    subcategory: "Destaque",
+    previewColor: "bg-blue-600 text-yellow-300",
+    basePrompt: `
+Crie um post/story profissional e vibrante para varejo de supermercado, hortifrúti, quitanda ou feira de ofertas, utilizando a técnica de 'Color Blocking' (blocos de cores sólidas e contrastantes).
+
+A composição deve focar na legibilidade imediata, dinamismo visual e destaque do produto com sobreposição de cards geométricos.
+
+### 1. Fundo e Estrutura Geométrica (Color Block)
+- **Fundo Base:** Dividido em três áreas de cores vibrantes e sólidas para criar impacto:
+  - **Fundo Laranja:** Preenche a maior parte do fundo superior e lateral.
+  - **Onda Amarela:** Uma forma fluida e curva em amarelo vibrante preenche a extremidade inferior direita do layout.
+- **Painel Superior (Azul Royal):** No canto superior esquerdo, insira um retângulo vertical grande em azul royal com cantos levemente arredondados, ocupando aproximadamente 60% da altura da imagem. Ele servirá de base para a logo e a headline principal.
+- **Card de Preço (Creme/Off-white):** No canto inferior direito, sobrepondo o painel azul e a base amarela, crie um card retangular vertical em tom creme/off-white claro com cantos arredondados e sombra projetada suave, garantindo efeito de profundidade.
+
+### 2. Cabeçalho e Identidade Visual (Painel Azul)
+- **Logo da Marca:** No topo superior esquerdo do bloco azul, insira o logotipo e o nome da empresa (acompanhado de um ícone minimalista de carrinho de compras) na cor branca pura.
+- **Headline em Destaque:** Logo abaixo da logo, exiba a chamada principal (ex: "OFERTA DO DIA", "PROMOÇÃO DA SEMANA" ou título informado pelo usuário) em caixa alta, tipografia condensada e ultra-bold (peso extra pesado) na cor creme/off-white, ocupando a largura do bloco azul em duas linhas.
+
+### 3. Exibição do Produto e Detalhes do Preço
+- **Imagem do Produto (Efeito Tridimensional):**
+  - Posicione a imagem do produto informado pelo usuário (ex: bananas, frutas, verduras, carnes ou laticínios) centralizada, **sobrepondo a interseção entre o bloco azul e o card creme**.
+  - A imagem deve ter recorte perfeito em alta definição e uma sombra realista projetada sobre o card inferior para dar sensação de flutuação.
+- **Nome do Produto:** Dentro do card creme, no canto superior direito (abaixo do alimento), insira o NOME DO PRODUTO INFORMADO PELO USUÁRIO em tipografia condensada e em negrito, na cor azul royal.
+- **Hierarquia do Preço:**
+  - Abaixo do nome do produto, exiba o valor da oferta em tamanho gigante e negrito na cor azul royal.
+  - O símbolo "R$" fica alinhado à esquerda do número em tamanho menor.
+  - A unidade de medida (ex: "KG", "UN" ou "CX") fica posicionada abaixo dos centavos em caixa alta e fonte menor.
+
+### 4. Rodapé e Avisos Institucionais
+- **Aviso Legal:** No canto inferior esquerdo (sobre a base amarela), adicione um pequeno texto legal (ex: "Ofertas válidas somente no dia de hoje ou enquanto durarem o estoque") em tipografia sem serifa limpa e cor escura.
+- **Contatos da Empresa:** Alinhado à direita no rodapé amarelo, exiba o ícone de telefone/WhatsApp acompanhado do número e o perfil da rede social em texto limpo na cor azul escura/marrom.
+
+### Regras de Estilo e Consistência
+- Utilizar apenas tipografia moderna, condensada e geométrica (como Bebas Neue, Impact, Anton ou Oswald para as chamadas; e Montserrat/Inter para os dados secundários).
+- Manter o alto contraste entre as cores primárias (Laranja, Azul Royal e Amarelo), garantindo que os textos em creme/azul tenham leitura perfeita.
+- Evite gradientes pesados, sombras borradas fora do card e efeitos 3D artificiais.
+`,
+  },
+  {
+    id: "grocery-tabloid-grid",
+    title: "Encarte Digital - Mosaico de Ofertas (Grid 2x3)",
+    description: "Layout de encarte comercial com cabeçalho de destaque, carrinho 3D, grade de 6 produtos em duas colunas e etiquetas de preço em pílula amarela.",
+    category: "Varejo",
+    subcategory: "Promoção",
+    previewColor: "bg-orange-500 text-blue-900",
+    basePrompt: `
+Crie um encarte/tabloide digital profissional e dinâmico para varejo de supermercado, açougue, hortifrúti ou distribuidora, focado na apresentação de múltiplos produtos com altíssima clareza visual.
+
+A composição utiliza a técnica de 'Color Block' comercial e divide o espaço em um cabeçalho chamativo e um corpo principal em duas colunas organizadas.
+
+### 1. Fundo e Grafismo (Color Block)
+- **Fundo de Base:** Fundo vibrante dividido geometricamente em dois blocos principais:
+  - **Topo Laranja:** Preenche toda a área superior da imagem, criando um ambiente quente e promocional.
+  - **Fundo Azul Royal:** Surge em recortes diagonais/curvos nas laterais e base inferior para ancorar o layout.
+- **Painel de Ofertas (Creme/Off-white):** No centro da arte, insira um grande painel vertical em tom creme suave ou off-white claro com cantos bastante arredondados, servindo de base para a grade de produtos.
+
+### 2. Cabeçalho Promocional e Ilustração 3D
+- **Logotipo e Validade:**
+  - Canto superior esquerdo: Logo do mercado/empresa em cor branca pura acompanhado de um ícone minimalista de carrinho.
+  - Canto superior direito: Data de validade ("*Promoção válida de [Data] até [Data]" ou período informado) em texto branco.
+- **Headline em Destaque:** No centro do bloco laranja, exiba o TÍTULO DA CAMPANHA informado pelo usuário (ex: "SEMANA DE OFERTAS", "OFERTAÇO", "FEIRÃO DO MÊS") em duas linhas:
+  - Primeira linha em caixa alta, fonte sem serifa média em tom creme.
+  - Segunda linha em tamanho gigante, caixa alta, fonte condensada ultra-bold em cor branca nítida.
+- **Ilustração 3D de Apoio:** No canto direito do cabeçalho, adicione uma ilustração 3D realista de um carrinho de compras cheio de frutas e vegetais coloridos, com uma seta amarela desenhada à mão apontando para as ofertas.
+- **Banner de Contato (Faixa Azul):** Logo acima do painel de produtos, insira uma faixa retangular azul royal com cantos arredondados contendo a frase "Adicione nosso número e receba nossas ofertas diárias" e o número do WhatsApp em destaque com ícone.
+
+### 3. Grade de Produtos em Duas Colunas (Grid 2x3)
+- Organize os produtos informados pelo usuário em **duas colunas verticais perfeitamente alinhadas** (até 6 itens no total):
+  - **Cada item da grade deve conter:**
+    1. **Nome do Produto:** No topo do item, centralizado, em tipografia sem serifa de peso negrito na cor azul royal.
+    2. **Imagem do Produto:** Fotografia recortada em alta definição, centralizada (ex: carnes, laticínios, bebidas ou grãos) com sombra projetada suave na base.
+    3. **Selo de Preço (Estilo Pílula):** Um card retangular ovalado (estilo pílula) em tom amarelo vibrante logo abaixo do produto.
+       - Dentro da pílula amarela: O preço em tom azul royal escuro. O "R$" alinhado à esquerda, o valor principal em tamanho grande/bold e os centavos empilhados sobre a unidade de medida (ex: "KG", "UN", "DZ").
+
+### 4. Rodapé e Aviso Institucional
+- Na base inferior do encarte, sobre a faixa azul, adicione uma barra retangular de aviso (ex: "Ao fazer o pedido, consulte nossa disponibilidade de entrega" ou aviso informado pelo usuário) em texto azul escuro sobre fundo amarelo claro ou em texto branco limpo.
+
+### Regras de Estilo e Consistência
+- Tipografia do título: Fontes impactantes e condensadas (como Bebas Neue, Impact, Anton ou Montserrat Extra Bold).
+- Tipografia das ofertas: Fontes geométricas limpas e legíveis (como Inter, SF Pro Display ou DM Sans).
+- Alinhamento rigoroso dos 6 blocos de produtos para garantir a sensação de encarte impresso profissional.
+- Mantenha alto contraste: textos escuros (azul royal) sobre os fundos claros (creme e amarelo pílula).
+`,
+  },
 ];
 
 export const SYSTEM_PROMPT_TEMPLATE = `
