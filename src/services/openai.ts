@@ -50,7 +50,17 @@ export function generatePrompt(
   const descriptionText = data.description && data.description.trim()
     ? data.description
     : `Crie e inclua uma pequena descrição comercial curta, persuasiva e atraente perfeitamente adequada ao produto "${data.productName || "divulgado"}" e ao contexto da oferta.`;
-  prompt = prompt.replace("{{price}}", data.price);
+  const isWishPost = !data.price ||
+    data.price.trim().toLowerCase() === "consulte" ||
+    data.price.trim().toLowerCase().includes("desejo") ||
+    data.price.trim().toLowerCase().includes("sem preço") ||
+    data.price.trim().toLowerCase().includes("sem preco");
+
+  const priceText = isWishPost
+    ? "POST DE DESEJO (SEM PREÇO NUMÉRICO): NUNCA exiba nenhum valor numérico de preço (como R$ 0,00) nem badge/card de preço na imagem. Em vez do preço numérico, inclua uma chamada de desejo discreta, magnética e elegante como 'Peça o Seu', 'Edição Limitada', 'Consulte Disponibilidade' ou 'Peça pelo WhatsApp', ou mantenha o foco puramente no produto e no desejo visual."
+    : data.price;
+
+  prompt = prompt.replace("{{price}}", priceText);
   const ctaText = data.cta && data.cta.trim()
     ? data.cta.trim()
     : "Não fornecido (NÃO inclua nenhum botão de CTA, pílula ou texto de ação no post. Deixe a arte totalmente sem botão).";
