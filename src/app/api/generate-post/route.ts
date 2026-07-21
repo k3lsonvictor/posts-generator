@@ -16,7 +16,11 @@ export async function POST(request: Request) {
       cta,
       dimension = "1:1",
       hasHumanModel = false,
+      postType = "produto",
       productImages = "[]",
+      contactNumber,
+      instagramProfile,
+      logoUrl,
     } = body;
 
     if (!templateId || !productName || !price) {
@@ -34,18 +38,26 @@ export async function POST(request: Request) {
       );
     }
 
-    const result = await generatePost({
-      productImages: typeof productImages === "string" ? productImages : JSON.stringify(productImages),
-      productName,
-      price,
-      description,
-      primaryColor,
-      secondaryColor,
-      cta,
-      templateId,
-      hasHumanModel,
-      dimension,
-    });
+    const userProfile = (contactNumber || instagramProfile || logoUrl)
+      ? { contactNumber, instagramProfile, logoUrl }
+      : undefined;
+
+    const result = await generatePost(
+      {
+        productImages: typeof productImages === "string" ? productImages : JSON.stringify(productImages),
+        productName,
+        price,
+        description,
+        primaryColor,
+        secondaryColor,
+        cta,
+        templateId,
+        hasHumanModel,
+        postType,
+        dimension,
+      },
+      userProfile
+    );
 
     return NextResponse.json({ success: true, ...result });
   } catch (error: any) {

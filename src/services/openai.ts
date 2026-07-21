@@ -58,19 +58,35 @@ export function generatePrompt(
   prompt = prompt.replace("{{primary_color}}", data.primaryColor);
   prompt = prompt.replace("{{secondary_color}}", data.secondaryColor);
   prompt = prompt.replace("{{product_description}}", productDescription);
+  const contactText = (profile?.contactNumber && profile.contactNumber.trim() && profile.contactNumber !== "Não fornecido")
+    ? `Inclua o número de telefone de contato '${profile.contactNumber.trim()}' no post.`
+    : "NÃO inclua nenhum número de telefone ou WhatsApp na imagem do post, pois o usuário não possui telefone de contato cadastrado.";
+
+  const instagramText = (profile?.instagramProfile && profile.instagramProfile.trim() && profile.instagramProfile !== "Não fornecido")
+    ? `Inclua o perfil do Instagram '${profile.instagramProfile.trim()}' no post.`
+    : "NÃO inclua nenhum perfil ou arroba do Instagram na imagem do post, pois o usuário não possui Instagram cadastrado. Deixe a arte totalmente sem arroba ou ícone do Instagram.";
+
   prompt = prompt.replace("{{logo_url}}", profile?.logoUrl || "Não fornecido (crie uma marca nominativa minimalista)");
-  prompt = prompt.replace("{{contact_number}}", profile?.contactNumber || "Não fornecido");
-  prompt = prompt.replace("{{instagram_profile}}", profile?.instagramProfile || "Não fornecido");
+  prompt = prompt.replace("{{contact_number}}", contactText);
+  prompt = prompt.replace("{{instagram_profile}}", instagramText);
 
   let humanModelPrompt = "";
   if (data.hasHumanModel) {
-    const genderStr = data.humanModelGender === "woman" ? "feminino (mulher)" : "masculino (homem)";
+    let genderStr = "feminino (mulher adulta)";
+    if (data.humanModelGender === "man") {
+      genderStr = "masculino (homem adulto)";
+    } else if (data.humanModelGender === "kids" || data.humanModelGender === "child") {
+      genderStr = "infantil (criança / modelo infantil)";
+    } else {
+      genderStr = "feminino (mulher adulta)";
+    }
+
     humanModelPrompt = `
-Adicione um modelo humano ${genderStr} interagindo de forma natural e profissional com o produto (por exemplo, segurando, usando ou posicionado ao lado do produto).
+Adicione um modelo humano ${genderStr} interagindo de forma natural e profissional com o produto (por exemplo, segurando, usando ou vestindo a peça de roupa).
 
-Se o produto for uma peça de vestuário apresentada em um manequim (como camisetas, vestidos, calças, moletons, jaquetas ou roupas em geral), substitua o manequim por um modelo humano vestindo exatamente a mesma peça. Preserve fielmente o design da roupa, incluindo cores, estampas, logotipos, modelagem e todos os detalhes originais, sem realizar qualquer alteração.
+Se o produto for uma peça de vestuário apresentada em um manequim, cabide ou mesa (como camisetas, vestidos, calças, moletons, jaquetas ou roupas em geral), substitua a peça solta por um modelo humano ${genderStr} vestindo exatamente a mesma peça. Preserve fielmente o design da roupa, incluindo cores, estampas, logotipos, modelagem e todos os detalhes originais, sem realizar qualquer alteração.
 
-O modelo deve parecer estar usando a roupa de forma natural, como em um ensaio fotográfico profissional para catálogo ou redes sociais.
+O modelo deve parecer estar usando a roupa de forma natural, como em um ensaio fotográfico profissional para catálogo de moda ou redes sociais.
 
 Garanta que o produto principal continue em destaque absoluto e não seja modificado, ocultado ou obstruído.
 `;
@@ -86,11 +102,18 @@ Garanta que o produto principal continue em destaque absoluto e não seja modifi
   }
   prompt = prompt.replace("• Formato quadrado 1080x1080.", `• ${formatStr}`);
 
-  if (data.campaignTitle && data.campaignTitle.trim()) {
-    prompt += `\n\nTÍTULO DA CAMPANHA PROMOCIONAL INFORMADO PELO USUÁRIO:
-"${data.campaignTitle.trim()}"
-- Destaque o título da campanha "${data.campaignTitle.trim()}" em evidência visual (letras garrafais/maiúsculas, tipografia promocional de alto impacto) no topo do layout como o slogan/título principal da oferta (ex: "${data.campaignTitle.trim()}").`;
+  let postTypePrompt = "";
+  if (data.postType === "combo") {
+    postTypePrompt = "\n\nFORMATO E OBJETIVO DO POST: Combo / Kit de Produtos.\n- Apresente os itens dispostos de forma composta/agrupada em conjunto, sugerindo um kit promocional completo e harmonioso.";
+  } else if (data.postType === "promocao") {
+    postTypePrompt = "\n\nFORMATO E OBJETIVO DO POST: Promoção / Oferta Imperdível.\n- Destaque bem grande e visível um selo ou faixa de 'OFERTA IMPERDÍVEL', 'PROMOÇÃO' ou 'DESCONTO ESPECIAL' de alto impacto.";
+  } else if (data.postType === "encarte") {
+    postTypePrompt = "\n\nFORMATO E OBJETIVO DO POST: Encarte / Tabela de Ofertas.\n- Estilo encarte publicitário com visual comercial limpo e estruturado para apresentação de ofertas.";
+  } else if (data.postType === "produto") {
+    postTypePrompt = "\n\nFORMATO E OBJETIVO DO POST: Destaque para Produto Único.\n- FOCO ABSOLUTO no produto principal com composição e iluminação publicitária de alto impacto.";
   }
+
+  prompt += postTypePrompt;
 
   return prompt;
 }

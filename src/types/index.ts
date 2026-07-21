@@ -26,7 +26,8 @@ export interface PostGenerationData {
   templateId: string;
   campaignTitle?: string;
   hasHumanModel: boolean;
-  humanModelGender?: "man" | "woman";
+  humanModelGender?: "man" | "woman" | "kids" | "child" | string;
+  postType?: "produto" | "combo" | "promocao" | "encarte" | string;
   products?: ProductInfo[];
   dimension: "1:1" | "3:4" | "9:16";
 }
@@ -59,6 +60,6 @@ export interface BatchGenerationData {
   templateId: string;
   campaignTitle?: string;
   hasHumanModel: boolean;
-  humanModelGender?: "man" | "woman";
+  humanModelGender?: "man" | "woman" | "kids" | "child" | string;
   dimension: "1:1" | "3:4" | "9:16";
 }
