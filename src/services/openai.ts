@@ -72,6 +72,7 @@ export function generatePrompt(
 
   let humanModelPrompt = "";
   if (data.hasHumanModel) {
+    // Definimos o genero do modelo virtual para compor com o produto
     let genderStr = "feminino (mulher adulta)";
     if (data.humanModelGender === "man") {
       genderStr = "masculino (homem adulto)";
