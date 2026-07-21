@@ -178,12 +178,12 @@ export const TEMPLATES: Template[] = [
   {
     id: "dark-fashion",
     title: "Dark Fashion",
-    description: "Campanhas masculinas com visual cinematográfico e premium.",
+    description: "Campanhas sofisticadas com visual cinematográfico e premium.",
     previewColor: "bg-zinc-950 text-zinc-100 border border-zinc-800",
     category: "Moda",
     subcategory: "Moda Adulta",
     basePrompt: `
-Crie um post comercial inspirado em campanhas premium de moda masculina.
+Crie um post comercial inspirado em campanhas premium de moda e alta costura.
 
 A composição deve transmitir força, exclusividade e sofisticação.
 
@@ -228,7 +228,7 @@ Inspire-se na linguagem visual de marcas como:
 - Nike
 - Adidas Originals
 - HUGO
-- Zara Man
+- Zara
 - COS
 - Represent
 - Fear of God Essentials
@@ -236,7 +236,7 @@ Inspire-se na linguagem visual de marcas como:
 - Calvin Klein
 - Stone Island
 
-O resultado final deve transmitir exclusividade, moda contemporânea, masculinidade, elegância e acabamento editorial de alto padrão.
+O resultado final deve transmitir exclusividade, moda contemporânea, elegância e acabamento editorial de alto padrão.
 `,
   },
   {
