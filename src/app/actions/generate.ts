@@ -136,7 +136,7 @@ export async function generatePostAction(
           };
         }
         logoUrl = profile.logo_url || "";
-        contactNumber = profile.contact_number || "";
+        contactNumber = profile.display_phone || profile.display_contact_number || profile.contact_number || "";
         instagramProfile = profile.instagram_profile || "";
         userCredits = profile.credits !== undefined && profile.credits !== null ? profile.credits : 30;
         isPlanActive = profile.plan_active !== undefined && profile.plan_active !== null ? profile.plan_active : false;
