@@ -1,6 +1,5 @@
 import OpenAI, { toFile } from "openai";
 import sharp from "sharp";
-import axios from "axios";
 import { TEMPLATES, SYSTEM_PROMPT_TEMPLATE } from "@/lib/templates";
 import { PostGenerationData, GeneratedPostResponse } from "@/types";
 
@@ -206,8 +205,11 @@ async function getImageBuffer(input: string): Promise<Buffer | null> {
       }
     }
     if (input.startsWith("http://") || input.startsWith("https://")) {
-      const resp = await axios.get(input, { responseType: "arraybuffer", timeout: 12000 });
-      return Buffer.from(resp.data);
+      const resp = await fetch(input);
+      if (resp.ok) {
+        const arrayBuf = await resp.arrayBuffer();
+        return Buffer.from(arrayBuf);
+      }
     }
   } catch (err: any) {
     console.warn(`[getImageBuffer] Falha ao carregar imagem (${input.slice(0, 40)}...):`, err.message || err);
