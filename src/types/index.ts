@@ -30,6 +30,7 @@ export interface PostGenerationData {
   postType?: "produto" | "combo" | "promocao" | "encarte" | string;
   products?: ProductInfo[];
   dimension: "1:1" | "3:4" | "9:16";
+  logoUrl?: string;
 }
 
 export interface GeneratedPostResponse {

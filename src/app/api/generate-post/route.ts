@@ -57,6 +57,7 @@ export async function POST(request: Request) {
         humanModelGender,
         postType,
         dimension,
+        logoUrl,
       },
       userProfile
     );

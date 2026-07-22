@@ -1642,7 +1642,13 @@ REGRAS OBRIGATÓRIAS
 
 • O produto é sempre o protagonista absoluto.
 
-• O logotipo da marca será inserido programaticamente mais tarde via sistema. NUNCA desenhe, invente, simule ou escreva textos como "sua marca aqui", "sua logo aqui", "logo da empresa", "logo" ou qualquer texto substituto de logotipo na imagem ou dentro de abas e badges. Deixe os espaços, abas e o topo do post totalmente limpos, lisos e 100% vazios para que o logotipo da marca ({{logo_url}}) seja sobreposto posteriormente sem nenhuma obstrução visual.
+• A imagem de entrada fornecida contém a FOTO DO PRODUTO e o LOGOTIPO OFICIAL da marca do cliente.
+
+• A IA DEVE INCORPORAR O LOGOTIPO OFICIAL da marca na arte final do post no melhor local e enquadramento visual (como no topo central, rodapé ou canto superior/inferior do post).
+
+• MANTENHA O LOGOTIPO EXATAMENTE IGUAL ao original, sem alterar seu símbolo, formato, ícone ou estrutura visual. Apenas se for estritamente necessário para garantir alta visibilidade e contraste em relação ao fundo do post, a IA pode ajustar a cor do logotipo (por exemplo, aplicando cor branca sobre fundos escuros, ou cor preta/cor da marca sobre fundos claros).
+
+• NUNCA desenhe, invente ou escreva textos genéricos como "sua marca aqui", "sua logo aqui", "logo da empresa" ou "logo". Use estritamente o logotipo oficial fornecido na imagem de entrada.
 
 • Insira o contato do Instagram ({{instagram_profile}}) e o WhatsApp/Telefone de contato ({{contact_number}}) de forma elegante, discreta e minimalista nas margens ou rodapé da arte, preferencialmente acompanhados de ícones muito simples correspondentes.
 

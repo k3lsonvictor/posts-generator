@@ -1,4 +1,6 @@
 import OpenAI, { toFile } from "openai";
+import sharp from "sharp";
+import axios from "axios";
 import { TEMPLATES, SYSTEM_PROMPT_TEMPLATE } from "@/lib/templates";
 import { PostGenerationData, GeneratedPostResponse } from "@/types";
 
@@ -193,6 +195,81 @@ export async function editImage(
 }
 
 /**
+ * Helper to download an image from URL or parse base64 into Buffer.
+ */
+async function getImageBuffer(input: string): Promise<Buffer | null> {
+  try {
+    if (input.startsWith("data:image/")) {
+      const match = input.match(/^data:image\/[a-zA-Z0-9-.+]+;base64,(.+)$/);
+      if (match && match[2]) {
+        return Buffer.from(match[2], "base64");
+      }
+    }
+    if (input.startsWith("http://") || input.startsWith("https://")) {
+      const resp = await axios.get(input, { responseType: "arraybuffer", timeout: 12000 });
+      return Buffer.from(resp.data);
+    }
+  } catch (err: any) {
+    console.warn(`[getImageBuffer] Falha ao carregar imagem (${input.slice(0, 40)}...):`, err.message || err);
+  }
+  return null;
+}
+
+/**
+ * Combines product image and logo image into a single composite image Buffer for gpt-image-2 editing.
+ */
+export async function combineProductAndLogo(
+  productImageBase64: string,
+  logoUrl?: string | null
+): Promise<string> {
+  if (!logoUrl || !logoUrl.trim() || logoUrl === "Não fornecido") {
+    return productImageBase64;
+  }
+
+  try {
+    console.log(`[combineProductAndLogo] Baixando e preparando logotipo da marca (${logoUrl.slice(0, 50)}...)...`);
+    const logoBuffer = await getImageBuffer(logoUrl.trim());
+    if (!logoBuffer) {
+      console.warn(`[combineProductAndLogo] Não foi possível carregar o logotipo. Prosseguindo com a foto do produto.`);
+      return productImageBase64;
+    }
+
+    const productBuffer = await getImageBuffer(productImageBase64);
+    if (!productBuffer) {
+      return productImageBase64;
+    }
+
+    // Redimensiona o produto para 1024x1024
+    const baseCanvas = await sharp(productBuffer)
+      .resize(1024, 1024, { fit: "contain", background: { r: 255, g: 255, b: 255, alpha: 1 } })
+      .toBuffer();
+
+    // Redimensiona o logotipo mantendo a proporção (máx 260px de largura e 150px de altura)
+    const resizedLogo = await sharp(logoBuffer)
+      .resize(260, 150, { fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } })
+      .toBuffer();
+
+    // Posiciona o logotipo no topo superior esquerdo com margem de 32px
+    const compositeBuffer = await sharp(baseCanvas)
+      .composite([
+        {
+          input: resizedLogo,
+          top: 32,
+          left: 32,
+        },
+      ])
+      .png()
+      .toBuffer();
+
+    console.log(`[combineProductAndLogo] Foto do produto e logotipo combinados com SUCESSO em uma única imagem para a IA!`);
+    return `data:image/png;base64,${compositeBuffer.toString("base64")}`;
+  } catch (err: any) {
+    console.error(`[combineProductAndLogo] Erro ao combinar produto e logotipo:`, err.message || err);
+    return productImageBase64;
+  }
+}
+
+/**
  * Main service orchestration function to generate the post in a single flow.
  */
 export async function generatePost(
@@ -256,7 +333,12 @@ export async function generatePost(
 
     // Base64 de imagem canvas neutra de fallback caso nenhuma foto de produto tenha sido enviada
     const DEFAULT_CANVAS_BASE64 = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
-    const targetImage = images && images.length > 0 && images[0] ? images[0] : DEFAULT_CANVAS_BASE64;
+    let targetImage = images && images.length > 0 && images[0] ? images[0] : DEFAULT_CANVAS_BASE64;
+
+    const logoUrl = profile?.logoUrl || data.logoUrl;
+    if (logoUrl && logoUrl.trim() && logoUrl !== "Não fornecido") {
+      targetImage = await combineProductAndLogo(targetImage, logoUrl);
+    }
 
     // 2. Generate the image strictly using editImage with model "gpt-image-2"
     console.log(`[generatePost] Gerando imagem do post usando gpt-image-2...`);
