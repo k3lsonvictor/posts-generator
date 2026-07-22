@@ -743,7 +743,7 @@ export default function Home() {
               <Sparkles className="size-4.5 animate-pulse" />
             </div>
             <div className="flex flex-col">
-              <span className="text-sm font-bold tracking-tight">PostGen IA</span>
+              <span className="text-sm font-bold tracking-tight">Promto IA</span>
               <span className="text-[10px] text-muted-foreground leading-none">MVP - Gerador de Posts</span>
             </div>
           </div>
@@ -760,11 +760,10 @@ export default function Home() {
                 </div>
               )}
               {isPlanActive !== null && (
-                <div className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-bold shadow-sm ${
-                  isPlanActive
+                <div className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-bold shadow-sm ${isPlanActive
                     ? "bg-emerald-50 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-900/50 text-emerald-700 dark:text-emerald-400"
                     : "bg-rose-50 dark:bg-rose-950/20 border-rose-200 dark:border-rose-900/50 text-rose-700 dark:text-rose-400"
-                }`}>
+                  }`}>
                   <span className="relative flex h-2 w-2">
                     {isPlanActive && (
                       <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
@@ -828,8 +827,8 @@ export default function Home() {
                     setResult(undefined);
                   }}
                   className={`py-2 px-2.5 rounded-lg text-xs font-bold transition-all cursor-pointer truncate ${activeTab === "create"
-                      ? "bg-background text-foreground shadow-sm"
-                      : "text-muted-foreground hover:text-foreground"
+                    ? "bg-background text-foreground shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
                     }`}
                 >
                   Criar Novo Post
@@ -841,8 +840,8 @@ export default function Home() {
                     setResult(undefined);
                   }}
                   className={`py-2 px-2.5 rounded-lg text-xs font-bold transition-all cursor-pointer truncate ${activeTab === "enhance"
-                      ? "bg-background text-foreground shadow-sm"
-                      : "text-muted-foreground hover:text-foreground"
+                    ? "bg-background text-foreground shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
                     }`}
                 >
                   Melhorar Imagem
@@ -854,8 +853,8 @@ export default function Home() {
                     setResult(undefined);
                   }}
                   className={`py-2 px-2.5 rounded-lg text-xs font-bold transition-all cursor-pointer truncate ${activeTab === "bg-remove"
-                      ? "bg-background text-foreground shadow-sm"
-                      : "text-muted-foreground hover:text-foreground"
+                    ? "bg-background text-foreground shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
                     }`}
                 >
                   Remover Fundo
@@ -946,8 +945,8 @@ export default function Home() {
                         type="button"
                         onClick={() => setShowLogo(true)}
                         className={`px-3 py-1.5 text-xs font-semibold cursor-pointer transition-all ${showLogo
-                            ? "bg-stone-900 text-stone-50 dark:bg-stone-50 dark:text-stone-950 shadow-sm"
-                            : "bg-muted/30 hover:bg-muted text-muted-foreground"
+                          ? "bg-stone-900 text-stone-50 dark:bg-stone-50 dark:text-stone-950 shadow-sm"
+                          : "bg-muted/30 hover:bg-muted text-muted-foreground"
                           }`}
                       >
                         Exibir
@@ -956,8 +955,8 @@ export default function Home() {
                         type="button"
                         onClick={() => setShowLogo(false)}
                         className={`px-3 py-1.5 text-xs font-semibold cursor-pointer transition-all ${!showLogo
-                            ? "bg-stone-900 text-stone-50 dark:bg-stone-50 dark:text-stone-950 shadow-sm"
-                            : "bg-muted/30 hover:bg-muted text-muted-foreground"
+                          ? "bg-stone-900 text-stone-50 dark:bg-stone-50 dark:text-stone-950 shadow-sm"
+                          : "bg-muted/30 hover:bg-muted text-muted-foreground"
                           }`}
                       >
                         Ocultar
@@ -995,9 +994,8 @@ export default function Home() {
                   <div className="flex items-center gap-1.5 shrink-0">
                     <label
                       htmlFor="logo-file-upload"
-                      className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl border bg-background hover:bg-muted cursor-pointer transition-all shadow-sm ${
-                        isUploadingLogo ? "opacity-50 pointer-events-none" : ""
-                      }`}
+                      className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl border bg-background hover:bg-muted cursor-pointer transition-all shadow-sm ${isUploadingLogo ? "opacity-50 pointer-events-none" : ""
+                        }`}
                     >
                       {isUploadingLogo ? (
                         <RefreshCw className="size-3.5 animate-spin text-indigo-600 dark:text-indigo-400" />
@@ -1050,11 +1048,10 @@ export default function Home() {
                           <div
                             key={url + idx}
                             onClick={() => handleSelectLogo(url)}
-                            className={`group relative aspect-square rounded-xl border bg-stone-900/10 dark:bg-stone-100/10 flex items-center justify-center p-1.5 cursor-pointer transition-all ${
-                              isSelected
+                            className={`group relative aspect-square rounded-xl border bg-stone-900/10 dark:bg-stone-100/10 flex items-center justify-center p-1.5 cursor-pointer transition-all ${isSelected
                                 ? "border-indigo-600 ring-2 ring-indigo-600/40 bg-indigo-50/30 dark:bg-indigo-950/30 shadow-sm"
                                 : "border-muted/80 hover:border-indigo-400 hover:bg-muted/50"
-                            }`}
+                              }`}
                             title="Selecionar esta logo"
                           >
                             <img
@@ -1106,8 +1103,8 @@ export default function Home() {
                             type="button"
                             onClick={() => setLogoPosition(pos.id as any)}
                             className={`px-2 py-2 rounded-xl border text-[10px] font-semibold text-center transition-all cursor-pointer ${logoPosition === pos.id
-                                ? "border-indigo-600 bg-indigo-50/50 text-indigo-600 dark:border-indigo-500 dark:bg-indigo-950/20 dark:text-indigo-400 font-bold shadow-sm"
-                                : "border-muted hover:border-muted-foreground/30 hover:bg-muted/30"
+                              ? "border-indigo-600 bg-indigo-50/50 text-indigo-600 dark:border-indigo-500 dark:bg-indigo-950/20 dark:text-indigo-400 font-bold shadow-sm"
+                              : "border-muted hover:border-muted-foreground/30 hover:bg-muted/30"
                               }`}
                           >
                             {pos.label}
@@ -1288,7 +1285,7 @@ export default function Home() {
       {/* Footer */}
       <footer className="border-t py-6 mt-12 bg-background">
         <div className="container max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 px-4 sm:px-6 text-xs text-muted-foreground">
-          <p>© {new Date().getFullYear()} PostGen IA. Desenvolvido para validação de MVP.</p>
+          <p>© {new Date().getFullYear()} Promto IA. Desenvolvido para validação de MVP.</p>
           <div className="flex gap-4">
             <span>Next.js 16 App Router</span>
             <span>•</span>

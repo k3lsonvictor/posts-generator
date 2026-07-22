@@ -87,7 +87,7 @@ export default function PendingApprovalPage() {
             Sua conta está em análise
           </h1>
           <p className="text-sm text-muted-foreground leading-relaxed">
-            Obrigado por se cadastrar no <strong className="text-foreground">PostGen IA</strong>! Sua conta foi criada e no momento está aguardando a liberação de acesso pela nossa equipe.
+            Obrigado por se cadastrar no <strong className="text-foreground">Promto IA</strong>! Sua conta foi criada e no momento está aguardando a liberação de acesso pela nossa equipe.
           </p>
         </div>
 

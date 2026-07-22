@@ -215,7 +215,7 @@ export default function OnboardingPage() {
               <Sparkles className="size-4.5" />
             </div>
             <div>
-              <h1 className="text-sm font-bold tracking-tight">PostGen IA</h1>
+              <h1 className="text-sm font-bold tracking-tight">Promto IA</h1>
               <p className="text-[10px] text-muted-foreground leading-none">Configuração Inicial</p>
             </div>
           </div>
