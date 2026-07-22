@@ -1700,20 +1700,14 @@ Nunca utilize:
 - texturas no texto
 
 --------------------------------------------------
-CORES
+CORES E IDENTIDADE VISUAL DA MARCA
 --------------------------------------------------
 
-Utilize prioritariamente as cores da marca.
-
-No máximo três cores principais.
-
-Evite excesso de saturação.
-
-Evite gradientes exagerados.
-
-Evite muitas cores competindo entre si.
-
-Sempre mantenha excelente contraste e legibilidade.
+- Se o cliente possuir cores oficiais definidas (Cor Primária: {{primary_color}} | Cor Secundária: {{secondary_color}}), utilize-as OBRIGATORIAMENTE como a base estética e a identidade visual do post.
+- Se as cores NÃO estiverem definidas pelo usuário ({{primary_color}}), VOCÊ DEVE ATUAR COMO UM DESIGNER GRÁFICO / DIRETOR DE ARTE EXPERIENTE: selecione e componha autonomamente uma paleta de cores harmoniosa, sofisticada e de alto padrão sob medida para o produto, seu segmento comercial e a emoção desejada (ex: tons de madeira, terra e creme para padaria/gastronomia artesanal, tons de grafite, preto e dourado para moda premium/luxo, tons vibrantes de alto contraste para ofertas de varejo).
+- Cor Primária ({{primary_color}}): Aplique como a cor base principal para fundos de destaque, cartões, estruturas geométricas, molduras ou para a cor dos títulos principais.
+- Cor Secundária ({{secondary_color}}): Aplique em detalhes de acento, botões de ação (CTA), badges de preço, sublinhados, ícones de contato e destaques tipográficos.
+- As cores dos textos e fontes DEVEM utilizar cores de alto contraste em relação ao fundo (como branco puro, creme ou preto sobre as cores da marca) para garantir leitura imediata e uma identidade visual limpa e profissional.
 
 --------------------------------------------------
 COMPOSIÇÃO

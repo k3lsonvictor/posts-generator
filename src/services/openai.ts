@@ -65,9 +65,16 @@ export function generatePrompt(
   const ctaText = data.cta && data.cta.trim()
     ? data.cta.trim()
     : "Não fornecido (NÃO inclua nenhum botão de CTA, pílula ou texto de ação no post. Deixe a arte totalmente sem botão).";
-  prompt = prompt.replace("{{cta}}", ctaText);
-  prompt = prompt.replace("{{primary_color}}", data.primaryColor);
-  prompt = prompt.replace("{{secondary_color}}", data.secondaryColor);
+  const primaryColorText = (data.primaryColor && data.primaryColor.trim() && data.primaryColor !== "undefined")
+    ? data.primaryColor.trim()
+    : "Não definida pelo usuário (ATUE COMO UM DIRETOR DE ARTE / DESIGNER SÊNIOR: escolha autonomamente uma paleta de cores altamente profissional, elegante e harmoniosa adequada ao produto, segmento e nicho comercial como um designer experiente faria).";
+
+  const secondaryColorText = (data.secondaryColor && data.secondaryColor.trim() && data.secondaryColor !== "undefined")
+    ? data.secondaryColor.trim()
+    : "Não definida (escolha uma cor de acento complementar de alto contraste).";
+
+  prompt = prompt.replace("{{primary_color}}", primaryColorText);
+  prompt = prompt.replace("{{secondary_color}}", secondaryColorText);
   prompt = prompt.replace("{{product_description}}", productDescription);
   const contactText = (profile?.contactNumber && profile.contactNumber.trim() && profile.contactNumber !== "Não fornecido")
     ? `Inclua o número de telefone de contato '${profile.contactNumber.trim()}' no post.`
