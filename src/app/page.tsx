@@ -896,7 +896,7 @@ export default function Home() {
                   <span>
                     {activeTab === "create"
                       ? savedFormValues?.dimension === "3:4"
-                        ? "1080 x 1350 (Feed 3:4)"
+                        ? "1080 x 1440 (Feed 3:4)"
                         : savedFormValues?.dimension === "9:16"
                           ? "1080 x 1920 (Stories 9:16)"
                           : "1080 x 1080 (Feed 1:1)"

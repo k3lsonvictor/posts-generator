@@ -277,7 +277,7 @@ export function PostForm({ onSubmit, isLoading, initialValues }: PostFormProps) 
                   3:4
                 </div>
                 <span className="text-xs font-semibold">Retrato</span>
-                <span className="text-[10px] text-muted-foreground">Feed (3:4)</span>
+                <span className="text-[10px] text-muted-foreground">1080 x 1440 (3:4)</span>
               </button>
 
               <button
