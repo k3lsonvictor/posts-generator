@@ -48,8 +48,9 @@ export function generatePrompt(
   prompt = prompt.replace("{{template_prompt}}", template.basePrompt);
   prompt = prompt.replace("{{product_name}}", data.productName);
   const descriptionText = data.description && data.description.trim()
-    ? data.description
+    ? `Legenda e contexto comercial fornecidos pelo cliente: "${data.description.trim()}". Considere estas informações para compor o post e destacar os diferenciais do produto ou do estabelecimento.`
     : `Crie e inclua uma pequena descrição comercial curta, persuasiva e atraente perfeitamente adequada ao produto "${data.productName || "divulgado"}" e ao contexto da oferta.`;
+  prompt = prompt.replace("{{description}}", descriptionText);
   const isWishPost = !data.price ||
     data.price.trim().toLowerCase() === "consulte" ||
     data.price.trim().toLowerCase().includes("desejo") ||
