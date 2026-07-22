@@ -14,7 +14,7 @@ export async function POST(request: Request) {
       primaryColor,
       secondaryColor,
       cta,
-      dimension = "1:1",
+      dimension = "3:4",
       hasHumanModel = false,
       humanModelGender,
       postType = "produto",

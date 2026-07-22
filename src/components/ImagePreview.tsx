@@ -22,7 +22,7 @@ export function ImagePreview({
   onGenerateAgain,
   onModifyPrompt,
   isGenerating,
-  dimension = "1:1",
+  dimension = "3:4",
   productName,
 }: ImagePreviewProps) {
 

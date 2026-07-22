@@ -493,7 +493,7 @@ export default function Home() {
 
     const timer = setTimeout(async () => {
       let finalImageUrl = rawImageUrl;
-      const currentDimension = savedFormValues?.dimension || "1:1";
+      const currentDimension = savedFormValues?.dimension || "3:4";
 
       if (showLogo && userLogoUrl) {
         try {
@@ -918,7 +918,7 @@ export default function Home() {
                   onGenerateAgain={handleGenerateAgain}
                   onModifyPrompt={handleModifyPrompt}
                   isGenerating={isGenerating}
-                  dimension={activeTab === "create" ? (savedFormValues?.dimension || "1:1") : "1:1"}
+                  dimension={activeTab === "create" ? (savedFormValues?.dimension || "3:4") : "3:4"}
                   productName={
                     activeTab === "create"
                       ? (savedFormValues?.productName || (savedFormValues?.products && savedFormValues.products[0]?.name) || "")

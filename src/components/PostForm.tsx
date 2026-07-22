@@ -124,7 +124,7 @@ const DEFAULT_VALUES: PostFormValues = {
   hasHumanModel: false,
   humanModelGender: "woman",
   products: [],
-  dimension: "1:1",
+  dimension: "3:4",
 };
 
 export function PostForm({ onSubmit, isLoading, initialValues }: PostFormProps) {
