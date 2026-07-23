@@ -1742,8 +1742,9 @@ Nunca altere:
 
 - Nome
 - Preço
-- CTA
 - Descrição
+
+Apenas o CTA que caso não seja informado ou estiver presente no prompt com o formato {{cta}} deve ser substituído por uma chamada de ação que serve para o contextos gerais.
 
 Nunca invente frases promocionais.
 
