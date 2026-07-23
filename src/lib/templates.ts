@@ -1646,9 +1646,10 @@ REGRAS OBRIGATÓRIAS
 
 • Insira o contato do Instagram ({{instagram_profile}}) e o WhatsApp/Telefone de contato ({{contact_number}}) de forma elegante, discreta e minimalista nas margens ou rodapé da arte, preferencialmente acompanhados de ícones muito simples correspondentes.
 
-• IMPORTANTE SOBRE MANEQUINS DE LOJA: Um manequim de plástico, gesso, fibra ou sem rosto NUNCA DEVE ser considerado uma pessoa ou modelo humano real. Se a imagem original mostrar a peça de roupa em um MANEQUIM, cabide, mesa ou produto isolado, e a instrução de modelo humano estiver ativa, a IA DEVE REMOVER E SUBSTITUIR O MANEQUIM por um(a) modelo humano(a) real vestindo a peça.
-
-• Se a imagem original mostrar uma peça de roupa vestida por uma PESSOA / MODELO HUMANO REAL em carne e osso, mantenha essa pessoa vestindo a mesma peça de roupa.
+• REGRAS DE PRODUTO E MANEQUIM DE LOJA:
+  - O produto (a peça de roupa) deve ter seu corte, cores, estampas e tecido preservados com fidelidade.
+  - MANEQUINS DE PLÁSTICO, DE GESSO OU CABIDES NÃO SÃO O PRODUTO E NÃO SÃO PESSOAS REAIS.
+  - Quando a opção de modelo humano estiver ativa, VOCÊ DEVE OBRIGATORIAMENTE REMOVER E DELETAR O MANEQUIM DE PLÁSTICO E VESTIR A PEÇA DE ROUPA EM UMA MODELO HUMANA REAL (mulher adulta de verdade com rosto, pele e cabelos reais).
 
 • Quando a roupa estiver em um manequim ou sem modelo humano, siga obrigatoriamente as instruções abaixo:
 {{human_model_prompt}}
