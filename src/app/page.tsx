@@ -7,10 +7,11 @@ import { toast } from "sonner";
 
 import { PostForm, PostFormValues, EnhanceImageForm, EnhanceImageFormValues, RemoveBgForm, RemoveBgFormValues } from "@/components/PostForm";
 import { ImagePreview } from "@/components/ImagePreview";
+import { BatchPreview } from "@/components/BatchPreview";
 import { LoadingOverlay } from "@/components/LoadingOverlay";
 import { generatePostAction, enhanceImageAction, removeBackgroundAction } from "@/app/actions/generate";
 import { deleteUserLogoAction } from "@/app/actions/auth";
-import { GeneratedPostResponse } from "@/types";
+import { GeneratedPostResponse, BatchPostResult } from "@/types";
 import { createClient } from "@/lib/supabase/client";
 import { User } from "@supabase/supabase-js";
 import { playSuccessSound } from "@/lib/audio";
@@ -259,6 +260,8 @@ export default function Home() {
   const [activeTab, setActiveTab] = useState<"create" | "enhance" | "bg-remove">("create");
   const [isGenerating, setIsGenerating] = useState(false);
   const [result, setResult] = useState<GeneratedPostResponse | undefined>(undefined);
+  const [batchResults, setBatchResults] = useState<BatchPostResult[]>([]);
+  const [loadingStatusText, setLoadingStatusText] = useState<string>("");
   const [savedFormValues, setSavedFormValues] = useState<Partial<PostFormValues> | undefined>(undefined);
   const [savedEnhanceValues, setSavedEnhanceValues] = useState<Partial<EnhanceImageFormValues> | undefined>(undefined);
   const [user, setUser] = useState<User | null>(null);
@@ -540,6 +543,7 @@ export default function Home() {
     setIsGenerating(true);
     setResult(undefined);
     setRawImageUrl("");
+    setBatchResults([]);
     setSavedFormValues(data);
 
     if (typeof window !== "undefined" && window.innerWidth < 768) {
@@ -550,69 +554,165 @@ export default function Home() {
     }
 
     try {
-      let imagesToSend = [...data.productImages];
-      if (imagesToSend.length > 1 || data.dimension !== "1:1") {
-        try {
-          const combined = await combineImagesIntoGrid(imagesToSend, data.dimension);
-          if (imagesToSend.length > 1) {
-            imagesToSend[0] = combined; // Replace first element with the combined grid image
-          } else {
-            imagesToSend = [combined];
-          }
-        } catch (e) {
-          console.error("Erro ao combinar imagens no grid:", e);
+      if (data.generationMode === "batch") {
+        const totalItems = data.productImages.length;
+        if (totalItems === 0) {
+          toast.error("Envie pelo menos 1 imagem de produto para gerar o lote.");
+          setIsGenerating(false);
+          return;
         }
-      }
 
-      const response = await generatePostAction({
-        productImages: JSON.stringify(imagesToSend),
-        productName: data.productName || (data.products && data.products[0]?.name) || "",
-        description: data.description || (data.products && data.products[0]?.description) || "",
-        price: data.price || (data.products && data.products[0]?.price) || "",
-        primaryColor: data.primaryColor,
-        secondaryColor: data.secondaryColor,
-        cta: data.cta,
-        templateId: data.templateId,
-        campaignTitle: data.campaignTitle,
-        hasHumanModel: data.hasHumanModel,
-        humanModelGender: data.humanModelGender,
-        products: data.products,
-        dimension: data.dimension,
-      });
+        if (userCredits !== null && userCredits < totalItems) {
+          toast.error(
+            `Créditos insuficientes: você possui ${userCredits} crédito(s), mas precisa de ${totalItems} créditos para gerar este lote.`
+          );
+          setIsGenerating(false);
+          return;
+        }
 
-      if (response.success && response.data) {
-        setRawImageUrl(response.data.imageUrl);
-        setResult({
-          imageUrl: response.data.imageUrl,
-          revisedPrompt: response.data.revisedPrompt,
-          tokenUsage: response.data.tokenUsage,
+        const generatedBatchList: BatchPostResult[] = [];
+
+        for (let i = 0; i < totalItems; i++) {
+          const productImg = data.productImages[i];
+          const prodInfo = data.products?.[i] || {
+            name: data.productName || `Produto ${i + 1}`,
+            price: data.price || "Consulte",
+            description: data.description,
+          };
+
+          setLoadingStatusText(`Gerando post ${i + 1} de ${totalItems}: ${prodInfo.name}...`);
+
+          let imageToSend = productImg;
+          if (data.dimension !== "1:1") {
+            try {
+              imageToSend = await combineImagesIntoGrid([productImg], data.dimension);
+            } catch (e) {
+              console.error("Erro ao formatar dimensão do post:", e);
+            }
+          }
+
+          const response = await generatePostAction({
+            generationMode: "single",
+            productImages: JSON.stringify([imageToSend]),
+            productName: prodInfo.name,
+            description: prodInfo.description || "",
+            price: prodInfo.price,
+            primaryColor: data.primaryColor,
+            secondaryColor: data.secondaryColor,
+            cta: data.cta,
+            templateId: data.templateId,
+            campaignTitle: data.campaignTitle,
+            hasHumanModel: data.hasHumanModel,
+            humanModelGender: data.humanModelGender,
+            dimension: data.dimension,
+          });
+
+          if (response.success && response.data) {
+            let finalImageUrl = response.data.imageUrl;
+            if (showLogo && userLogoUrl) {
+              try {
+                finalImageUrl = await overlayLogoOnPost(
+                  response.data.imageUrl,
+                  userLogoUrl,
+                  data.dimension,
+                  logoPosition,
+                  logoScale,
+                  logoOffsetX,
+                  logoOffsetY
+                );
+              } catch (err) {
+                console.error("Erro ao aplicar logo em post do lote:", err);
+              }
+            }
+
+            const itemResult: BatchPostResult = {
+              id: `batch-${Date.now()}-${i}`,
+              productName: prodInfo.name,
+              price: prodInfo.price,
+              imageUrl: finalImageUrl,
+              revisedPrompt: response.data.revisedPrompt,
+            };
+
+            generatedBatchList.push(itemResult);
+
+            if (response.updatedCredits !== undefined) {
+              setUserCredits(response.updatedCredits);
+            }
+
+            setRawImageUrl(finalImageUrl);
+            setResult({
+              imageUrl: finalImageUrl,
+              revisedPrompt: response.data.revisedPrompt,
+            });
+          } else {
+            toast.error(response.error || `Falha ao gerar post para "${prodInfo.name}".`);
+          }
+        }
+
+        if (generatedBatchList.length > 0) {
+          setBatchResults(generatedBatchList);
+          playSuccessSound();
+          toast.success(`Lote com ${generatedBatchList.length} post(s) gerado com sucesso!`);
+        }
+      } else {
+        // Single Post Generation Mode
+        let imagesToSend = [...data.productImages];
+        if (imagesToSend.length > 1 || data.dimension !== "1:1") {
+          try {
+            const combined = await combineImagesIntoGrid(imagesToSend, data.dimension);
+            if (imagesToSend.length > 1) {
+              imagesToSend[0] = combined;
+            } else {
+              imagesToSend = [combined];
+            }
+          } catch (e) {
+            console.error("Erro ao combinar imagens no grid:", e);
+          }
+        }
+
+        setLoadingStatusText("Sua arte está sendo criada...");
+
+        const response = await generatePostAction({
+          generationMode: "single",
+          productImages: JSON.stringify(imagesToSend),
+          productName: data.productName || (data.products && data.products[0]?.name) || "",
+          description: data.description || (data.products && data.products[0]?.description) || "",
+          price: data.price || (data.products && data.products[0]?.price) || "",
+          primaryColor: data.primaryColor,
+          secondaryColor: data.secondaryColor,
+          cta: data.cta,
+          templateId: data.templateId,
+          campaignTitle: data.campaignTitle,
+          hasHumanModel: data.hasHumanModel,
+          humanModelGender: data.humanModelGender,
+          products: data.products,
+          dimension: data.dimension,
         });
 
-        if (response.updatedCredits !== undefined) {
-          setUserCredits(response.updatedCredits);
-        }
+        if (response.success && response.data) {
+          setRawImageUrl(response.data.imageUrl);
+          setResult({
+            imageUrl: response.data.imageUrl,
+            revisedPrompt: response.data.revisedPrompt,
+            tokenUsage: response.data.tokenUsage,
+          });
 
-        if (response.data.tokenUsage) {
-          console.log("=========================================");
-          console.log("📊 LOG DE CONSUMO DE TOKENS (ESTIMADO)");
-          console.log(`- Caracteres do Prompt: ${response.data.tokenUsage.promptCharacters}`);
-          console.log(`- Tokens de Prompt Estimados: ${response.data.tokenUsage.estimatedPromptTokens} tokens`);
-          console.log(`- Quantidade de Imagens: ${response.data.tokenUsage.imagesCount}`);
-          console.log(`- Custo Estimado: $${response.data.tokenUsage.estimatedCostUsd} USD`);
-          console.log(`- Tempo de Geração: ${response.data.tokenUsage.elapsedTimeSeconds}s`);
-          console.log("=========================================");
-        }
+          if (response.updatedCredits !== undefined) {
+            setUserCredits(response.updatedCredits);
+          }
 
-        playSuccessSound();
-        toast.success("Post gerado com sucesso!");
-      } else {
-        toast.error(response.error || "Falha ao gerar o post.");
+          playSuccessSound();
+          toast.success("Post gerado com sucesso!");
+        } else {
+          toast.error(response.error || "Falha ao gerar o post.");
+        }
       }
     } catch (error) {
       console.error(error);
       toast.error("Ocorreu um erro ao processar a geração do post.");
     } finally {
       setIsGenerating(false);
+      setLoadingStatusText("");
     }
   };
 
@@ -907,10 +1007,24 @@ export default function Home() {
               </div>
 
               {/* Loader Overlay (only active when generating) */}
-              <LoadingOverlay isLoading={isGenerating} />
+              <LoadingOverlay isLoading={isGenerating} statusText={loadingStatusText} />
 
               {/* Preview Content */}
-              <div className="flex-1 flex flex-col justify-center">
+              <div className="flex-1 flex flex-col justify-center space-y-6">
+                {activeTab === "create" && batchResults.length > 0 && !isGenerating && (
+                  <BatchPreview
+                    results={batchResults}
+                    dimension={savedFormValues?.dimension || "3:4"}
+                    onSelectResult={(item) => {
+                      setResult({
+                        imageUrl: item.imageUrl,
+                        revisedPrompt: item.revisedPrompt,
+                      });
+                      setRawImageUrl(item.imageUrl);
+                    }}
+                  />
+                )}
+
                 <ImagePreview
                   imageUrl={result?.imageUrl}
                   revisedPrompt={result?.revisedPrompt}

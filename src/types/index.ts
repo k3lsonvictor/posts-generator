@@ -16,6 +16,7 @@ export interface ProductInfo {
 }
 
 export interface PostGenerationData {
+  generationMode?: "single" | "batch";
   productImages: string; // JSON string of array of base64 strings of the uploaded product photos
   productName: string;
   description?: string;
@@ -30,6 +31,14 @@ export interface PostGenerationData {
   postType?: "produto" | "combo" | "promocao" | "encarte" | string;
   products?: ProductInfo[];
   dimension: "1:1" | "3:4" | "9:16";
+}
+
+export interface BatchPostResult {
+  id: string;
+  productName: string;
+  price: string;
+  imageUrl: string;
+  revisedPrompt?: string;
 }
 
 export interface GeneratedPostResponse {

@@ -6,6 +6,7 @@ import { Sparkles, Image, Palette, FileText, Lightbulb } from "lucide-react";
 
 interface LoadingOverlayProps {
   isLoading: boolean;
+  statusText?: string;
 }
 
 const STAGES = [
@@ -38,7 +39,7 @@ const CAROUSEL_IMAGES = [
   "https://images.unsplash.com/photo-1560343090-f0409e92791a?auto=format&fit=crop&w=800&q=80"
 ];
 
-export function LoadingOverlay({ isLoading }: LoadingOverlayProps) {
+export function LoadingOverlay({ isLoading, statusText }: LoadingOverlayProps) {
   const [progress, setProgress] = useState(0);
   const [ActiveIcon, setActiveIcon] = useState<React.ComponentType<{ className?: string }>>(Sparkles);
   const [currentImgIdx, setCurrentImgIdx] = useState(0);
@@ -151,7 +152,7 @@ export function LoadingOverlay({ isLoading }: LoadingOverlayProps) {
 
         <div className="space-y-3">
           <h3 className="text-lg font-bold tracking-tight text-white drop-shadow-sm flex items-center justify-center gap-2">
-            <span>Sua arte está sendo criada</span>
+            <span>{statusText || "Sua arte está sendo criada"}</span>
             <Sparkles className="size-4 text-indigo-400 animate-spin" />
           </h3>
           

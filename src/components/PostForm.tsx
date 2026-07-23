@@ -5,7 +5,7 @@ import Image from "next/image";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { Sparkles, SlidersHorizontal, ChevronDown, Scissors } from "lucide-react";
+import { Sparkles, SlidersHorizontal, ChevronDown, Scissors, Layers, Package } from "lucide-react";
 
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -25,6 +25,7 @@ import {
 } from "@/components/ui/select";
 
 export const postFormSchema = z.object({
+  generationMode: z.enum(["single", "batch"]).optional(),
   productImages: z.array(z.string()).min(1, "A foto do produto é obrigatória."),
   productName: z.string().optional(),
   description: z.string().optional(),
@@ -45,26 +46,22 @@ export const postFormSchema = z.object({
   ).optional(),
   dimension: z.enum(["1:1", "3:4", "9:16"]),
 }).superRefine((data, ctx) => {
-  const template = TEMPLATES.find((t) => t.id === data.templateId);
-  const isMultiImageStyle = isMultiImageTemplate(template);
-  const max = getMaxImagesForTemplate(template);
-  const categoryLabel = template?.subcategory || template?.category || "";
+  const isBatchMode = data.generationMode === "batch";
 
-  if (data.productImages.length > max) {
-    ctx.addIssue({
-      code: z.ZodIssueCode.custom,
-      message: `Para o estilo de template selecionado (${categoryLabel}), o máximo de fotos permitido é ${max}.`,
-      path: ["productImages"],
-    });
-  }
+  if (isBatchMode) {
+    if (!data.productImages || data.productImages.length === 0) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Envie pelo menos uma foto de produto para o lote.",
+        path: ["productImages"],
+      });
+      return;
+    }
 
-  const showMultipleProducts = isMultiImageStyle && data.productImages.length > 1;
-
-  if (showMultipleProducts) {
     if (!data.products || data.products.length !== data.productImages.length) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: "Informações de todos os produtos são obrigatórias.",
+        message: "Por favor, preencha as informações de todos os produtos enviados.",
         path: ["products"],
       });
       return;
@@ -87,19 +84,62 @@ export const postFormSchema = z.object({
       }
     });
   } else {
-    if (!data.productName || data.productName.trim().length < 2) {
+    const template = TEMPLATES.find((t) => t.id === data.templateId);
+    const isMultiImageStyle = isMultiImageTemplate(template);
+    const max = getMaxImagesForTemplate(template);
+    const categoryLabel = template?.subcategory || template?.category || "";
+
+    if (data.productImages.length > max) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: "O nome do produto deve ter pelo menos 2 caracteres.",
-        path: ["productName"],
+        message: `Para o estilo de template selecionado (${categoryLabel}), o máximo de fotos permitido é ${max}.`,
+        path: ["productImages"],
       });
     }
-    if (!data.price || !data.price.trim()) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        message: "O preço é obrigatório.",
-        path: ["price"],
+
+    const showMultipleProducts = isMultiImageStyle && data.productImages.length > 1;
+
+    if (showMultipleProducts) {
+      if (!data.products || data.products.length !== data.productImages.length) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "Informações de todos os produtos são obrigatórias.",
+          path: ["products"],
+        });
+        return;
+      }
+
+      data.products.forEach((prod, index) => {
+        if (!prod.name || prod.name.trim().length < 2) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: "O nome do produto deve ter pelo menos 2 caracteres.",
+            path: ["products", index, "name"],
+          });
+        }
+        if (!prod.price || !prod.price.trim()) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: "O preço é obrigatório.",
+            path: ["products", index, "price"],
+          });
+        }
       });
+    } else {
+      if (!data.productName || data.productName.trim().length < 2) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "O nome do produto deve ter pelo menos 2 caracteres.",
+          path: ["productName"],
+        });
+      }
+      if (!data.price || !data.price.trim()) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "O preço é obrigatório.",
+          path: ["price"],
+        });
+      }
     }
   }
 });
@@ -113,6 +153,7 @@ interface PostFormProps {
 }
 
 const DEFAULT_VALUES: PostFormValues = {
+  generationMode: "single",
   productImages: [],
   productName: "",
   description: "",
@@ -142,6 +183,8 @@ export function PostForm({ onSubmit, isLoading, initialValues }: PostFormProps) 
     mode: "onChange",
   });
 
+  const generationMode = watch("generationMode") || "single";
+  const isBatchMode = generationMode === "batch";
   const hasHumanModel = watch("hasHumanModel");
   const templateId = watch("templateId");
   const rawProductImages = watch("productImages");
@@ -168,16 +211,28 @@ export function PostForm({ onSubmit, isLoading, initialValues }: PostFormProps) 
   React.useEffect(() => {
     if (!templateId) return;
     const selectedTemplate = TEMPLATES.find((t) => t.id === templateId);
-    const max = getMaxImagesForTemplate(selectedTemplate);
+    const max = isBatchMode ? 20 : getMaxImagesForTemplate(selectedTemplate);
 
     if (typeof rawProductImages === "string" && rawProductImages) {
       setValue("productImages", [rawProductImages]);
     } else if (Array.isArray(rawProductImages) && rawProductImages.length > max) {
       setValue("productImages", rawProductImages.slice(0, max));
     }
-  }, [templateId, rawProductImages, setValue]);
+  }, [templateId, rawProductImages, isBatchMode, setValue]);
 
   React.useEffect(() => {
+    if (isBatchMode) {
+      const currentProducts = getValues("products") || [];
+      const targetLen = productImages.length;
+      if (currentProducts.length !== targetLen) {
+        const newProducts = Array.from({ length: targetLen }, (_, i) => {
+          return currentProducts[i] || { name: "", price: "", description: "" };
+        });
+        setValue("products", newProducts, { shouldValidate: true });
+      }
+      return;
+    }
+
     if (!templateId) return;
     const selectedTemplate = TEMPLATES.find((t) => t.id === templateId);
     const isMultiImageStyle = isMultiImageTemplate(selectedTemplate);
@@ -200,16 +255,70 @@ export function PostForm({ onSubmit, isLoading, initialValues }: PostFormProps) 
         setValue("products", [], { shouldValidate: true });
       }
     }
-  }, [templateId, productImages, setValue, getValues]);
+  }, [templateId, productImages, isBatchMode, setValue, getValues]);
 
   const selectedTemplate = TEMPLATES.find((t) => t.id === templateId);
   const isMultiImageStyle = isMultiImageTemplate(selectedTemplate);
 
-  const maxImages = getMaxImagesForTemplate(selectedTemplate);
-  const showMultipleProducts = isMultiImageStyle && productImages.length > 1;
+  const maxImages = isBatchMode ? 20 : getMaxImagesForTemplate(selectedTemplate);
+  const showMultipleProducts = isBatchMode || (isMultiImageStyle && productImages.length > 1);
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 pb-20 md:pb-0">
+      {/* Modo de Geração: Post Único ou Gerar em Lote */}
+      <div className="space-y-2 p-3.5 rounded-2xl bg-gradient-to-r from-indigo-500/10 via-purple-500/10 to-pink-500/10 border border-indigo-500/20 shadow-sm">
+        <Label className="text-xs font-bold text-indigo-950 dark:text-indigo-200 uppercase tracking-wider flex items-center gap-1.5">
+          <Layers className="size-4 text-indigo-600 dark:text-indigo-400" />
+          Modo de Geração de Posts
+        </Label>
+        <Controller
+          name="generationMode"
+          control={control}
+          render={({ field }) => (
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  field.onChange("single");
+                  setValue("productImages", []);
+                  setValue("products", []);
+                }}
+                className={`flex items-center justify-center gap-2 p-2.5 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
+                  field.value === "single" || !field.value
+                    ? "bg-white dark:bg-stone-900 border-indigo-600 text-indigo-600 dark:text-indigo-400 shadow-sm"
+                    : "border-transparent bg-transparent text-muted-foreground hover:bg-white/50 dark:hover:bg-stone-900/50"
+                }`}
+              >
+                <Sparkles className="size-4" />
+                <span>Post Único</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  field.onChange("batch");
+                  setValue("productImages", []);
+                  setValue("products", []);
+                }}
+                className={`flex items-center justify-center gap-2 p-2.5 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
+                  field.value === "batch"
+                    ? "bg-white dark:bg-stone-900 border-indigo-600 text-indigo-600 dark:text-indigo-400 shadow-sm"
+                    : "border-transparent bg-transparent text-muted-foreground hover:bg-white/50 dark:hover:bg-stone-900/50"
+                }`}
+              >
+                <Layers className="size-4" />
+                <span>Gerar em Lote</span>
+              </button>
+            </div>
+          )}
+        />
+        <p className="text-[11px] text-muted-foreground px-1">
+          {isBatchMode
+            ? "Gere múltiplos posts individuais de uma só vez. Envie os produtos e informe os nomes e preços de cada um."
+            : "Crie um anúncio de alta conversão para um produto específico ou combo."}
+        </p>
+      </div>
+
       {/* Step 1: Choose Template */}
       <div className="space-y-2">
         <Label className="text-sm font-semibold flex items-center gap-1.5">
@@ -306,8 +415,13 @@ export function PostForm({ onSubmit, isLoading, initialValues }: PostFormProps) 
       <div className="space-y-2">
         <Label className="text-sm font-semibold flex items-center gap-1.5">
           <span className="flex items-center justify-center size-5 rounded-full bg-primary/10 text-primary text-[11px] font-bold">3</span>
-          Fotos do Produto
+          {isBatchMode ? "Fotos dos Produtos do Lote" : "Fotos do Produto"}
         </Label>
+        {isBatchMode && (
+          <p className="text-xs text-muted-foreground">
+            Envie as fotos de todos os produtos que deseja gerar neste lote (até 20 produtos).
+          </p>
+        )}
         <Controller
           name="productImages"
           control={control}
@@ -328,7 +442,7 @@ export function PostForm({ onSubmit, isLoading, initialValues }: PostFormProps) 
       <div className="space-y-4">
         <Label className="text-sm font-semibold flex items-center gap-1.5">
           <span className="flex items-center justify-center size-5 rounded-full bg-primary/10 text-primary text-[11px] font-bold">4</span>
-          Informações do Post
+          {isBatchMode ? "Nome e Preço de Cada Produto" : "Informações do Post"}
         </Label>
 
         <Card className="border border-muted/60 bg-muted/10 shadow-none">
@@ -351,13 +465,30 @@ export function PostForm({ onSubmit, isLoading, initialValues }: PostFormProps) 
                   {...register("campaignTitle")}
                 />
                 <p className="text-[11px] text-muted-foreground">
-                  Título de destaque para aparecer no topo da promoção (ex: "OFERTA DA SEMANA").
+                  Título de destaque para aparecer no topo das artes.
                 </p>
               </div>
             )}
 
-            {showMultipleProducts ? (
+            {isBatchMode && productImages.length === 0 ? (
+              <div className="p-4 text-center rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-900 dark:text-amber-200 space-y-1">
+                <p className="text-xs font-semibold">📸 Nenhuma foto enviada ainda</p>
+                <p className="text-[11px] text-muted-foreground">
+                  Envie as fotos dos produtos no <strong>Passo 3</strong> acima para informar o nome e o preço de cada um.
+                </p>
+              </div>
+            ) : showMultipleProducts ? (
               <div className="space-y-4">
+                {isBatchMode && (
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold text-muted-foreground uppercase">
+                      Produtos no Lote ({productImages.length})
+                    </span>
+                    <span className="text-[11px] text-indigo-600 dark:text-indigo-400 font-semibold">
+                      Preencha os dados abaixo
+                    </span>
+                  </div>
+                )}
                 {productImages.map((imgBase64, index) => {
                   const prodError = errors.products?.[index] as any;
                   return (
@@ -372,7 +503,7 @@ export function PostForm({ onSubmit, isLoading, initialValues }: PostFormProps) 
                             className="object-contain p-1"
                             unoptimized
                           />
-                          <div className="absolute bottom-0 right-0 bg-black/60 text-[9px] text-white px-1 py-0.5 rounded font-mono">
+                          <div className="absolute bottom-0 right-0 bg-indigo-600 text-[9px] text-white px-1.5 py-0.5 rounded font-mono font-bold">
                             #{index + 1}
                           </div>
                         </div>
@@ -380,12 +511,12 @@ export function PostForm({ onSubmit, isLoading, initialValues }: PostFormProps) 
                         {/* Inputs */}
                         <div className="flex-1 w-full space-y-3">
                           <div className="text-xs font-semibold text-muted-foreground uppercase flex items-center gap-1">
-                            <span>Produto {index + 1}</span>
+                            <span>Produto #{index + 1}</span>
                           </div>
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div className="space-y-1">
                               <Label htmlFor={`products.${index}.name`} className="text-[11px] font-medium text-muted-foreground">
-                                Nome do Produto
+                                Nome do Produto <span className="text-destructive">*</span>
                               </Label>
                               <Input
                                 id={`products.${index}.name`}
@@ -401,7 +532,7 @@ export function PostForm({ onSubmit, isLoading, initialValues }: PostFormProps) 
 
                             <div className="space-y-1">
                               <Label htmlFor={`products.${index}.price`} className="text-[11px] font-medium text-muted-foreground">
-                                Preço
+                                Preço do Produto <span className="text-destructive">*</span>
                               </Label>
                               <Input
                                 id={`products.${index}.price`}
@@ -425,7 +556,7 @@ export function PostForm({ onSubmit, isLoading, initialValues }: PostFormProps) 
                             >
                               <div className="flex items-center gap-1.5">
                                 <SlidersHorizontal className="size-3 text-indigo-500" />
-                                <span>Opções Avançadas</span>
+                                <span>Opções Avançadas (Descrição)</span>
                               </div>
                               <ChevronDown className={`size-3.5 transition-transform duration-200 ${openProductAdvanced[index] ? "rotate-180" : ""}`} />
                             </button>
@@ -434,9 +565,9 @@ export function PostForm({ onSubmit, isLoading, initialValues }: PostFormProps) 
                               <div className="pt-2 border-t space-y-1 animate-in fade-in slide-in-from-top-1 duration-200">
                                 <div className="flex items-center justify-between">
                                   <Label htmlFor={`products.${index}.description`} className="text-[11px] font-medium text-muted-foreground">
-                                    Descrição da Oferta
+                                    Descrição do Produto
                                   </Label>
-                                  <span className="text-[9px] text-muted-foreground italic">(Opcional - a IA gerará se vazio)</span>
+                                  <span className="text-[9px] text-muted-foreground italic">(Opcional)</span>
                                 </div>
                                 <Textarea
                                   id={`products.${index}.description`}
@@ -645,7 +776,10 @@ export function PostForm({ onSubmit, isLoading, initialValues }: PostFormProps) 
 
       {/* Step 4: Submission */}
       <div className="fixed bottom-0 left-0 right-0 z-40 p-3 bg-background/90 backdrop-blur-md border-t border-border/40 shadow-xl md:relative md:bottom-auto md:left-auto md:right-auto md:z-auto md:p-0 md:bg-transparent md:border-none md:shadow-none">
-        <GenerateButton isLoading={isLoading} />
+        <GenerateButton
+          isLoading={isLoading}
+          text={isBatchMode ? `GERAR ${productImages.length > 0 ? productImages.length : ""} POSTS EM LOTE`.trim() : undefined}
+        />
       </div>
     </form>
   );
