@@ -87,9 +87,10 @@ ORDEM DE PRIORIDADE MÁXIMA DE EDIÇÃO: RE-IMAGINAR ROUPA EM MODELO HUMANA IA R
     : data.price;
 
   prompt = prompt.replace("{{price}}", priceText);
-  const ctaText = data.cta && data.cta.trim()
+  const ctaText = (data.cta && data.cta.trim() && data.cta.trim() !== "{{cta}}")
     ? data.cta.trim()
-    : "Não fornecido (NÃO inclua nenhum botão de CTA, pílula ou texto de ação no post. Deixe a arte totalmente sem botão).";
+    : "Não fornecido (NÃO inclua nenhum botão de CTA, pílula, badge ou texto de ação no post. Deixe a arte 100% sem botão).";
+  prompt = prompt.replace(/\{\{cta\}\}/g, ctaText);
   const primaryColorText = (data.primaryColor && data.primaryColor.trim() && data.primaryColor !== "undefined")
     ? data.primaryColor.trim()
     : "Não definida pelo usuário (ATUE COMO UM DIRETOR DE ARTE / DESIGNER SÊNIOR: escolha autonomamente uma paleta de cores altamente profissional, elegante e harmoniosa adequada ao produto, segmento e nicho comercial como um designer experiente faria).";
