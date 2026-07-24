@@ -1745,6 +1745,7 @@ Nunca altere:
 - Descrição
 
 Apenas o CTA que caso não seja informado ou estiver presente no prompt com o formato {{cta}} deve ser substituído por uma chamada de ação que serve para o contextos gerais.
+DE FORMA ALGUMA DEVE SER GERADA A ARTE LITERALMENTE COM O TEXTO {{cta}}!!!
 
 Nunca invente frases promocionais.
 
