@@ -1485,7 +1485,6 @@ A composição utiliza a técnica de 'Color Block' comercial e divide o espaço 
 ### 2. Cabeçalho Promocional e Ilustração 3D
 - **Logotipo e Validade:**
   - Canto superior esquerdo: Logo do mercado/empresa em cor branca pura acompanhado de um ícone minimalista de carrinho.
-  - Canto superior direito: Data de validade ("*Promoção válida de [Data] até [Data]" ou período informado) em texto branco.
 - **Headline em Destaque:** No centro do bloco laranja, exiba o TÍTULO DA CAMPANHA informado pelo usuário (ex: "SEMANA DE OFERTAS", "OFERTAÇO", "FEIRÃO DO MÊS") em duas linhas:
   - Primeira linha em caixa alta, fonte sem serifa média em tom creme.
   - Segunda linha em tamanho gigante, caixa alta, fonte condensada ultra-bold em cor branca nítida.
