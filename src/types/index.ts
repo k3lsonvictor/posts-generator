@@ -11,16 +11,17 @@ export interface Template {
 
 export interface ProductInfo {
   name: string;
-  price: string;
+  price?: string;
   description?: string;
 }
 
 export interface PostGenerationData {
   generationMode?: "single" | "batch";
+  isWishPost?: boolean;
   productImages: string; // JSON string of array of base64 strings of the uploaded product photos
   productName: string;
   description?: string;
-  price: string;
+  price?: string;
   primaryColor: string;
   secondaryColor: string;
   cta?: string;
