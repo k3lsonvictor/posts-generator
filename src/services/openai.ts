@@ -76,7 +76,7 @@ ORDEM DE PRIORIDADE MÁXIMA DE EDIÇÃO: RE-IMAGINAR ROUPA EM MODELO HUMANA IA R
     ? `Legenda e contexto comercial fornecidos pelo cliente: "${data.description.trim()}". Considere estas informações para compor o post e destacar os diferenciais do produto ou do estabelecimento.`
     : `Crie e inclua uma pequena descrição comercial curta, persuasiva e atraente perfeitamente adequada ao produto "${data.productName || "divulgado"}" e ao contexto da oferta.`;
   prompt = prompt.replace("{{description}}", descriptionText);
-  const isWishPost = !data.price ||
+  const isWishPost = data.isWishPost || !data.price ||
     data.price.trim().toLowerCase() === "consulte" ||
     data.price.trim().toLowerCase().includes("desejo") ||
     data.price.trim().toLowerCase().includes("sem preço") ||
@@ -84,7 +84,7 @@ ORDEM DE PRIORIDADE MÁXIMA DE EDIÇÃO: RE-IMAGINAR ROUPA EM MODELO HUMANA IA R
 
   const priceText = isWishPost
     ? "POST DE DESEJO (SEM PREÇO NUMÉRICO): NUNCA exiba nenhum valor numérico de preço (como R$ 0,00) nem badge/card de preço na imagem. Em vez do preço numérico, inclua uma chamada de desejo discreta, magnética e elegante como 'Peça o Seu', 'Edição Limitada', 'Consulte Disponibilidade' ou 'Peça pelo WhatsApp', ou mantenha o foco puramente no produto e no desejo visual."
-    : data.price;
+    : (data.price || "");
 
   prompt = prompt.replace("{{price}}", priceText);
   const ctaText = (data.cta && data.cta.trim() && data.cta.trim() !== "{{cta}}")

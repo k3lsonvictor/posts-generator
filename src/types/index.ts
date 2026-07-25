@@ -37,7 +37,7 @@ export interface PostGenerationData {
 export interface BatchPostResult {
   id: string;
   productName: string;
-  price: string;
+  price?: string;
   imageUrl: string;
   revisedPrompt?: string;
 }
