@@ -1128,8 +1128,8 @@ O resultado final deve lembrar campanhas profissionais e 'moody' de padarias e c
   },
   {
     id: "retail-bakery-offers",
-    title: "Encarte de Ofertas Padaria",
-    description: "Layout de encarte de supermercado tradicional com selo 3D de destaque e grade de produtos com preços grandes.",
+    title: "Encarte de Ofertas Padaria (Dinâmico)",
+    description: "Layout de encarte com selo de destaque e distribuição inteligente de produtos conforme a quantidade (2, 3 ou muitos itens).",
     category: "Comida",
     subcategory: "Promoção",
     previewColor: "bg-orange-600 text-white",
@@ -1141,18 +1141,24 @@ A composição visual deve ser dividida claramente em três seções verticais (
 ### 1. Topo e Bloco de Destaque (Headline)
 - O topo deve ter um fundo vibrante e iluminado em tons de laranja, fogo ou luz quente de forno.
 - **Elemento Central Superior:** Um grande selo ou brasão estilizado em formato de bolacha/biscoito texturizado com bordas arredondadas e volumosas.
-- Dentro deste selo, aplique um título, robusto com a frase "OFERTAS DO DIA". O texto deve ter acabamento premium brilhante (estilo dourado escovado, bronze ou rose gold) com sombras realistas projetadas sobre o selo.
+- Dentro deste selo, aplique um título robusto com a frase "OFERTAS DO DIA". O texto deve ter acabamento premium brilhante (estilo dourado escovado, bronze ou rose gold) com sombras realistas projetadas sobre o selo.
 - Inclua um ícone minimalista e elegante de um pão fumegante logo acima do texto principal, dentro do selo.
 
-### 2. Corpo do Encarte (Grade de Produtos)
+### 2. Corpo do Encarte (Distribuição Adaptável de Produtos)
 - O fundo desta seção deve simular uma textura sutil de papel kraft claro, bege ou off-white texturizado, criando uma separação nítida e limpa em relação ao topo.
 - Uma divisória orgânica (como papel rasgado ou ondulação texturizada) deve separar visualmente o topo laranja do corpo claro.
-- **Distribuição dos Produtos:** Organize os produtos em uma grade milimetricamente alinhada e limpa (ex: uma linha com 3 produtos principais no topo e uma linha inferior com 4 produtos menores).
-- Cada bloco de produto deve conter:
+- **Distribuição dos Produtos (Adaptar dinamicamente ao número de itens):**
+  - **Poucos Produtos (2 a 3 itens):**
+    - Se forem **2 produtos**: Alinhe-os lado a lado em 2 colunas bem espaçadas OU organize-os na vertical (um em cima do outro com amplo destaque visual). Maximize o tamanho das imagens dos produtos e use preços em escala super monumental.
+    - Se forem **3 produtos**: Organize-os em 3 colunas lado a lado OU coloque 1 produto principal centralizado no topo com maior destaque e 2 produtos secundários lado a lado logo abaixo.
+    - Mantenha excelente área de respiro e margins generosas entre os elementos.
+  - **Muitos Produtos (4 ou mais itens):**
+    - Organize os produtos em uma grade limpa, simétrica e alinhada (ex: matriz de 2x2, 3x2 ou linhas superiores de destaque com 3 itens e inferiores com 4 itens menores).
+- Cada bloco de produto deve conter obrigatoriamente:
   - Imagem do produto em alta definição com fundo transparente (recorte perfeito).
   - Nome do produto centralizado logo abaixo da imagem em tipografia preta, limpa e sem serifa.
   - Preço em tamanho gigante e negrito com a moeda "R$" menor ao lado. Use cores de alto impacto para o preço (como vermelho vivo ou roxo escuro).
-- Adicione detalhes nas laterais do encarte como pequenas sequências de círculos vermelhos pontilhados (bullet points decorativos de varejo) para emoldurar a grade de produtos.
+- Adicione detalhes nas laterais do encarte como pequenas sequências de círculos vermelhos pontilhados (bullet points decorativos de varejo) para emoldurar a área de ofertas.
 
 ### 3. Rodapé Institucional
 - Uma faixa sólida e escura (marrom escuro ou preto) na base total da imagem para ancorar o design.
