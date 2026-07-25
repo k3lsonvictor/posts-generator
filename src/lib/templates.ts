@@ -1163,7 +1163,7 @@ A composição visual deve ser dividida claramente em três seções verticais (
 ### 3. Rodapé Institucional
 - Uma faixa sólida e escura (marrom escuro ou preto) na base total da imagem para ancorar o design.
 - O texto no rodapé deve ser em branco nítido, exibindo ícones modernos e minimalistas de localização (marcador de mapa) e contato (ícone do WhatsApp).
-- Alinhamento horizontal perfeito para "ENDEREÇO COLOCAR AQUI" e o número de telefone "00 - 0000-0000".
+- Alinhamento horizontal perfeito para o instagram e o número de telefone.
 
 ### Estilo Visual e Tipografia
 - Mantenha um equilíbrio perfeito entre o visual comercial agressivo de varejo e um acabamento limpo e profissional.
