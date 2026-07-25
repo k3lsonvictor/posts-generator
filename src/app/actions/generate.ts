@@ -2,7 +2,7 @@
 
 import { generatePost, validateApiKey, enhanceProductImage, removeProductBackground } from "@/services/openai";
 import { PostGenerationData, GeneratedPostResponse } from "@/types";
-import { TEMPLATES, isMultiImageTemplate, getMaxImagesForTemplate } from "@/lib/templates";
+import { TEMPLATES, isMultiImageTemplate, getMaxImagesForTemplate, isStoryTextOnlyTemplate } from "@/lib/templates";
 import { createClient } from "@/lib/supabase/server";
 
 export interface ActionResponse<T> {
@@ -40,19 +40,14 @@ export async function generatePostAction(
   data: PostGenerationData
 ): Promise<ActionResponse<GeneratedPostResponse>> {
   try {
-    // 1. Basic validation of inputs on server side
-    if (!data.productImages) {
-      return { success: false, error: "A imagem do produto é obrigatória." };
-    }
+    // Allow productImages to be empty for story templates but parse it if available
     let productImages: string[] = [];
-    try {
-      productImages = JSON.parse(data.productImages);
-    } catch (e) {
-      return { success: false, error: "Formato de imagem inválido." };
-    }
-
-    if (!productImages || productImages.length === 0) {
-      return { success: false, error: "A imagem do produto é obrigatória." };
+    if (data.productImages) {
+      try {
+        productImages = JSON.parse(data.productImages);
+      } catch (e) {
+        return { success: false, error: "Formato de imagem inválido." };
+      }
     }
     if (!data.templateId) {
       return { success: false, error: "O template é obrigatório." };
@@ -67,9 +62,14 @@ export async function generatePostAction(
       return { success: false, error: "O template selecionado é inválido." };
     }
 
-    const min = 1;
+    const min = isStoryTextOnlyTemplate(template) ? 0 : 1;
     const max = getMaxImagesForTemplate(template);
     const categoryName = template.subcategory || template.category || "Produto";
+    const isStoryTextOnly = isStoryTextOnlyTemplate(template);
+
+    if (!isStoryTextOnly && (!productImages || productImages.length === 0)) {
+      return { success: false, error: "A imagem do produto é obrigatória." };
+    }
 
     if (productImages.length < min || productImages.length > max) {
       return {
@@ -80,7 +80,8 @@ export async function generatePostAction(
 
     const showMultipleProducts = isMultiImageTemplate(template) && productImages.length > 1;
 
-    if (showMultipleProducts) {
+    if (!isStoryTextOnly) {
+      if (showMultipleProducts) {
       if (!data.products || data.products.length !== productImages.length) {
         return { success: false, error: "Informações de todos os produtos são obrigatórias." };
       }
@@ -99,6 +100,7 @@ export async function generatePostAction(
       if (!data.isWishPost && (!data.price || !data.price.trim())) {
         return { success: false, error: "O preço do produto é obrigatório." };
       }
+    }
     }
 
     // 2. Validate API key presence

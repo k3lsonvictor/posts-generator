@@ -15,7 +15,7 @@ import { ImageUploader } from "./ImageUploader";
 import { TemplateSelector } from "./TemplateSelector";
 import { ColorPicker } from "./ColorPicker";
 import { GenerateButton } from "./GenerateButton";
-import { TEMPLATES, isMultiImageTemplate, getMaxImagesForTemplate, isPromoTemplate } from "@/lib/templates";
+import { TEMPLATES, isMultiImageTemplate, getMaxImagesForTemplate, isPromoTemplate, isStoryTextOnlyTemplate } from "@/lib/templates";
 import {
   Select,
   SelectContent,
@@ -27,7 +27,7 @@ import {
 export const postFormSchema = z.object({
   generationMode: z.enum(["single", "batch"]).optional(),
   isWishPost: z.boolean().optional(),
-  productImages: z.array(z.string()).min(1, "A foto do produto é obrigatória."),
+  productImages: z.array(z.string()),
   productName: z.string().optional(),
   description: z.string().optional(),
   price: z.string().optional(),
@@ -89,8 +89,17 @@ export const postFormSchema = z.object({
     const isMultiImageStyle = isMultiImageTemplate(template);
     const max = getMaxImagesForTemplate(template);
     const categoryLabel = template?.subcategory || template?.category || "";
+    const isStoryTextOnly = isStoryTextOnlyTemplate(template);
 
-    if (data.productImages.length > max) {
+    if (isStoryTextOnly) return;
+
+    if (!data.productImages || data.productImages.length === 0) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "A foto do produto é obrigatória.",
+        path: ["productImages"],
+      });
+    } else if (data.productImages.length > max) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         message: `Para o estilo de template selecionado (${categoryLabel}), o máximo de fotos permitido é ${max}.`,
@@ -260,13 +269,22 @@ export function PostForm({ onSubmit, isLoading, initialValues }: PostFormProps) 
 
   const selectedTemplate = TEMPLATES.find((t) => t.id === templateId);
   const isMultiImageStyle = isMultiImageTemplate(selectedTemplate);
+  const isStoryTextOnly = isStoryTextOnlyTemplate(selectedTemplate);
 
   const maxImages = isBatchMode ? 20 : getMaxImagesForTemplate(selectedTemplate);
   const showMultipleProducts = isBatchMode || (isMultiImageStyle && productImages.length > 1);
 
+  // Auto-switch to single mode if story text only
+  React.useEffect(() => {
+    if (isStoryTextOnly && isBatchMode) {
+      setValue("generationMode", "single");
+    }
+  }, [isStoryTextOnly, isBatchMode, setValue]);
+
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 pb-20 md:pb-0">
       {/* Modo de Geração: Post Único ou Gerar em Lote */}
+      {!isStoryTextOnly && (
       <div className="space-y-2 p-3.5 rounded-2xl bg-gradient-to-r from-indigo-500/10 via-purple-500/10 to-pink-500/10 border border-indigo-500/20 shadow-sm">
         <Label className="text-xs font-bold text-indigo-950 dark:text-indigo-200 uppercase tracking-wider flex items-center gap-1.5">
           <Layers className="size-4 text-indigo-600 dark:text-indigo-400" />
@@ -319,8 +337,9 @@ export function PostForm({ onSubmit, isLoading, initialValues }: PostFormProps) 
             : "Crie um anúncio de alta conversão para um produto específico ou combo."}
         </p>
       </div>
+      )}
 
-      {/* Step 1: Choose Template */}
+      {/* Step 1: Escolha o Template */}
       <div className="space-y-2">
         <Label className="text-sm font-semibold flex items-center gap-1.5">
           <span className="flex items-center justify-center size-5 rounded-full bg-primary/10 text-primary text-[11px] font-bold">1</span>
@@ -413,6 +432,7 @@ export function PostForm({ onSubmit, isLoading, initialValues }: PostFormProps) 
       </div>
 
       {/* Step 3: Upload Image */}
+      {!isStoryTextOnly && (
       <div className="space-y-2">
         <Label className="text-sm font-semibold flex items-center gap-1.5">
           <span className="flex items-center justify-center size-5 rounded-full bg-primary/10 text-primary text-[11px] font-bold">3</span>
@@ -438,12 +458,13 @@ export function PostForm({ onSubmit, isLoading, initialValues }: PostFormProps) 
           <p className="text-xs font-semibold text-destructive">{errors.productImages.message}</p>
         )}
       </div>
+      )}
 
       {/* Step 4: Product Info */}
       <div className="space-y-4">
         <Label className="text-sm font-semibold flex items-center gap-1.5">
-          <span className="flex items-center justify-center size-5 rounded-full bg-primary/10 text-primary text-[11px] font-bold">4</span>
-          {isBatchMode ? "Nome e Preço de Cada Produto" : "Informações do Post"}
+          <span className="flex items-center justify-center size-5 rounded-full bg-primary/10 text-primary text-[11px] font-bold">{isStoryTextOnly ? "3" : "4"}</span>
+          {isStoryTextOnly ? "Detalhes do Story" : (isBatchMode ? "Nome e Preço de Cada Produto" : "Informações do Post")}
         </Label>
 
         <Card className="border border-muted/60 bg-muted/10 shadow-none">
@@ -606,38 +627,56 @@ export function PostForm({ onSubmit, isLoading, initialValues }: PostFormProps) 
               </div>
             ) : (
               <div className="space-y-4">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {/* Product Name */}
+                {!isStoryTextOnly ? (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    {/* Product Name */}
+                    <div className="space-y-1.5">
+                      <Label htmlFor="productName" className="text-xs font-medium">Nome do Produto</Label>
+                      <Input
+                        id="productName"
+                        placeholder="Ex: Tênis Runner Air"
+                        className="h-9 text-sm"
+                        disabled={isLoading}
+                        {...register("productName")}
+                      />
+                      {errors.productName && (
+                        <p className="text-xs font-semibold text-destructive">{errors.productName.message}</p>
+                      )}
+                    </div>
+
+                    {/* Price */}
+                    <div className="space-y-1.5">
+                      <Label htmlFor="price" className="text-xs font-medium">Preço</Label>
+                      <Input
+                        id="price"
+                        placeholder="Ex: R$ 299,90"
+                        className="h-9 text-sm"
+                        disabled={isLoading}
+                        {...register("price")}
+                      />
+                      {errors.price && (
+                        <p className="text-xs font-semibold text-destructive">{errors.price.message}</p>
+                      )}
+                    </div>
+                  </div>
+                ) : (
                   <div className="space-y-1.5">
-                    <Label htmlFor="productName" className="text-xs font-medium">Nome do Produto</Label>
-                    <Input
-                      id="productName"
-                      placeholder="Ex: Tênis Runner Air"
-                      className="h-9 text-sm"
+                    <div className="flex items-center justify-between">
+                      <Label htmlFor="description-story" className="text-xs font-medium">Texto / Descrição do Story</Label>
+                      <span className="text-[10px] text-muted-foreground italic">(Opcional)</span>
+                    </div>
+                    <Textarea
+                      id="description-story"
+                      placeholder="Ex: Bom dia! Loja aberta e cheia de novidades por aqui. ✨"
+                      className="min-h-[70px] text-sm resize-none"
                       disabled={isLoading}
-                      {...register("productName")}
+                      {...register("description")}
                     />
-                    {errors.productName && (
-                      <p className="text-xs font-semibold text-destructive">{errors.productName.message}</p>
+                    {errors.description && (
+                      <p className="text-xs font-semibold text-destructive">{errors.description.message}</p>
                     )}
                   </div>
-
-                  {/* Price */}
-                  <div className="space-y-1.5">
-                    <Label htmlFor="price" className="text-xs font-medium">Preço</Label>
-                    <Input
-                      id="price"
-                      placeholder="Ex: R$ 299,90"
-                      className="h-9 text-sm"
-                      disabled={isLoading}
-                      {...register("price")}
-                    />
-                    {errors.price && (
-                      <p className="text-xs font-semibold text-destructive">{errors.price.message}</p>
-                    )}
-                  </div>
-                </div>
-
+                )}
               </div>
             )}
 
@@ -658,7 +697,7 @@ export function PostForm({ onSubmit, isLoading, initialValues }: PostFormProps) 
               {showAdvanced && (
                 <div className="pt-3 border-t border-muted/40 space-y-4 animate-in fade-in slide-in-from-top-1 duration-200">
                   {/* Descrição da Oferta (Modo Produto Único) */}
-                  {!showMultipleProducts && (
+                  {!showMultipleProducts && !isStoryTextOnly && (
                     <div className="space-y-1.5">
                       <div className="flex items-center justify-between">
                         <Label htmlFor="description" className="text-xs font-medium">Descrição da Oferta</Label>
