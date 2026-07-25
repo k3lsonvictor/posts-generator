@@ -443,38 +443,70 @@ Evite completamente elementos 3D chamativos, brilhos excessivos, selos de varejo
   },
   {
     id: "casual-urban-fashion-promo",
-    title: "Promoção de Moda Casual / Pop Urbana",
-    description: "Layout comercial moderno, vibrante e acessível para lojas de roupas do dia a dia, focado em alta conversão e leitura rápida de ofertas.",
+    title: "Promoção de Moda Casual / Pop Urbana (Clean)",
+    description: "Layout comercial moderno, vibrante e acessível para roupas do dia a dia, com foco direto na oferta e zero poluição visual de ícones genéricos.",
     category: "Moda",
     subcategory: "Casual Pop",
     previewColor: "bg-amber-400 text-slate-900",
     basePrompt: `
 Crie uma peça publicitária vibrante, moderna e acessível para loja de moda casual e roupas do dia a dia (estilo vestuário urbano, jeans, camisetas, vestidos leves).
 
-O design deve ser limpo e profissional, mas com alto impacto comercial, transmitindo a sensação de preços acessíveis e ofertas imperdíveis sem parecer poluído ou datado.
+O design deve ser limpo, focado e profissional, transmitindo a sensação de preços acessíveis e ofertas imperdíveis sem nenhum tipo de poluição visual.
 
 ### 1. Fundo e Composição
-- **Fundo:** Cores sólidas e iluminadas ou blocos de cores (*color blocking*) modernos (ex: amarelo alegre, coral, azul pastel, lilás ou fundo branco/cinza claro com detalhes coloridos).
-- **Fotografia:** Pessoas/modelos com visual casual e sorridentes, usando roupas do dia a dia, em poses dinâmicas e naturais.
-- **Molduras e Grafismos:** Use formas geométricas simples e limpas (como blocos de cor sólidos, cantos levemente arredondados ou linhas diagonais suaves) para separar o texto da imagem do produto.
+- **Fundo:** Combinação de blocos de cores sólidas (*color blocking*) limpos e sem textura (ex: fundo bege/off-white de base combinado com formas geométricas bem definidas em cores quentes como amarelo, vermelho ou coral).
+- **Fotografia:** Pessoas/modelos reais em alta definição com visual casual, sorridentes, vestindo jeans e roupas do dia a dia em pose descontraída e natural.
+- **PROIBIDO:** Não adicione micrografismos de preenchimento ao fundo, tais como matrizes de pontinhos (dot patterns), linhas/riscos diagonais de enfileiramento, corações rabiscados ou elementos soltos sem função. Mantenha os cortes geométricos puros e limpos.
 
 ### 2. Headlines e Chamadas (Topo)
-- **Título da Campanha:** Em tipografia moderna, sem serifa e com bom peso (bold/extrabold), na cor preta, branca ou tom escuro de alto contraste.
+- **Selo/Tag do Tema:** Uma tag plana e discreta no topo superior esquerdo em caixa alta (ex: "ESPECIAL MODA CASUAL" ou "TODA A LOJA").
+- **Título da Campanha:** Em tipografia moderna, sem serifa, robusta e em caixa alta (bold/extrabold), em cor escura de alto contraste (preto ou azul-marinho).
   - Exemplos: "MÊS DOS NAMORADOS", "OFERTAS DA SEMANA", "LOOKS DO DIA A DIA".
-- **Selo/Tag de Tema:** Uma tag simples e plana (flat design) em cima do título, como "ESPECIAL MODA CASUAL" ou "TODA A LOJA".
+- **Subtítulo Curto:** Apenas uma frase explicativa simples e direta em tipografia limpa (ex: "Estilo, conforto e ótimos preços para você e para quem você ama!").
 
-### 3. Bloco de Oferta / Desconto (Destaque Comercial)
-- **Destaque do Desconto:** Apresente a promoção de forma clara, direta e chamativa.
-  - Exemplo: Um bloco de cor sólida (ex: caixa amarela, vermelha ou azul) contendo "25% OFF" ou "A PARTIR DE R$ XX,XX" em texto grande, limpo e em negrito.
-- Evite sombras 3D metálicas, reflexos dourados excessivos, corações flutuantes com brilho intenso ou efeitos de fogo/néon. O foco é clareza e impacto direto (*flat design* moderno).
+### 3. Bloco de Oferta (Ponto Focal Principal)
+- **Destaque do Desconto:** Apresente a promoção em um único bloco retangular de cor sólida vibrante (ex: caixa vermelha ou amarela com cantos arredondados) contendo o valor ("25% OFF" ou "ATÉ 50% OFF") e o escopo ("EM TODA A LOJA") em texto grande e legível.
+- **PROIBIDO:** É estritamente proibido criar sub-blocos com trios de ícones genéricos (como "peças para todos os estilos", "preços no bolso", "qualidade que você merece") ou círculos explicativos abaixo do desconto. A área abaixo do bloco de desconto deve permanecer limpa.
 
-### 4. Rodapé e Chamada para Ação (CTA)
-- **Botão/Chamada:** Um botão estilo pílula (*pill button*) na parte inferior com uma frase direta de ação: "Aproveite nas lojas ou no site" ou "Vem garantir o seu look!".
-- **Informações da Loja:** Endereço, WhatsApp e Instagram dispostos na base com ícones planos (*flat icons*) e legíveis.
+### 4. Chamada para Ação e Rodapé
+- **Botão de Ação (CTA):** Posicione o botão estilo pílula (*pill button*) em tom escuro contrastante logo abaixo do bloco de oferta, com uma frase curta de ação: "VEM GARANTIR O SEU LOOK! >".
+- **Rodapé Unificado:** Na base total da imagem, utilize uma faixa de cor sólida contendo as informações essenciais (Endereço, WhatsApp e Instagram) alinhadas horizontalmente de forma organizada e limpa, usando ícones minimalistas em uma só cor.
 
 ### Estilo Visual e Sensação Transmitida
-- Estética: Jovem, popular, limpa, comercial e dinâmica.
-- Transmite: "Moda para todos", "Preço justo", "Facilidade" e "Aproveite a oportunidade".
+- Estética: Urbana, jovem, popular, extremamente limpa e com excelente uso do espaço de respiro (espaço negativo).
+- Transmite: "Moda acessível", "Clareza", "Profissionalismo" e "Oferta real de alta conversão".
+`,
+  },
+  {
+    id: "clean-casual-fathers-day",
+    title: "Dia dos Pais / Direto e Humano",
+    description: "Layout limpo, sem poluição de minavitrines ou excesso de cards, focado na emoção da foto e na oferta principal.",
+    category: "Moda",
+    subcategory: "Datas Comemorativas",
+    previewColor: "bg-slate-800 text-white",
+    basePrompt: `
+Crie um anúncio limpo, moderno e profissional para o Dia dos Pais em loja de moda casual.
+
+IMPORTANTE: Evite ao máximo poluição visual. NÃO crie sub-boxes, mini vitrines de produtos (como polo, relógio, tênis isolados), múltiplos selos concorrentes ou ícones redundantes. Mantenha o design com bastante espaço de respiro (espaço negativo) para que NÃO pareça gerado automaticamente por IA.
+
+### 1. Fotografia e Layout Geral
+- **Estilo da Foto:** Pai e filho em momento espontâneo e afetuoso, com roupas casuais reais. A iluminação deve ser natural e fotográfica (não hiper-realista ou plastificada).
+- **Composição:** A foto deve ocupar pelo menos 50% a 60% do espaço (seja na lateral ou na metade superior), dando leveza e conexão emocional ao anúncio.
+
+### 2. Mensagem e Oferta (Ponto Focal Único)
+- **Título:** "DIA DOS PAIS" em fonte sem serifa sólida, limpa e moderna.
+- **Subtítulo Curto:** Uma única frase leve (ex: "Presentes que combinam amor e estilo.").
+- **Destaque da Oferta:** APENAS UM bloco de destaque para a promoção (ex: um retângulo elegante com "25% OFF em toda a linha masculina"). 
+- Proibido colocar outros selos flutuantes, selos de "kit", ou caixas de "embalagem grátis" competindo pelo olhar.
+
+### 3. Rodapé Minimalista
+- Um rodapé fino e limpo na base, contendo apenas:
+  - Botão de ação direto: "Garanta o presente dele" ou "Compre pelo WhatsApp".
+  - Informações essenciais alinhadas em uma única linha (Endereço e WhatsApp/Site).
+
+### Estilo e Sensação Transmitida
+- Design gráfico minimalista, focado em hierarquia limpa.
+- Sensação: Feito por uma agência de publicidade de moda real, direto ao ponto, elegante e focado em alta conversão no Instagram/Feed.
 `,
   },
   {
