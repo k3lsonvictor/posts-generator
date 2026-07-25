@@ -26,6 +26,7 @@ import {
 
 export const postFormSchema = z.object({
   generationMode: z.enum(["single", "batch"]).optional(),
+  isWishPost: z.boolean().optional(),
   productImages: z.array(z.string()).min(1, "A foto do produto é obrigatória."),
   productName: z.string().optional(),
   description: z.string().optional(),
@@ -40,7 +41,7 @@ export const postFormSchema = z.object({
   products: z.array(
     z.object({
       name: z.string().min(2, "O nome deve ter pelo menos 2 caracteres."),
-      price: z.string().min(1, "O preço é obrigatório."),
+      price: z.string().optional(),
       description: z.string().optional(),
     })
   ).optional(),
@@ -75,7 +76,7 @@ export const postFormSchema = z.object({
           path: ["products", index, "name"],
         });
       }
-      if (!prod.price || !prod.price.trim()) {
+      if (!data.isWishPost && (!prod.price || !prod.price.trim())) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           message: "O preço é obrigatório.",
@@ -117,7 +118,7 @@ export const postFormSchema = z.object({
             path: ["products", index, "name"],
           });
         }
-        if (!prod.price || !prod.price.trim()) {
+        if (!data.isWishPost && (!prod.price || !prod.price.trim())) {
           ctx.addIssue({
             code: z.ZodIssueCode.custom,
             message: "O preço é obrigatório.",
@@ -133,7 +134,7 @@ export const postFormSchema = z.object({
           path: ["productName"],
         });
       }
-      if (!data.price || !data.price.trim()) {
+      if (!data.isWishPost && (!data.price || !data.price.trim())) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           message: "O preço é obrigatório.",
@@ -469,6 +470,18 @@ export function PostForm({ onSubmit, isLoading, initialValues }: PostFormProps) 
                 </p>
               </div>
             )}
+
+            <div className="flex items-center space-x-2 bg-background/50 border rounded-lg p-3">
+              <input 
+                type="checkbox" 
+                id="isWishPost" 
+                className="size-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600 cursor-pointer"
+                {...register("isWishPost")}
+              />
+              <Label htmlFor="isWishPost" className="text-sm font-medium cursor-pointer">
+                Post apenas de desejo (Ocultar preço)
+              </Label>
+            </div>
 
             {isBatchMode && productImages.length === 0 ? (
               <div className="p-4 text-center rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-900 dark:text-amber-200 space-y-1">

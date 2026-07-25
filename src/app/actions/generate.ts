@@ -88,7 +88,7 @@ export async function generatePostAction(
         if (!prod.name || prod.name.trim().length < 2) {
           return { success: false, error: "O nome de cada produto deve ter pelo menos 2 caracteres." };
         }
-        if (!prod.price || !prod.price.trim()) {
+        if (!data.isWishPost && (!prod.price || !prod.price.trim())) {
           return { success: false, error: "O preço de cada produto é obrigatório." };
         }
       }
@@ -96,7 +96,7 @@ export async function generatePostAction(
       if (!data.productName || !data.productName.trim()) {
         return { success: false, error: "O nome do produto é obrigatório." };
       }
-      if (!data.price || !data.price.trim()) {
+      if (!data.isWishPost && (!data.price || !data.price.trim())) {
         return { success: false, error: "O preço do produto é obrigatório." };
       }
     }
