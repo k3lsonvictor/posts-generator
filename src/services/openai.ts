@@ -282,6 +282,14 @@ export async function generatePost(
     const DEFAULT_CANVAS_BASE64 = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
     const targetImage = images && images.length > 0 && images[0] ? images[0] : DEFAULT_CANVAS_BASE64;
 
+    console.log(`[generatePost] 📦 RECEBIDAS ${images.length} IMAGENS NO PAYLOAD DO gerador-posts-ia!`);
+    images.forEach((img, idx) => {
+        const preview = img.length > 50 ? img.substring(0, 50) + `... [Total de ${img.length} caracteres]` : img;
+        console.log(`  -> gerador-posts-ia Imagem ${idx + 1}: ${preview}`);
+    });
+    console.log(`⚠️ ATENÇÃO: A API da OpenAI (gpt-image-2) NÃO suporta múltiplas imagens!`);
+    console.log(`⚠️ O gerador-posts-ia está enviando APENAS a Imagem 1 (targetImage) para a OpenAI! A Imagem 2 foi descartada pelo código!`);
+
     // 2. Generate the image strictly using editImage with model "gpt-image-2"
     console.log(`[generatePost] Gerando imagem do post usando gpt-image-2...`);
     const imageUrl = await editImage(finalPrompt, targetImage, quality);
