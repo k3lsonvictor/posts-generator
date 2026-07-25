@@ -403,6 +403,81 @@ A composição deve transmitir movimento e dinamismo através de um fundo geomé
 `,
   },
   {
+    id: "editorial-fashion-promo",
+    title: "Promoção de Moda Elegante / Editorial",
+    description: "Layout de alta moda minimalista e sofisticado para campanhas de datas comemorativas e descontos, com estética limpa e foco em branding de valor.",
+    category: "Moda",
+    subcategory: "Promocional Elegante",
+    previewColor: "bg-stone-200 text-stone-900",
+    basePrompt: `
+Crie uma peça publicitária de moda elegante e minimalista para campanha promocional (ex: Dia dos Namorados, Liquidação de Estação ou Coleção Especial), no estilo editorial de revista de luxo.
+
+Evite completamente elementos 3D chamativos, brilhos excessivos, selos de varejo populares, fundos carregados de néon ou poluição visual.
+
+### 1. Composição Visual e Fundo
+- **Fundo:** Cor sólida ou gradiente extremamente suave em tons neutros, quentes e sofisticados (ex: off-white, bege claro, champanhe, nude, fiação de linho ou cinza editorial).
+- **Fotografia Principal:** Imagem em alta definição de um casal elegante ou modelos usando a coleção, posicionada com destaque e espaço para respirar (enquadramento corpo inteiro ou meio corpo). A iluminação da foto deve ser natural e suave.
+- Mantenha áreas limpas de fundo (espaço negativo) para aplicação dos textos sem sobrepor os rostos ou detalhes das roupas.
+
+### 2. Tipografia e Identidade (Topo e Headline)
+- **Logomarca:** Aplicada de forma discreta, centralizada ou alinhada à esquerda no topo superior, em preto ou tom escuro refinado.
+- **Título da Campanha:** Use uma tipografia Serifada elegante e de alta moda (estilo Vogue, Harper's Bazaar ou Didot) em tamanho médio/grande.
+  - Exemplo: "Dia dos Namorados", "Especial de Amor", "Summer Sale".
+- **Subtítulo Sutil:** Uma linha delicada em fonte sem serifa minimalista com rastreamento de letras espaçado (letter-spacing amplo). Exemplo: "O  A M O R  C O M B I N A  C O M  E S T I L O".
+
+### 3. Chamada de Oferta (Elegante e Integrada)
+- **Porcentagem de Desconto:** Em vez de blocos 3D chamativos, apresente a oferta de forma tipográfica limpa e direta.
+  - Exemplo: "25% OFF" escrito em fonte sem serifa fina (light) ou clássica em tamanho destacado, mas perfeitamente integrada ao layout.
+  - Frase de apoio minimalista: "em toda a loja" ou "seleção especial de peças".
+- **Selo/Tag de Apoio (Opcional):** Se houver selo, deve ser uma moldura geométrica fina (linhas finas pretas ou douradas foscas), minimalista e sem gradientes pesados.
+
+### 4. Rodapé e Informações
+- Mantenha o rodapé ultra limpo na base do design.
+- Texto pequeno, refinado e alinhado (ex: "Consulte condições nas lojas físicas e online • www.sualoja.com.br").
+- Ícones de redes sociais minimalistas e vetorizados em linhas finas.
+
+### Estilo e Acabamento
+- Estética: Minimalista, editorial, limpa, refinada e contemporânea.
+- Sensação transmitida: Exclusividade, bom gosto, elegância e desejo pela marca.
+`,
+  },
+  {
+    id: "casual-urban-fashion-promo",
+    title: "Promoção de Moda Casual / Pop Urbana",
+    description: "Layout comercial moderno, vibrante e acessível para lojas de roupas do dia a dia, focado em alta conversão e leitura rápida de ofertas.",
+    category: "Moda",
+    subcategory: "Casual Pop",
+    previewColor: "bg-amber-400 text-slate-900",
+    basePrompt: `
+Crie uma peça publicitária vibrante, moderna e acessível para loja de moda casual e roupas do dia a dia (estilo vestuário urbano, jeans, camisetas, vestidos leves).
+
+O design deve ser limpo e profissional, mas com alto impacto comercial, transmitindo a sensação de preços acessíveis e ofertas imperdíveis sem parecer poluído ou datado.
+
+### 1. Fundo e Composição
+- **Fundo:** Cores sólidas e iluminadas ou blocos de cores (*color blocking*) modernos (ex: amarelo alegre, coral, azul pastel, lilás ou fundo branco/cinza claro com detalhes coloridos).
+- **Fotografia:** Pessoas/modelos com visual casual e sorridentes, usando roupas do dia a dia, em poses dinâmicas e naturais.
+- **Molduras e Grafismos:** Use formas geométricas simples e limpas (como blocos de cor sólidos, cantos levemente arredondados ou linhas diagonais suaves) para separar o texto da imagem do produto.
+
+### 2. Headlines e Chamadas (Topo)
+- **Título da Campanha:** Em tipografia moderna, sem serifa e com bom peso (bold/extrabold), na cor preta, branca ou tom escuro de alto contraste.
+  - Exemplos: "MÊS DOS NAMORADOS", "OFERTAS DA SEMANA", "LOOKS DO DIA A DIA".
+- **Selo/Tag de Tema:** Uma tag simples e plana (flat design) em cima do título, como "ESPECIAL MODA CASUAL" ou "TODA A LOJA".
+
+### 3. Bloco de Oferta / Desconto (Destaque Comercial)
+- **Destaque do Desconto:** Apresente a promoção de forma clara, direta e chamativa.
+  - Exemplo: Um bloco de cor sólida (ex: caixa amarela, vermelha ou azul) contendo "25% OFF" ou "A PARTIR DE R$ XX,XX" em texto grande, limpo e em negrito.
+- Evite sombras 3D metálicas, reflexos dourados excessivos, corações flutuantes com brilho intenso ou efeitos de fogo/néon. O foco é clareza e impacto direto (*flat design* moderno).
+
+### 4. Rodapé e Chamada para Ação (CTA)
+- **Botão/Chamada:** Um botão estilo pílula (*pill button*) na parte inferior com uma frase direta de ação: "Aproveite nas lojas ou no site" ou "Vem garantir o seu look!".
+- **Informações da Loja:** Endereço, WhatsApp e Instagram dispostos na base com ícones planos (*flat icons*) e legíveis.
+
+### Estilo Visual e Sensação Transmitida
+- Estética: Jovem, popular, limpa, comercial e dinâmica.
+- Transmite: "Moda para todos", "Preço justo", "Facilidade" e "Aproveite a oportunidade".
+`,
+  },
+  {
     id: "fashion-editorial-slant",
     title: "Moda Editorial - Corte Inclinado",
     description: "Layout estilo editorial de moda com fotos sobrepostas e ligeiramente inclinadas, tag de oferta e tipografia minimalista.",
