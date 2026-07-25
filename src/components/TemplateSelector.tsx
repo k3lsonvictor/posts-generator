@@ -28,6 +28,7 @@ import modaBotanica from "@/assets/moda-botanica.png";
 import hortifruti from "@/assets/hortifruti.jpg";
 import mosaicoOfertas from "@/assets/mosaico-ofertas.jpg";
 import ofertaCarnivora from "@/assets/oferta-carnivora.jpg";
+import cakeShowcase from "@/assets/cake-showcase.jpg";
 
 interface TemplateSelectorProps {
   value: string;
@@ -402,6 +403,16 @@ export function TemplateSelector({ value, onChange }: TemplateSelectorProps) {
                                   <div className="absolute inset-0 flex flex-col items-center justify-between p-2 bg-white text-white font-bold overflow-hidden">
                                     <img
                                       src={bakerySplitDiagonal.src}
+                                      alt="Dark Fashion"
+                                      className="absolute inset-0 w-full h-full object-cover"
+                                    />
+                                  </div>
+                                )}
+
+                                {template.id === "gourmet-cakes-showcase" && (
+                                  <div className="absolute inset-0 flex flex-col items-center justify-between p-2 bg-white text-white font-bold overflow-hidden">
+                                    <img
+                                      src={cakeShowcase.src}
                                       alt="Dark Fashion"
                                       className="absolute inset-0 w-full h-full object-cover"
                                     />

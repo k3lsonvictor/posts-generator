@@ -1231,6 +1231,49 @@ O design deve ser dividido de forma diagonal, criando uma área limpa para infor
 - Evite o uso de qualquer efeito 3D, sombras pesadas sob o texto, degrades artificiais ou elementos decorativos poluídos. O impacto deve vir puramente da geometria do layout e do contraste de cores.
 `,
   },
+  {
+    id: "gourmet-cakes-showcase",
+    title: "Showcase Gourmet de Bolos (Desejo & Ofertas)",
+    description: "Layout minimalista e elegante focado em apetite visual para bolos caseiros e artesanais, adaptável para campanhas conceituais ou com destaque de preços.",
+    category: "Confeitaria",
+    subcategory: "Promocional / Desejo",
+    previewColor: "bg-amber-100 text-amber-900",
+    basePrompt: `
+Crie uma peça publicitária de alta gastronomia focada em Bolos Caseiros e Confeitaria Artesanal, projetada para despertar desejo imediato e dar água na boca.
+
+A composição deve ter uma estética sofisticada, limpa, iluminada e com foco total na textura do produto.
+
+### 1. Fundo e Atmosfera Visual
+- **Fundo:** Gradiente suave e quente em tons de bege claro, creme, baunilha ou champanhe.
+- **Tipografia de Fundo (Watermark):** Repita a palavra principal (ex: "Bolos", "Cakes" ou o sabor principal) várias vezes na vertical, em uma fonte sem serifa elegante, com opacidade super baixa (tom sobre tom), criando uma textura sutil de marca d'água ao fundo.
+- **Iluminação:** Luz suave de estúdio vinda da lateral superior, projetando sombras macias e realistas do bolo sobre a superfície.
+
+### 2. Elemento Central (Produto em Alta Definição)
+- Imagem principal de uma fatia ou de um bolo inteiro artesanal (ex: bolo vulcão, bolo de cenoura com cobertura cremosa, bolo de chocolate trufado ou red velvet).
+- O produto deve estar posicionado no centro-inferior com um ângulo ligeiramente inclinado (visão em 3/4), em altíssima resolução, destacando o brilho da cobertura e a maciez da massa.
+- **Efeito de Movimento/Dinamismo:** Adicione pequenos elementos voando/flutuando suavemente ao redor do bolo (ex: gotas de chocolate, morangos frescos picados, farelos de bolo, nozes ou raspas de chocolate) com leve desfoque de movimento (*motion blur*).
+
+### 3. Headline e Chamada (Adaptação por Objetivo)
+- Localizada no canto superior esquerdo ou centralizada no topo, usando tipografia moderna e legível.
+- **SE FOR Foco em Desejo (Conceitual/Institucional):**
+  - Use frases envolventes como "Delicie-se com nossos bolos caseiros!", "Sabor de infância em cada fatia" ou "Um toque de doçura no seu dia".
+  - Destaque as palavras-chave (ex: **bolos caseiros**, **fatia**, **vulcão**) em negrito e com uma cor quente e contrastante (como chocolate amargo, vinho ou terracota).
+- **SE FOR Foco em Valores/Oferta (Promocional):**
+  - Mantenha a chamada apetitosa no topo (ex: "Bolo Vulcão de Chocolate").
+  - Adicione um selo ou tag de preço flutuante e elegante próximo ao bolo (ex: um círculo delicado ou etiqueta minimalista com "Por apenas R$ XX,XX" ou "A partir de R$ XX,XX"). O preço deve ter excelente visibilidade, mas mantendo a estética sofisticada, sem poluir a imagem.
+
+### 4. Rodapé Integrado (Barra de Contato)
+- Na base da imagem, inclua uma barra flutuante em formato de pílula (*pill shape*) com cantos totalmente arredondados e cor escura contrastante (como marrom escuro, chocolate amargo ou tom terroso).
+- Dentro do rodapé, distribua horizontalmente e de forma bem espaçada:
+  - Espaço reservado para o LOGO da confeitaria (em branco).
+  - Ícone discreto do WhatsApp com o número "(00) 00000-0000".
+  - Ícone de redes sociais com a chamada "Siga-nos nas redes sociais: /seuperfil".
+
+### Estilo e Acabamento
+- Estilo limpo, moderno e apetitoso.
+- Evite excesso de elementos visuais ou poluição de polígonos/faixas promocionais agressivas de supermercado. O foco é fazer o cliente desejar o bolo ao primeiro olhar.
+`,
+  },
 
   //   {
   //     id: "quick-offer",
