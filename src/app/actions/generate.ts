@@ -119,6 +119,7 @@ export async function generatePostAction(
     let instagramProfile = "";
     let userCredits = 30;
     let isPlanActive = false;
+    let userNiche = "";
 
     const supabase = await createClient();
     const { data: { user } } = await supabase.auth.getUser();
@@ -140,6 +141,7 @@ export async function generatePostAction(
         logoUrl = profile.logo_url || "";
         contactNumber = profile.display_phone || profile.display_contact_number || profile.contact_number || "";
         instagramProfile = profile.instagram_profile || "";
+        userNiche = profile.niche || "";
         userCredits = profile.credits !== undefined && profile.credits !== null ? profile.credits : 30;
         isPlanActive = profile.plan_active !== undefined && profile.plan_active !== null ? profile.plan_active : false;
 
@@ -169,7 +171,7 @@ export async function generatePostAction(
     }
 
     // 3. Execute the post generation orchestration
-    const result = await generatePost(data, { logoUrl, contactNumber, instagramProfile });
+    const result = await generatePost(data, { logoUrl, contactNumber, instagramProfile, niche: userNiche });
 
     // Registra o log de geração em segundo plano (não-bloqueante)
     logGenerationInBackground(supabase, data.templateId, data.dimension, data.hasHumanModel);

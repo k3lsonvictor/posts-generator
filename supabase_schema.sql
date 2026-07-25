@@ -12,6 +12,7 @@ CREATE TABLE IF NOT EXISTS public.profiles (
   instagram_profile TEXT,
   primary_color VARCHAR(10) DEFAULT '#4f46e5',
   secondary_color VARCHAR(10) DEFAULT '#f59e0b',
+  niche TEXT DEFAULT 'moda',
   credits INT DEFAULT 30,
   plan_active BOOLEAN DEFAULT TRUE,
   is_approved BOOLEAN DEFAULT FALSE,
@@ -24,6 +25,7 @@ ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS plan_active BOOLEAN DEFAULT
 ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS primary_color VARCHAR(10) DEFAULT '#4f46e5';
 ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS secondary_color VARCHAR(10) DEFAULT '#f59e0b';
 ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS is_approved BOOLEAN DEFAULT FALSE;
+ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS niche TEXT DEFAULT 'moda';
 
 -- Habilita RLS na tabela 'profiles'
 ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;

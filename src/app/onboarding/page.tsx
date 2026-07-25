@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { Sparkles, Upload, Phone, Mail, Loader2, ArrowRight, Camera, Palette } from "lucide-react";
+import { Sparkles, Upload, Phone, Mail, Loader2, ArrowRight, Camera, Palette, ChevronDown } from "lucide-react";
 import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
 import { User } from "@supabase/supabase-js";
@@ -20,6 +20,7 @@ export default function OnboardingPage() {
   const [primaryColor, setPrimaryColor] = useState("#4f46e5");
   const [secondaryColor, setSecondaryColor] = useState("#f59e0b");
   const [isExtractingColors, setIsExtractingColors] = useState(false);
+  const [niche, setNiche] = useState("moda");
 
   const supabase = createClient();
 
@@ -171,6 +172,7 @@ export default function OnboardingPage() {
           email: email.trim() || null,
           primary_color: primaryColor,
           secondary_color: secondaryColor,
+          niche: niche,
           credits: 30, // Default credit balance for new users
           plan_active: true, // Default plan status to active
           is_approved: false, // Default: Pending admin approval
@@ -405,6 +407,33 @@ export default function OnboardingPage() {
               </div>
             </div>
 
+          </div>
+
+          {/* Nicho / Segmento de Atuação */}
+          <div className="space-y-1.5">
+            <label htmlFor="niche" className="text-xs font-bold uppercase tracking-wider text-stone-600 dark:text-stone-400">
+              Nicho / Segmento de Atuação
+            </label>
+            <div className="relative">
+              <select
+                id="niche"
+                required
+                value={niche}
+                onChange={(e) => setNiche(e.target.value)}
+                className="w-full px-4 py-3 bg-stone-100/50 hover:bg-stone-100 focus:bg-white dark:bg-stone-900/50 dark:hover:bg-stone-900 dark:focus:bg-stone-950 border border-stone-200 dark:border-stone-800 focus:border-indigo-500 dark:focus:border-indigo-400 focus:ring-1 focus:ring-indigo-500/20 rounded-xl text-sm transition-all outline-none appearance-none cursor-pointer"
+              >
+                <option value="moda">Moda e Vestuário</option>
+                <option value="varejo">Varejo e Comércio Geral</option>
+                <option value="comida">Alimentação / Gastronomia / Café</option>
+                <option value="beleza">Beleza / Estética / Cosméticos</option>
+                <option value="saude">Saúde / Academia / Fitness</option>
+                <option value="servicos">Serviços / Profissional Liberal</option>
+                <option value="outro">Outro / Geral</option>
+              </select>
+              <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-stone-500">
+                <ChevronDown className="size-4" />
+              </div>
+            </div>
           </div>
 
           {/* Optional E-mail */}

@@ -40,11 +40,35 @@ export async function validateApiKey(): Promise<boolean> {
 export function generatePrompt(
   data: Omit<PostGenerationData, "productImages">,
   productDescription: string,
-  profile?: { logoUrl?: string; contactNumber?: string; instagramProfile?: string }
+  profile?: { logoUrl?: string; contactNumber?: string; instagramProfile?: string; niche?: string }
 ): string {
   const template = TEMPLATES.find((t) => t.id === data.templateId) || TEMPLATES[0];
 
   let prompt = SYSTEM_PROMPT_TEMPLATE;
+  let basePrompt = template.basePrompt;
+
+  if (data.templateId === "daily-story-good-morning" && profile?.niche) {
+    let nicheBg = "";
+    const lower = profile.niche.toLowerCase();
+    if (lower.includes("moda") || lower.includes("roupa") || lower.includes("vestuário") || lower.includes("fashion")) {
+      nicheBg = "arara de roupas de madeira elegante com peças selecionadas (cabides finos, tons neutros, linho, algodão), espelho de corpo inteiro em moldura fina e iluminação suave de manhã com plantas discretas ao fundo, transmitindo o ambiente de uma boutique de moda moderna.";
+    } else if (lower.includes("varejo") || lower.includes("loja geral") || lower.includes("produtos")) {
+      nicheBg = "balcão de atendimento de loja física limpo e moderno, prateleiras organizadas de forma minimalista ao fundo com produtos bem expostos, decoração aconchegante com plantas e luz do sol entrando pela janela, transmitindo um dia de atendimento começando.";
+    } else if (lower.includes("comida") || lower.includes("gastronomia") || lower.includes("café") || lower.includes("confeitaria") || lower.includes("padaria")) {
+      nicheBg = "uma xícara de café quente com latte art em cima de uma mesa de madeira clara, ao lado de um croissant fresco dourado ou bolo artesanal, com fundo levemente desfocado de uma cafeteria charmosa e aconchegante iluminada pelo sol da manhã.";
+    } else if (lower.includes("beleza") || lower.includes("estética") || lower.includes("salão") || lower.includes("cosmético")) {
+      nicheBg = "ambiente de estúdio de beleza ou clínica de estética extremamente limpo e clean, com toalhas brancas dobradas, frasco de cosmético minimalista em bandeja de pedra natural com uma flor delicada e luz natural suave transmitindo bem-estar, relaxamento e autocuidado.";
+    } else if (lower.includes("saude") || lower.includes("academia") || lower.includes("fitness") || lower.includes("treino")) {
+      nicheBg = "garrafa de água moderna, toalha de treino dobrada e par de tênis limpos organizados sobre piso emborrachado ou tatame, com fundo desfocado de um estúdio fitness ou academia bem iluminada com luz natural matinal.";
+    } else if (lower.includes("serviço") || lower.includes("profissional") || lower.includes("escritório") || lower.includes("advogado") || lower.includes("consultoria")) {
+      nicheBg = "notebook moderno fechado ou aberto de lado em uma mesa de trabalho organizada, bloco de notas de couro com caneta elegante, xícara de café discreta e iluminação de escritório clean e moderno com luz do sol matinal nascendo pela janela.";
+    }
+
+    if (nicheBg) {
+      const defaultExample = "ex: uma xícara de café quente em uma mesa de madeira clara, balcão de loja organizado com luz do sol entrando, ou ambiente de trabalho agradável";
+      basePrompt = basePrompt.replace(defaultExample, nicheBg);
+    }
+  }
 
   if (data.hasHumanModel) {
     let genderStr = "feminino (mulher adulta real em carne e osso com rosto e pele humana real)";
@@ -70,7 +94,7 @@ ORDEM DE PRIORIDADE MÁXIMA DE EDIÇÃO: RE-IMAGINAR ROUPA EM MODELO HUMANA IA R
     prompt = supremeMannequinOverride + prompt;
   }
 
-  prompt = prompt.replace("{{template_prompt}}", template.basePrompt);
+  prompt = prompt.replace("{{template_prompt}}", basePrompt);
   prompt = prompt.replace("{{product_name}}", data.productName);
   const descriptionText = data.description && data.description.trim()
     ? `Legenda e contexto comercial fornecidos pelo cliente: "${data.description.trim()}". Considere estas informações para compor o post e destacar os diferenciais do produto ou do estabelecimento.`
@@ -221,7 +245,7 @@ export async function editImage(
  */
 export async function generatePost(
   data: PostGenerationData,
-  profile?: { logoUrl?: string; contactNumber?: string; instagramProfile?: string }
+  profile?: { logoUrl?: string; contactNumber?: string; instagramProfile?: string; niche?: string }
 ): Promise<GeneratedPostResponse> {
   try {
     const startTime = Date.now();
