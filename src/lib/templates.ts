@@ -1748,7 +1748,7 @@ A composição deve ter energia intensa, dividida entre um topo promocional vibr
     title: "Oferta Delicada de Cosméticos / Varejo Skincare",
     description: "Layout comercial suave e elegante para produtos de beleza, skincare e autocuidado, combinando tons pastel com destaque promocional refinado.",
     category: "Cosmético/Beleza",
-    subcategory: "Cosméticos e Beleza",
+    subcategory: "Produto/ Promoção",
     previewColor: "bg-purple-100 text-purple-900",
     basePrompt: `
 Crie uma peça publicitária de varejo focada em Cosméticos, Skincare e Autocuidado (ex: cremes hidratantes, séruns, perfumes, loções de corpo ou produtos de spa), com uma estética leve, limpa e acolhedora.
