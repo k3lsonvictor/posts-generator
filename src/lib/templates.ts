@@ -1771,7 +1771,7 @@ A composição deve equilibrar o visual de oferta comercial com a sofisticação
   - Nome técnico do produto logo abaixo em tipografia limpa, sem serifa e em tamanho médio (ex: "Creme Hidratante Para Mãos e Pés 100g").
 - **Bloco de Preço (Meio/Esquerda):**
   - Apresente o preço de forma integrada e não agressiva: Moeda e valor em tamanho grande, na cor lilás ou tom pastel escuro contrastante.
-  - Inclua pequenos balões/tags de apoio com cantos arredondados (ex: ícone de coração com a frase "Aproveite nossa PROMO") e condição de pagamento (ex: "Em até 6x no Cartão").
+  - Inclua pequenos balões/tags de apoio com cantos arredondados (ex: ícone de coração com a frase "Aproveite nossa PROMO").
 
 ### 4. Rodapé e Chamada Emocional
 - **Canto Inferior Esquerdo (Benefício/Conceito):**
