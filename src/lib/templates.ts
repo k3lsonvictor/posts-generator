@@ -1743,6 +1743,48 @@ A composição deve ter energia intensa, dividida entre um topo promocional vibr
 - Evite ruídos visuais excessivos fora dos efeitos de fogo e do título metálico.
 `,
   },
+  {
+    id: "retail-cosmetics-delicate-promo",
+    title: "Oferta Delicada de Cosméticos / Varejo Skincare",
+    description: "Layout comercial suave e elegante para produtos de beleza, skincare e autocuidado, combinando tons pastel com destaque promocional refinado.",
+    category: "Cosmético/Beleza",
+    subcategory: "Cosméticos e Beleza",
+    previewColor: "bg-purple-100 text-purple-900",
+    basePrompt: `
+Crie uma peça publicitária de varejo focada em Cosméticos, Skincare e Autocuidado (ex: cremes hidratantes, séruns, perfumes, loções de corpo ou produtos de spa), com uma estética leve, limpa e acolhedora.
+
+A composição deve equilibrar o visual de oferta comercial com a sofisticação e delicadeza do universo da beleza.
+
+### 1. Fundo e Atmosfera Visual
+- **Fundo:** Gradiente suave e luminoso em tons pastel (ex: transição entre pêssego claro, lilás/lavanda, rosa aveludado e creme).
+- **Grafismos de Fundo:** Formas geométricas orgânicas com cantos amplamente arredondados (estilo cápsula ou arcos) em tons ligeiramente mais claros, criando camadas sutis de profundidade atrás do produto.
+- **Iluminação:** Luz difusa e suave de estúdio, projetando sombras macias abaixo da embalagem.
+
+### 2. Elemento Central (Produto Hero)
+- Imagem do cosmético em alta resolução (ex: tubo de creme, frasco de sérum com conta-gotas, ou pote de hidratante) posicionado no centro do layout com uma leve inclinação dinâmica.
+- A embalagem deve ter iluminação realista, destacando o acabamento do frasco (mormaço, fosco ou brilhante) com recorte perfeito de fundo transparente.
+- **Selo de Apoio:** Próximo ao topo da embalagem, inclua um selo circular discreto em linha fina com um ícone minimalista (ex: "TRANSFORME EM PRESENTE", "LIVRE DE PARABENOS" ou "CRUELTY FREE").
+
+### 3. Hierarquia de Texto e Oferta (Esquerda e Topo)
+- **Topo (Nome da Linha e Produto):**
+  - Nome principal da linha/coleção em destaque com fonte arredondada moderna (ex: "Ternura", "Glow", "Essência").
+  - Nome técnico do produto logo abaixo em tipografia limpa, sem serifa e em tamanho médio (ex: "Creme Hidratante Para Mãos e Pés 100g").
+- **Bloco de Preço (Meio/Esquerda):**
+  - Apresente o preço de forma integrada e não agressiva: Moeda e valor em tamanho grande, na cor lilás ou tom pastel escuro contrastante.
+  - Inclua pequenos balões/tags de apoio com cantos arredondados (ex: ícone de coração com a frase "Aproveite nossa PROMO") e condição de pagamento (ex: "Em até 6x no Cartão").
+
+### 4. Rodapé e Chamada Emocional
+- **Canto Inferior Esquerdo (Benefício/Conceito):**
+  - Frase conceitual curta em destaque (ex: "Amor & Cuidado sempre!").
+  - Texto complementar ressaltando os benefícios práticos do cosmético em tipografia fina com algumas palavras em itálico/negrito (ex: "Pele *bem cuidada*, renovada e *profundamente nutrida*.").
+- **Canto Inferior Direito (Contato/Assinatura):**
+  - Espaço limpo e minimalista reservado para a marca da loja, site ou canal de atendimento (ex: "@sualoja • www.sualoja.com.br").
+
+### Estilo Visual e Proibições
+- Estética: Feminina, suave, clean, refinada e focada em bem-estar.
+- PROIBIDO: Evite QR Codes, cores neon, faixas vermelhas agressivas de supermercado, botões 3D pesados, sombras pretas marcadas ou poluição visual que afaste a sensação de delicadeza.
+`,
+  },
 ];
 
 export const SYSTEM_PROMPT_TEMPLATE = `
