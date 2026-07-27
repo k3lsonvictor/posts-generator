@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { generatePost } from "@/services/openai";
+import { generatePost, imageFingerprint } from "@/services/openai";
 import { TEMPLATES } from "@/lib/templates";
 
 export async function POST(request: Request) {
@@ -61,7 +61,12 @@ export async function POST(request: Request) {
       userProfile
     );
 
-    return NextResponse.json({ success: true, ...result });
+    const parsedImages = typeof productImages === "string" ? JSON.parse(productImages) : productImages;
+    const inputImageFingerprints = Array.isArray(parsedImages)
+      ? parsedImages.filter((image): image is string => typeof image === "string").map(imageFingerprint)
+      : [];
+
+    return NextResponse.json({ success: true, ...result, inputImageFingerprints });
   } catch (error: any) {
     console.error("Erro na rota /api/generate-post do gerador-posts-ia:", error);
     return NextResponse.json(

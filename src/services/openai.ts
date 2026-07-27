@@ -1,9 +1,14 @@
 import OpenAI, { toFile } from "openai";
+import crypto from "node:crypto";
 import { TEMPLATES, SYSTEM_PROMPT_TEMPLATE } from "@/lib/templates";
 import { PostGenerationData, GeneratedPostResponse } from "@/types";
 
 // Initialize OpenAI client lazily
 let openaiClient: OpenAI | null = null;
+
+export function imageFingerprint(image: string): string {
+  return crypto.createHash("sha256").update(image).digest("hex").slice(0, 16);
+}
 
 function getOpenAIClient(): OpenAI {
   const apiKey = process.env.OPENAI_API_KEY;
@@ -158,7 +163,9 @@ ORDEM DE PRIORIDADE MÁXIMA DE EDIÇÃO: RE-IMAGINAR ROUPA EM MODELO HUMANA IA R
 • O(A) modelo deve estar vestindo a peça de forma natural, realista e elegante, como em um ensaio fotográfico profissional para catálogo de moda. Preserve fielmente o design da roupa, incluindo cores, estampas, tecidos, modelagem e detalhes originais.
 `;
   } else {
-    humanModelPrompt = "Não adicione nenhum modelo humano (pessoas, homens ou mulheres) na imagem. O foco visual deve ser puramente no produto.";
+    humanModelPrompt = `
+• PRESERVAÇÃO DA FOTO ORIGINAL: trate a foto enviada pelo cliente como imutável. Não recrie, substitua, redesenhe, altere, deforme ou recorte o produto, pessoas, embalagem, rótulos, logotipos, cores, textura, proporções, enquadramento ou qualquer detalhe da imagem.
+• Use a fotografia original como está e crie apenas o layout gráfico ao redor dela. Não adicione modelo humano.`;
   }
   prompt = prompt.replace("{{human_model_prompt}}", humanModelPrompt);
   let formatStr = "Formato quadrado 1080x1080.";
@@ -260,6 +267,10 @@ export async function generatePost(
       ? "Use os produtos das imagens enviadas como os produtos principais na composição."
       : "Use o produto da imagem enviada (image) como o produto principal.";
 
+    if (!data.hasHumanModel) {
+      productDesc += "\n\nPRESERVAÇÃO ABSOLUTA DA FOTO: a fotografia enviada é a fonte de verdade e deve permanecer visivelmente a mesma. Não recrie, substitua, redesenhe, modifique, deforme ou corte o produto, as pessoas, a embalagem, rótulos, logotipos, textos, cores, textura, proporções, enquadramento ou qualquer outro elemento da foto. Crie somente o layout publicitário ao redor da foto original.";
+    }
+
     if (data.products && data.products.length > 0) {
       productDesc += "\n\nLista detalhada de cada produto a ser incluído no post:\n" +
         data.products.map((p, idx) => {
@@ -305,8 +316,10 @@ export async function generatePost(
     // Base64 de imagem canvas neutra de fallback caso nenhuma foto de produto tenha sido enviada
     const DEFAULT_CANVAS_BASE64 = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
     const targetImage = images && images.length > 0 && images[0] ? images[0] : DEFAULT_CANVAS_BASE64;
+    const inputImageFingerprints = images.map(imageFingerprint);
 
     console.log(`[generatePost] 📦 RECEBIDAS ${images.length} IMAGENS NO PAYLOAD DO gerador-posts-ia!`);
+    console.log(`[generatePost] Impressões das fotos recebidas: ${inputImageFingerprints.join(", ") || "nenhuma"}`);
     images.forEach((img, idx) => {
         const preview = img.length > 50 ? img.substring(0, 50) + `... [Total de ${img.length} caracteres]` : img;
         console.log(`  -> gerador-posts-ia Imagem ${idx + 1}: ${preview}`);
