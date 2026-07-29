@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useRef, useState, useId } from "react";
 import { UploadCloud, Trash2 } from "lucide-react";
 import { compressImageFile } from "@/lib/imageCompressor";
 
@@ -13,6 +13,7 @@ interface ImageUploaderProps {
 export function ImageUploader({ value, onChange, maxImages }: ImageUploaderProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isDragActive, setIsDragActive] = useState(false);
+  const uniqueId = useId();
 
   // Normalize value to always be a string array
   const normalizedValue = Array.isArray(value)
@@ -78,7 +79,7 @@ export function ImageUploader({ value, onChange, maxImages }: ImageUploaderProps
     e.preventDefault();
     e.stopPropagation();
     setIsDragActive(false);
-
+ 
     if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
       processFiles(e.dataTransfer.files);
     }
@@ -96,7 +97,7 @@ export function ImageUploader({ value, onChange, maxImages }: ImageUploaderProps
     <div className="space-y-2">
       <input
         type="file"
-        id="product-image-upload"
+        id={uniqueId}
         ref={fileInputRef}
         onChange={handleFileChange}
         accept=".jpg,.jpeg,.png,.webp"
@@ -132,7 +133,7 @@ export function ImageUploader({ value, onChange, maxImages }: ImageUploaderProps
 
           {normalizedValue.length < maxImages && (
             <label
-              htmlFor="product-image-upload"
+              htmlFor={uniqueId}
               onDragEnter={handleDrag}
               onDragOver={handleDrag}
               onDragLeave={handleDrag}
@@ -152,7 +153,7 @@ export function ImageUploader({ value, onChange, maxImages }: ImageUploaderProps
         </div>
       ) : (
         <label
-          htmlFor="product-image-upload"
+          htmlFor={uniqueId}
           onDragEnter={handleDrag}
           onDragOver={handleDrag}
           onDragLeave={handleDrag}
