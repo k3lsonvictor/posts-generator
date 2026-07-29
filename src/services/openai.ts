@@ -515,7 +515,7 @@ export async function dressVirtualModel(
   gender: "man" | "woman",
   styleType: "studio" | "ugc",
   poseScenario?: string,
-  base64ImageBack?: string
+  isBackView?: boolean
 ): Promise<GeneratedPostResponse> {
   try {
     const startTime = Date.now();
@@ -523,101 +523,80 @@ export async function dressVirtualModel(
 
     const genderNoun = gender === "woman" ? "female model" : "male model";
 
-    if (styleType === "ugc") {
-      let scenarioText = "";
-      switch (poseScenario) {
-        case "selfie_espelho":
-          scenarioText = "quick mirror selfie holding a smartphone, bedroom or fitting room background, natural indoor light";
-          break;
-        case "selfie_frontal":
-          scenarioText = "casual close-up front selfie, smiling and interacting with the camera, cozy indoor setting, natural light";
-          break;
-        case "cotidiano":
-          scenarioText = "casual lifestyle shot, person sitting comfortably at a cafe table, relaxed posture, holding a cup, everyday vibe";
-          break;
-        case "movimento":
-          scenarioText = "candid street style photo, caught mid-walk on a sidewalk, natural movement, looking slightly away from camera";
-          break;
-        case "pose_leve":
-          scenarioText = "relaxed full-body outfit shot, leaning against a clean brick wall, hands in pockets, casual street fashion pose";
-          break;
-        case "sentada":
-          scenarioText = "casual sitting pose, sitting on an urban stair step or local park bench, relaxed posture, looking away, street style";
-          break;
-        case "boutique_pose":
-          scenarioText = "full-body, straight-on commercial fashion portrait inside a boutique setting, crossed leg pose, crossing one leg slightly in front of the other, right hand gently pinching the fabric hem of the clothing, left hand holding a small purse by her side, direct eye contact, soft smile, minimalist warm-toned boutique corner background featuring a textured sofa and cozy store setting";
-          break;
-        default:
-          scenarioText = "candid street style photo, caught mid-walk on a sidewalk, natural movement, looking slightly away from camera";
+    if (isBackView) {
+      if (styleType === "ugc") {
+        prompt = `Full-body back view / rear view of the EXACT SAME ${gender === "woman" ? "young woman" : "young man"} from the reference image. The model has turned around 180 degrees to show the back of the outfit. Dress the model in the clothing item shown in the product reference inset in the top-right corner. The model retains the EXACT SAME hair length, hair color, skin tone, body build, and shoes as in the reference image. She is standing in the EXACT SAME location and environment with identical lighting. Shot from the same distance and eye-level angle. Completely remove and cover the inset image in the top-right corner, leaving a clean portrait.`;
+        prompt += " EXIGÊNCIA CRÍTICA: Use iluminação natural e estilo amador/cotidiano (shot on iPhone, candid phone photo, raw photo, amateur photography). Evite studio portrait, hyperrealistic, 4k, 8k, perfect lighting, softbox lighting, ring light, studio flash.";
+      } else {
+        prompt = `Full-body back view / rear view of the EXACT SAME ${genderNoun} from the reference image. The model has turned around 180 degrees to show the back of the outfit. Dress the model in the clothing item shown in the product reference inset in the top-right corner. The model retains the EXACT SAME hair length, hair color, skin tone, body build, and shoes as in the reference image. She is standing in the EXACT SAME location and environment with identical lighting. Shot from the same distance and eye-level angle. Completely remove and cover the inset image in the top-right corner, leaving a clean portrait.`;
+        prompt += " EXIGÊNCIA CRÍTICA: Use iluminação profissional de estúdio (softbox lighting, studio flash, perfect lighting). Evite shot on iPhone, candid phone photo, raw photo, amateur photography.";
+      }
+      prompt += " Remova a roupa da frente e substitua pelo design de costas do produto da imagem de costas. Preserve fielmente a cor, tecido, corte e detalhes da roupa original.";
+    } else {
+      if (styleType === "ugc") {
+        let scenarioText = "";
+        switch (poseScenario) {
+          case "selfie_espelho":
+            scenarioText = "quick mirror selfie holding a smartphone, bedroom or fitting room background, natural indoor light";
+            break;
+          case "selfie_frontal":
+            scenarioText = "casual close-up front selfie, smiling and interacting with the camera, cozy indoor setting, natural light";
+            break;
+          case "cotidiano":
+            scenarioText = "casual lifestyle shot, person sitting comfortably at a cafe table, relaxed posture, holding a cup, everyday vibe";
+            break;
+          case "movimento":
+            scenarioText = "candid street style photo, caught mid-walk on a sidewalk, natural movement, looking slightly away from camera";
+            break;
+          case "pose_leve":
+            scenarioText = "relaxed full-body outfit shot, leaning against a clean brick wall, hands in pockets, casual street fashion pose";
+            break;
+          case "sentada":
+            scenarioText = "casual sitting pose, sitting on an urban stair step or local park bench, relaxed posture, looking away, street style";
+            break;
+          case "boutique_pose":
+            scenarioText = "full-body, straight-on commercial fashion portrait inside a boutique setting, crossed leg pose, crossing one leg slightly in front of the other, right hand gently pinching the fabric hem of the clothing, left hand holding a small purse by her side, direct eye contact, soft smile, minimalist warm-toned boutique corner background featuring a textured sofa and cozy store setting";
+            break;
+          default:
+            scenarioText = "candid street style photo, caught mid-walk on a sidewalk, natural movement, looking slightly away from camera";
+        }
+
+        prompt = `A ${scenarioText} of a ${gender === "woman" ? "young woman" : "young man"} wearing the clothing item from the input image. Realistic skin texture, everyday lifestyle aesthetic, unedited raw phone photo look.`;
+        
+        // Enforce gold keywords and avoid studio keywords for UGC
+        prompt += " EXIGÊNCIA CRÍTICA: Use iluminação natural (natural daylight, window light, overcast light, soft harsh shadows, uneven lighting) e estilo amador/cotidiano (shot on iPhone, candid phone photo, casual snapshot, street style photograph, raw photo, amateur photography). Evite studio portrait, hyperrealistic, 4k, 8k, perfect lighting, fashion campaign, commercial photoshoot, softbox lighting, ring light, studio flash, dramatic rim light.";
+      } else {
+        // Estúdio (Profissional)
+        if (gender === "woman") {
+          prompt = "A professional studio portrait of a female model wearing the clothing item from the input image. High fashion pose, elegant dramatic stance, shot on professional camera. Perfect studio setup, softbox lighting, clean studio background, high-end commercial photoshoot look, crisp detail, realistic skin texture.";
+        } else {
+          prompt = "A professional studio portrait of a male model wearing the clothing item from the input image. Confident fashion campaign pose, shot on professional camera. Perfect studio setup, softbox lighting, clean neutral studio backdrop, high-end commercial photoshoot look, crisp detail, realistic skin texture.";
+        }
+        
+        // Enforce studio keywords and avoid UGC keywords
+        prompt += " EXIGÊNCIA CRÍTICA: Use iluminação profissional de estúdio (softbox lighting, ring light, studio flash, perfect lighting). Evite shot on iPhone, candid phone photo, casual snapshot, street style photograph, raw photo, amateur photography, mirror selfie, natural daylight.";
       }
 
-      prompt = `A ${scenarioText} of a ${gender === "woman" ? "young woman" : "young man"} wearing the clothing item from the input image. Realistic skin texture, everyday lifestyle aesthetic, unedited raw phone photo look.`;
-      if (base64ImageBack) {
-        prompt = `Full-body front view of a ${gender === "woman" ? "young woman" : "young man"} facing the camera in a ${scenarioText} wearing the clothing item from the input image. Realistic skin texture, everyday lifestyle aesthetic, unedited raw phone photo look.`;
-      }
-      
-      // Enforce gold keywords and avoid studio keywords for UGC
-      prompt += " EXIGÊNCIA CRÍTICA: Use iluminação natural (natural daylight, window light, overcast light, soft harsh shadows, uneven lighting) e estilo amador/cotidiano (shot on iPhone, candid phone photo, casual snapshot, street style photograph, raw photo, amateur photography). Evite studio portrait, hyperrealistic, 4k, 8k, perfect lighting, fashion campaign, commercial photoshoot, softbox lighting, ring light, studio flash, dramatic rim light.";
-    } else {
-      // Estúdio (Profissional)
-      if (gender === "woman") {
-        prompt = "A professional studio portrait of a female model wearing the clothing item from the input image. High fashion pose, elegant dramatic stance, shot on professional camera. Perfect studio setup, softbox lighting, clean studio background, high-end commercial photoshoot look, crisp detail, realistic skin texture.";
-        if (base64ImageBack) {
-          prompt = "Full-body front view of a female model facing the camera wearing the clothing item from the input image. High fashion pose, elegant dramatic stance, shot on professional camera. Perfect studio setup, softbox lighting, clean studio background, high-end commercial photoshoot look, crisp detail, realistic skin texture.";
-        }
-      } else {
-        prompt = "A professional studio portrait of a male model wearing the clothing item from the input image. Confident fashion campaign pose, shot on professional camera. Perfect studio setup, softbox lighting, clean neutral studio backdrop, high-end commercial photoshoot look, crisp detail, realistic skin texture.";
-        if (base64ImageBack) {
-          prompt = "Full-body front view of a male model facing the camera wearing the clothing item from the input image. Confident fashion campaign pose, shot on professional camera. Perfect studio setup, softbox lighting, clean neutral studio backdrop, high-end commercial photoshoot look, crisp detail, realistic skin texture.";
-        }
-      }
-      
-      // Enforce studio keywords and avoid UGC keywords
-      prompt += " EXIGÊNCIA CRÍTICA: Use iluminação profissional de estúdio (softbox lighting, ring light, studio flash, perfect lighting). Evite shot on iPhone, candid phone photo, casual snapshot, street style photograph, raw photo, amateur photography, mirror selfie, natural daylight.";
+      // Common instructions for realistic dressing
+      prompt += " Remova e substitua completamente qualquer manequim, busto ou cabide da imagem de entrada. Vista a peça de roupa da foto de entrada perfeitamente no corpo do modelo humano de IA, preservando fielmente a cor, corte, estampa, tecido e modelagem original da roupa.";
     }
 
-    // Common instructions for realistic dressing
-    prompt += " Remova e substitua completamente qualquer manequim, busto ou cabide da imagem de entrada. Vista a peça de roupa da foto de entrada perfeitamente no corpo do modelo humano de IA, preservando fielmente a cor, corte, estampa, tecido e modelagem original da roupa.";
-
-    console.log("Prompt gerado para vestir modelo virtual (Frente):\n", prompt);
+    console.log("Prompt gerado para vestir modelo virtual:\n", prompt);
 
     const imageUrl = await editImage(prompt, base64Image, "medium");
 
-    let imageUrlBack: string | undefined = undefined;
-    let revisedPromptBack: string | undefined = undefined;
-
-    if (base64ImageBack) {
-      // Generate back view sequentially using the front generated image as base
-      let backPrompt = "";
-      if (styleType === "ugc") {
-        backPrompt = `Full-body back view / rear view of the EXACT SAME ${gender === "woman" ? "young woman" : "young man"} from the reference image. She has turned around 180 degrees to show the back of the outfit. The model retains the EXACT SAME hair length, hair color, skin tone, body build, and shoes as in the reference image. She is standing in the EXACT SAME location and environment with identical lighting. Shot from the same distance and eye-level angle. Back view, rear view, turned around 180 degrees, showing back details of the garment.`;
-        backPrompt += " EXIGÊNCIA CRÍTICA: Use iluminação natural e estilo amador/cotidiano (shot on iPhone, candid phone photo, raw photo, amateur photography). Evite studio portrait, hyperrealistic, 4k, 8k, perfect lighting, softbox lighting, ring light, studio flash.";
-      } else {
-        backPrompt = `Full-body back view / rear view of the EXACT SAME ${genderNoun} from the reference image. She has turned around 180 degrees to show the back of the outfit. The model retains the EXACT SAME hair length, hair color, skin tone, body build, and shoes as in the reference image. She is standing in the EXACT SAME location and environment with identical lighting. Shot from the same distance and eye-level angle. Back view, rear view, turned around 180 degrees, showing back details of the garment.`;
-        backPrompt += " EXIGÊNCIA CRÍTICA: Use iluminação profissional de estúdio (softbox lighting, studio flash, perfect lighting). Evite shot on iPhone, candid phone photo, raw photo, amateur photography.";
-      }
-      backPrompt += " Remova a roupa da frente e substitua pelo design de costas do produto da imagem de costas. Preserve fielmente a cor, tecido, corte e detalhes da roupa original.";
-      
-      console.log("Prompt gerado para vestir modelo virtual (Costas):\n", backPrompt);
-
-      imageUrlBack = await editImage(backPrompt, imageUrl, "medium");
-      revisedPromptBack = backPrompt;
-    }
-
     const elapsed = (Date.now() - startTime) / 1000;
     const tokenUsage = {
-      promptCharacters: prompt.length + (revisedPromptBack ? revisedPromptBack.length : 0),
-      estimatedPromptTokens: Math.ceil((prompt.length + (revisedPromptBack ? revisedPromptBack.length : 0)) / 4),
-      imagesCount: base64ImageBack ? 2 : 1,
-      estimatedCostUsd: base64ImageBack ? 0.08 : 0.04,
+      promptCharacters: prompt.length,
+      estimatedPromptTokens: Math.ceil(prompt.length / 4),
+      imagesCount: 1,
+      estimatedCostUsd: 0.04,
       elapsedTimeSeconds: Number(elapsed.toFixed(2)),
     };
 
     return {
       imageUrl,
-      imageUrlBack,
       revisedPrompt: prompt,
-      revisedPromptBack,
       tokenUsage,
     };
   } catch (error) {

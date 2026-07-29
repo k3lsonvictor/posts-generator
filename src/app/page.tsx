@@ -316,6 +316,54 @@ async function combineImagesIntoGrid(images: string[], dimension: "1:1" | "3:4" 
   });
 }
 
+async function createCompositeImage(mainImageUrl: string, insetBase64: string): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const mainImg = new Image();
+    const insetImg = new Image();
+    
+    mainImg.crossOrigin = "anonymous";
+    insetImg.crossOrigin = "anonymous";
+    
+    let loadedCount = 0;
+    const checkLoaded = () => {
+      loadedCount++;
+      if (loadedCount === 2) {
+        const canvas = document.createElement("canvas");
+        canvas.width = 1024;
+        canvas.height = 1024;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) {
+          reject(new Error("Could not get canvas context"));
+          return;
+        }
+        
+        // Draw main image (generated front view model)
+        ctx.drawImage(mainImg, 0, 0, 1024, 1024);
+        
+        // Draw inset background block to make it distinct
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(724, 20, 280, 280);
+        ctx.strokeStyle = "#000000";
+        ctx.lineWidth = 4;
+        ctx.strokeRect(724, 20, 280, 280);
+        
+        // Draw inset image (back clothing photo)
+        ctx.drawImage(insetImg, 729, 25, 270, 270);
+        
+        resolve(canvas.toDataURL("image/png"));
+      }
+    };
+    
+    mainImg.onload = checkLoaded;
+    insetImg.onload = checkLoaded;
+    mainImg.onerror = () => reject(new Error("Failed to load front model image"));
+    insetImg.onerror = () => reject(new Error("Failed to load back clothing image"));
+    
+    mainImg.src = mainImageUrl;
+    insetImg.src = insetBase64;
+  });
+}
+
 export default function Home() {
   const [activeTab, setActiveTab] = useState<"create" | "enhance" | "bg-remove" | "virtual-model">("create");
   const [isGenerating, setIsGenerating] = useState(false);
@@ -900,23 +948,60 @@ export default function Home() {
     }
 
     try {
+      // Step 1: Generate front view
+      setLoadingStatusText("Vestindo modelo (Frente)...");
       const response = await dressVirtualModelAction({
         productImage: data.productImage,
-        productImageBack: data.productImageBack,
         gender: data.gender,
         styleType: data.styleType,
         poseScenario: data.poseScenario,
       });
 
       if (response.success && response.data) {
-        setResult(response.data);
+        const frontImage = response.data.imageUrl;
+        let finalResult = { ...response.data };
 
         if (response.updatedCredits !== undefined) {
           setUserCredits(response.updatedCredits);
         }
 
+        // Step 2: Generate back view if requested
+        if (data.generationView === "double" && data.productImageBack) {
+          setLoadingStatusText("Criando referência de costas...");
+          const compositeBase64 = await createCompositeImage(frontImage, data.productImageBack);
+
+          setLoadingStatusText("Vestindo modelo (Costas)...");
+          const responseBack = await dressVirtualModelAction({
+            productImage: compositeBase64,
+            gender: data.gender,
+            styleType: data.styleType,
+            poseScenario: data.poseScenario,
+            isBackView: true,
+          });
+
+          if (responseBack.success && responseBack.data) {
+            finalResult.imageUrlBack = responseBack.data.imageUrl;
+            finalResult.revisedPromptBack = responseBack.data.revisedPrompt;
+
+            if (responseBack.updatedCredits !== undefined) {
+              setUserCredits(responseBack.updatedCredits);
+            }
+
+            if (responseBack.data.tokenUsage && finalResult.tokenUsage) {
+              finalResult.tokenUsage.elapsedTimeSeconds += responseBack.data.tokenUsage.elapsedTimeSeconds;
+              finalResult.tokenUsage.promptCharacters += responseBack.data.tokenUsage.promptCharacters;
+              finalResult.tokenUsage.estimatedPromptTokens += responseBack.data.tokenUsage.estimatedPromptTokens;
+              finalResult.tokenUsage.imagesCount += 1;
+              finalResult.tokenUsage.estimatedCostUsd += 0.04;
+            }
+          } else {
+            toast.error(responseBack.error || "Falha ao gerar o look de costas, exibindo apenas frente.");
+          }
+        }
+
+        setResult(finalResult);
         playSuccessSound();
-        toast.success("Modelo virtual vestido com sucesso!");
+        toast.success(data.generationView === "double" ? "Look completo (Frente + Costas) gerado!" : "Modelo vestido com sucesso!");
       } else {
         toast.error(response.error || "Falha ao vestir o modelo virtual.");
       }
@@ -925,6 +1010,7 @@ export default function Home() {
       toast.error("Ocorreu um erro ao processar o modelo virtual.");
     } finally {
       setIsGenerating(false);
+      setLoadingStatusText("");
     }
   };
 
