@@ -5,7 +5,7 @@ import Image from "next/image";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { Sparkles, SlidersHorizontal, ChevronDown, Scissors, Layers, Package } from "lucide-react";
+import { Sparkles, SlidersHorizontal, ChevronDown, Scissors, Layers, Package, User } from "lucide-react";
 
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -997,3 +997,139 @@ export function RemoveBgForm({ onSubmit, isLoading, initialValues }: RemoveBgFor
     </form>
   );
 }
+
+export const virtualModelSchema = z.object({
+  productImage: z.string().min(1, "A foto da roupa é obrigatória."),
+  gender: z.enum(["man", "woman"]),
+  styleType: z.enum(["studio", "ugc"]),
+});
+
+export type VirtualModelFormValues = z.infer<typeof virtualModelSchema>;
+
+interface VirtualModelFormProps {
+  onSubmit: (data: VirtualModelFormValues) => void;
+  isLoading: boolean;
+  initialValues?: Partial<VirtualModelFormValues>;
+}
+
+export function VirtualModelForm({ onSubmit, isLoading, initialValues }: VirtualModelFormProps) {
+  const {
+    handleSubmit,
+    control,
+    formState: { errors },
+  } = useForm<VirtualModelFormValues>({
+    resolver: zodResolver(virtualModelSchema),
+    defaultValues: {
+      productImage: "",
+      gender: "woman",
+      styleType: "studio",
+      ...initialValues,
+    },
+    mode: "onChange",
+  });
+
+  return (
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 pb-20 md:pb-0">
+      {/* Step 1: Upload Clothing Image */}
+      <div className="space-y-2">
+        <Label className="text-sm font-semibold flex items-center gap-1.5">
+          <span className="flex items-center justify-center size-5 rounded-full bg-primary/10 text-primary text-[11px] font-bold">1</span>
+          Foto da Peça de Roupa
+        </Label>
+        <p className="text-xs text-muted-foreground">
+          Envie a foto da roupa (em manequim, cabide ou superfície plana) que o modelo virtual irá vestir.
+        </p>
+        <Controller
+          name="productImage"
+          control={control}
+          render={({ field }) => (
+            <ImageUploader
+              value={field.value ? [field.value] : []}
+              onChange={(urls) => field.onChange(urls[0] || "")}
+              maxImages={1}
+            />
+          )}
+        />
+        {errors.productImage && (
+          <p className="text-xs font-semibold text-destructive">{errors.productImage.message}</p>
+        )}
+      </div>
+
+      {/* Step 2: Model Gender */}
+      <div className="space-y-2">
+        <Label className="text-sm font-semibold flex items-center gap-1.5">
+          <span className="flex items-center justify-center size-5 rounded-full bg-primary/10 text-primary text-[11px] font-bold">2</span>
+          Gênero do Modelo Virtual
+        </Label>
+        <Controller
+          name="gender"
+          control={control}
+          render={({ field }) => (
+            <Select
+              value={field.value}
+              onValueChange={field.onChange}
+              disabled={isLoading}
+            >
+              <SelectTrigger className="w-full text-sm h-9">
+                <SelectValue placeholder="Selecione o gênero" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="woman">Feminino (Mulher)</SelectItem>
+                <SelectItem value="man">Masculino (Homem)</SelectItem>
+              </SelectContent>
+            </Select>
+          )}
+        />
+        {errors.gender && (
+          <p className="text-xs font-semibold text-destructive">{errors.gender.message}</p>
+        )}
+      </div>
+
+      {/* Step 3: Photo Style / Quality */}
+      <div className="space-y-2">
+        <Label className="text-sm font-semibold flex items-center gap-1.5">
+          <span className="flex items-center justify-center size-5 rounded-full bg-primary/10 text-primary text-[11px] font-bold">3</span>
+          Estilo da Foto / Qualidade
+        </Label>
+        <p className="text-xs text-muted-foreground">
+          Escolha entre um visual profissional de estúdio ou foto realista de cotidiano (UGC).
+        </p>
+        <Controller
+          name="styleType"
+          control={control}
+          render={({ field }) => (
+            <Select
+              value={field.value}
+              onValueChange={field.onChange}
+              disabled={isLoading}
+            >
+              <SelectTrigger className="w-full text-sm h-9">
+                <SelectValue placeholder="Selecione o estilo" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="studio">Estúdio (Profissional, Fundo Clean, Iluminação Controlada)</SelectItem>
+                <SelectItem value="ugc">UGC (Realista, Iluminação Natural, Poses no Dia a Dia)</SelectItem>
+              </SelectContent>
+            </Select>
+          )}
+        />
+        {errors.styleType && (
+          <p className="text-xs font-semibold text-destructive">{errors.styleType.message}</p>
+        )}
+      </div>
+
+      {/* CTA Button */}
+      <div className="fixed bottom-0 left-0 right-0 z-40 p-3 bg-background/90 backdrop-blur-md border-t border-border/40 shadow-xl md:relative md:bottom-auto md:left-auto md:right-auto md:z-auto md:p-0 md:bg-transparent md:border-none md:shadow-none">
+        <button
+          type="submit"
+          disabled={isLoading}
+          className="w-full flex items-center justify-center gap-2 h-11 px-4 py-2 rounded-xl bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-500 hover:to-purple-500 text-white font-bold shadow-md hover:shadow-lg disabled:opacity-50 transition-all cursor-pointer"
+        >
+          <User className="size-4" />
+          {isLoading ? "Vestindo Modelo..." : "Vestir Modelo Virtual"}
+        </button>
+      </div>
+    </form>
+  );
+}
+

@@ -5,11 +5,11 @@ import { useRouter } from "next/navigation";
 import { Sparkles, HelpCircle, LogOut, User as UserIcon, Upload, Image as ImageIcon, RefreshCw, Trash2, Check, AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
 
-import { PostForm, PostFormValues, EnhanceImageForm, EnhanceImageFormValues, RemoveBgForm, RemoveBgFormValues } from "@/components/PostForm";
+import { PostForm, PostFormValues, EnhanceImageForm, EnhanceImageFormValues, RemoveBgForm, RemoveBgFormValues, VirtualModelForm, VirtualModelFormValues } from "@/components/PostForm";
 import { ImagePreview } from "@/components/ImagePreview";
 import { BatchPreview } from "@/components/BatchPreview";
 import { LoadingOverlay } from "@/components/LoadingOverlay";
-import { generatePostAction, enhanceImageAction, removeBackgroundAction } from "@/app/actions/generate";
+import { generatePostAction, enhanceImageAction, removeBackgroundAction, dressVirtualModelAction } from "@/app/actions/generate";
 import { deleteUserLogoAction } from "@/app/actions/auth";
 import { GeneratedPostResponse, BatchPostResult } from "@/types";
 import { createClient } from "@/lib/supabase/client";
@@ -317,13 +317,14 @@ async function combineImagesIntoGrid(images: string[], dimension: "1:1" | "3:4" 
 }
 
 export default function Home() {
-  const [activeTab, setActiveTab] = useState<"create" | "enhance" | "bg-remove">("create");
+  const [activeTab, setActiveTab] = useState<"create" | "enhance" | "bg-remove" | "virtual-model">("create");
   const [isGenerating, setIsGenerating] = useState(false);
   const [result, setResult] = useState<GeneratedPostResponse | undefined>(undefined);
   const [batchResults, setBatchResults] = useState<BatchPostResult[]>([]);
   const [loadingStatusText, setLoadingStatusText] = useState<string>("");
   const [savedFormValues, setSavedFormValues] = useState<Partial<PostFormValues> | undefined>(undefined);
   const [savedEnhanceValues, setSavedEnhanceValues] = useState<Partial<EnhanceImageFormValues> | undefined>(undefined);
+  const [savedVirtualModelValues, setSavedVirtualModelValues] = useState<Partial<VirtualModelFormValues> | undefined>(undefined);
   const [user, setUser] = useState<User | null>(null);
   const [userLogoUrl, setUserLogoUrl] = useState<string>("");
   const [rawImageUrl, setRawImageUrl] = useState<string>("");
@@ -885,12 +886,58 @@ export default function Home() {
     }
   };
 
+  const handleVirtualModel = async (data: VirtualModelFormValues) => {
+    setIsGenerating(true);
+    setResult(undefined);
+    setRawImageUrl("");
+    setSavedVirtualModelValues(data);
+
+    if (typeof window !== "undefined" && window.innerWidth < 768) {
+      const previewElement = document.getElementById("preview-section");
+      if (previewElement) {
+        previewElement.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }
+
+    try {
+      const response = await dressVirtualModelAction({
+        productImage: data.productImage,
+        gender: data.gender,
+        styleType: data.styleType,
+      });
+
+      if (response.success && response.data) {
+        setResult(response.data);
+
+        if (response.updatedCredits !== undefined) {
+          setUserCredits(response.updatedCredits);
+        }
+
+        playSuccessSound();
+        toast.success("Modelo virtual vestido com sucesso!");
+      } else {
+        toast.error(response.error || "Falha ao vestir o modelo virtual.");
+      }
+    } catch (error) {
+      console.error(error);
+      toast.error("Ocorreu um erro ao processar o modelo virtual.");
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
   const handleGenerateAgain = () => {
     if (activeTab === "create") {
       if (savedFormValues) {
         handleGenerate(savedFormValues as PostFormValues);
       } else {
         toast.error("Nenhuma configuração salva para gerar novamente.");
+      }
+    } else if (activeTab === "virtual-model") {
+      if (savedVirtualModelValues) {
+        handleVirtualModel(savedVirtualModelValues as VirtualModelFormValues);
+      } else {
+        toast.error("Nenhuma configuração salva para vestir novamente.");
       }
     } else {
       if (savedEnhanceValues) {
@@ -988,24 +1035,37 @@ export default function Home() {
               <div className="space-y-1 pb-4 border-b border-muted">
                 <h2 className="text-lg font-bold tracking-tight">Configurações do Criativo</h2>
                 <p className="text-xs text-muted-foreground">
-                  Escolha criar um post completo ou apenas melhorar a aparência visual de uma foto de produto.
+                  Escolha criar um post completo, vestir modelos virtuais por IA, ou fazer melhorias rápidas em suas imagens.
                 </p>
               </div>
 
               {/* Tabs Selector */}
-              <div className="grid grid-cols-3 p-1 bg-muted/20 border rounded-xl gap-1">
+              <div className="grid grid-cols-4 p-1 bg-muted/20 border rounded-xl gap-1">
                 <button
                   type="button"
                   onClick={() => {
                     setActiveTab("create");
                     setResult(undefined);
                   }}
-                  className={`py-2 px-2.5 rounded-lg text-xs font-bold transition-all cursor-pointer truncate ${activeTab === "create"
+                  className={`py-2 px-1 rounded-lg text-[11px] sm:text-xs font-bold transition-all cursor-pointer truncate ${activeTab === "create"
                     ? "bg-background text-foreground shadow-sm"
                     : "text-muted-foreground hover:text-foreground"
                     }`}
                 >
-                  Criar Novo Post
+                  Criar Post
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveTab("virtual-model");
+                    setResult(undefined);
+                  }}
+                  className={`py-2 px-1 rounded-lg text-[11px] sm:text-xs font-bold transition-all cursor-pointer truncate ${activeTab === "virtual-model"
+                    ? "bg-background text-foreground shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
+                    }`}
+                >
+                  Modelo Virtual
                 </button>
                 <button
                   type="button"
@@ -1013,12 +1073,12 @@ export default function Home() {
                     setActiveTab("enhance");
                     setResult(undefined);
                   }}
-                  className={`py-2 px-2.5 rounded-lg text-xs font-bold transition-all cursor-pointer truncate ${activeTab === "enhance"
+                  className={`py-2 px-1 rounded-lg text-[11px] sm:text-xs font-bold transition-all cursor-pointer truncate ${activeTab === "enhance"
                     ? "bg-background text-foreground shadow-sm"
                     : "text-muted-foreground hover:text-foreground"
                     }`}
                 >
-                  Melhorar Imagem
+                  Melhorar Foto
                 </button>
                 <button
                   type="button"
@@ -1026,7 +1086,7 @@ export default function Home() {
                     setActiveTab("bg-remove");
                     setResult(undefined);
                   }}
-                  className={`py-2 px-2.5 rounded-lg text-xs font-bold transition-all cursor-pointer truncate ${activeTab === "bg-remove"
+                  className={`py-2 px-1 rounded-lg text-[11px] sm:text-xs font-bold transition-all cursor-pointer truncate ${activeTab === "bg-remove"
                     ? "bg-background text-foreground shadow-sm"
                     : "text-muted-foreground hover:text-foreground"
                     }`}
@@ -1041,6 +1101,12 @@ export default function Home() {
                 onSubmit={handleGenerate}
                 isLoading={isGenerating}
                 initialValues={savedFormValues}
+              />
+            ) : activeTab === "virtual-model" ? (
+              <VirtualModelForm
+                onSubmit={handleVirtualModel}
+                isLoading={isGenerating}
+                initialValues={savedVirtualModelValues}
               />
             ) : activeTab === "enhance" ? (
               <EnhanceImageForm
@@ -1075,7 +1141,9 @@ export default function Home() {
                           : "1080 x 1080 (Feed 1:1)"
                       : activeTab === "enhance"
                         ? "1080 x 1080 (Melhorada)"
-                        : "1080 x 1080 (Sem Fundo)"}
+                        : activeTab === "virtual-model"
+                          ? "1080 x 1080 (Modelo Virtual)"
+                          : "1080 x 1080 (Sem Fundo)"}
                   </span>
                 </div>
               </div>

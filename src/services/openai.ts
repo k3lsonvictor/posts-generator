@@ -494,3 +494,65 @@ REGRAS RÍGIDAS DE PRESERVAÇÃO INTEGRAL DO PRODUTO:
     throw error;
   }
 }
+
+/**
+ * Service orchestration function to dress a virtual model with the product clothing.
+ */
+export async function dressVirtualModel(
+  base64Image: string,
+  gender: "man" | "woman",
+  styleType: "studio" | "ugc"
+): Promise<GeneratedPostResponse> {
+  try {
+    const startTime = Date.now();
+    let prompt = "";
+
+    if (styleType === "ugc") {
+      // UGC (User Generated Content / Realista)
+      if (gender === "woman") {
+        prompt = "A candid phone photo shot on an iPhone of a young woman standing near a window in a cozy coffee shop. She is wearing the clothing item from the input image. She has a natural, relaxed posture, holding a coffee cup and smiling slightly off-camera. Soft natural daylight coming from the window, realistic skin texture, everyday aesthetic, unedited look, raw photo, casual snapshot, street style photograph.";
+      } else {
+        prompt = "A street style snapshot of a young man walking down a city sidewalk on an overcast day. He is wearing the clothing item from the input image. Casual walk pose, caught in motion, shot from a natural eye level. Realistic daylight, subtle shadows, urban background with local park bench and brick wall, slight depth of field blur, raw smartphone camera feel, shot on iPhone, casual snapshot.";
+      }
+      
+      // Enforce gold keywords and avoid studio keywords for UGC
+      prompt += " EXIGÊNCIA CRÍTICA: Use iluminação natural de dia (natural daylight, window light, overcast light). Evite studio portrait, hyperrealistic, 4k, 8k, perfect lighting, fashion campaign, commercial photoshoot, softbox lighting, ring light, studio flash. Mantenha pose natural e espontânea (relaxed posture, casual walk).";
+    } else {
+      // Estúdio (Profissional)
+      if (gender === "woman") {
+        prompt = "A professional studio portrait of a female model wearing the clothing item from the input image. High fashion pose, elegant dramatic stance, shot on professional camera. Perfect studio setup, softbox lighting, clean studio background, high-end commercial photoshoot look, crisp detail, realistic skin texture.";
+      } else {
+        prompt = "A professional studio portrait of a male model wearing the clothing item from the input image. Confident fashion campaign pose, shot on professional camera. Perfect studio setup, softbox lighting, clean neutral studio backdrop, high-end commercial photoshoot look, crisp detail, realistic skin texture.";
+      }
+      
+      // Enforce studio keywords and avoid UGC keywords
+      prompt += " EXIGÊNCIA CRÍTICA: Use iluminação profissional de estúdio (softbox lighting, ring light, studio flash, perfect lighting). Evite shot on iPhone, candid phone photo, casual snapshot, street style photograph, raw photo, amateur photography, mirror selfie, natural daylight.";
+    }
+
+    // Common instructions for realistic dressing
+    prompt += " Remova e substitua completamente qualquer manequim, busto ou cabide da imagem de entrada. Vista a peça de roupa da foto de entrada perfeitamente no corpo do modelo humano de IA, preservando fielmente a cor, corte, estampa, tecido e modelagem original da roupa.";
+
+    console.log("Prompt gerado para vestir modelo virtual:\n", prompt);
+
+    const imageUrl = await editImage(prompt, base64Image, "medium");
+
+    const elapsed = (Date.now() - startTime) / 1000;
+    const tokenUsage = {
+      promptCharacters: prompt.length,
+      estimatedPromptTokens: Math.ceil(prompt.length / 4),
+      imagesCount: 1,
+      estimatedCostUsd: 0.04,
+      elapsedTimeSeconds: Number(elapsed.toFixed(2)),
+    };
+
+    return {
+      imageUrl,
+      revisedPrompt: prompt,
+      tokenUsage,
+    };
+  } catch (error) {
+    console.error("Erro no fluxo dressVirtualModel:", error);
+    throw error;
+  }
+}
+
