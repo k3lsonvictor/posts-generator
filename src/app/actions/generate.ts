@@ -139,7 +139,7 @@ export async function generatePostAction(
           };
         }
         logoUrl = profile.logo_url || "";
-        contactNumber = profile.display_phone || profile.display_contact_number || profile.contact_number || "";
+        contactNumber = profile.display_phone || "";
         instagramProfile = profile.instagram_profile || "";
         userNiche = profile.niche || "";
         userCredits = profile.credits !== undefined && profile.credits !== null ? profile.credits : 30;
