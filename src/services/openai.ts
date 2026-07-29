@@ -523,10 +523,17 @@ export async function dressVirtualModel(
 
     const genderNoun = gender === "woman" ? "female model" : "male model";
 
+    const humanizationBlock = `
+HUMANIZATION DETAILS:
+- Skin Texture: Natural, unedited real human skin texture with visible fine pores, soft skin grain, subtle uneven skin tone, natural minor blemishes, and soft expression lines. No airbrushing, no smooth skin filters, no porcelain skin, no digital smoothing. Authentic human look.
+- Face & Appearance: An attractive but natural everyday ${gender === "woman" ? "woman next-door look. Relatable facial features, natural asymmetrical smile, real everyday teeth (not blindingly white veneer teeth), natural everyday light makeup. She looks like a real person taking a photo for a local fashion store, not an idealized supermodel." : "guy next-door look. Relatable facial features, natural asymmetrical smile, real everyday teeth (not blindingly white veneer teeth). He looks like a real person taking a photo for a local fashion store, not an idealized supermodel."}
+- Camera & Lighting: uneven indoor lighting, harsh daylight from a side window, ambient room lighting, slight camera grain, raw mobile camera lens effect.
+`;
+
     if (isBackView) {
       if (styleType === "ugc") {
         prompt = `Full-body back view / rear view of the EXACT SAME ${gender === "woman" ? "young woman" : "young man"} from the reference image. The model has turned around 180 degrees to show the back of the outfit. Dress the model in the clothing item shown in the product reference inset in the top-right corner. The model retains the EXACT SAME hair length, hair color, skin tone, body build, and shoes as in the reference image. She is standing in the EXACT SAME location and environment with identical lighting. Shot from the same distance and eye-level angle. Completely remove and cover the inset image in the top-right corner, leaving a clean portrait.`;
-        prompt += " EXIGÊNCIA CRÍTICA: Use iluminação natural e estilo amador/cotidiano (shot on iPhone, candid phone photo, raw photo, amateur photography). Evite studio portrait, hyperrealistic, 4k, 8k, perfect lighting, softbox lighting, ring light, studio flash.";
+        prompt += ` EXIGÊNCIA CRÍTICA: Use iluminação natural e estilo amador/cotidiano (shot on iPhone, candid phone photo, raw photo, amateur photography). Evite studio portrait, hyperrealistic, 4k, 8k, perfect lighting, softbox lighting, ring light, studio flash. ${humanizationBlock}`;
       } else {
         prompt = `Full-body back view / rear view of the EXACT SAME ${genderNoun} from the reference image. The model has turned around 180 degrees to show the back of the outfit. Dress the model in the clothing item shown in the product reference inset in the top-right corner. The model retains the EXACT SAME hair length, hair color, skin tone, body build, and shoes as in the reference image. She is standing in the EXACT SAME location and environment with identical lighting. Shot from the same distance and eye-level angle. Completely remove and cover the inset image in the top-right corner, leaving a clean portrait.`;
         prompt += " EXIGÊNCIA CRÍTICA: Use iluminação profissional de estúdio (softbox lighting, studio flash, perfect lighting). Evite shot on iPhone, candid phone photo, raw photo, amateur photography.";
@@ -564,7 +571,7 @@ export async function dressVirtualModel(
         prompt = `A ${scenarioText} of a ${gender === "woman" ? "young woman" : "young man"} wearing the clothing item from the input image. Realistic skin texture, everyday lifestyle aesthetic, unedited raw phone photo look.`;
         
         // Enforce gold keywords and avoid studio keywords for UGC
-        prompt += " EXIGÊNCIA CRÍTICA: Use iluminação natural (natural daylight, window light, overcast light, soft harsh shadows, uneven lighting) e estilo amador/cotidiano (shot on iPhone, candid phone photo, casual snapshot, street style photograph, raw photo, amateur photography). Evite studio portrait, hyperrealistic, 4k, 8k, perfect lighting, fashion campaign, commercial photoshoot, softbox lighting, ring light, studio flash, dramatic rim light.";
+        prompt += ` EXIGÊNCIA CRÍTICA: Use iluminação natural (natural daylight, window light, overcast light, soft harsh shadows, uneven lighting) e estilo amador/cotidiano (shot on iPhone, candid phone photo, casual snapshot, street style photograph, raw photo, amateur photography). Evite studio portrait, hyperrealistic, 4k, 8k, perfect lighting, fashion campaign, commercial photoshoot, softbox lighting, ring light, studio flash, dramatic rim light. ${humanizationBlock}`;
       } else {
         // Estúdio (Profissional)
         if (gender === "woman") {
