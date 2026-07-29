@@ -529,6 +529,9 @@ export async function dressVirtualModel(
         case "sentada":
           scenarioText = "casual sitting pose, sitting on an urban stair step or local park bench, relaxed posture, looking away, street style";
           break;
+        case "boutique_pose":
+          scenarioText = "full-body, straight-on commercial fashion portrait inside a boutique setting, crossed leg pose, crossing one leg slightly in front of the other, right hand gently pinching the fabric hem of the clothing, left hand holding a small purse by her side, direct eye contact, soft smile, minimalist warm-toned boutique corner background featuring a textured sofa and cozy store setting";
+          break;
         default:
           scenarioText = "candid street style photo, caught mid-walk on a sidewalk, natural movement, looking slightly away from camera";
       }

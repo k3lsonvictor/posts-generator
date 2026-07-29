@@ -1152,6 +1152,7 @@ export function VirtualModelForm({ onSubmit, isLoading, initialValues }: Virtual
                   <SelectItem value="movimento">🚶 Em movimento (Andando na rua)</SelectItem>
                   <SelectItem value="pose_leve">🧍 Pose estilosa e relaxada (Em pé)</SelectItem>
                   <SelectItem value="sentada">🪑 Projeção sentada (Degrau/Banco/Sofá)</SelectItem>
+                  <SelectItem value="boutique_pose">🛍️ Lookbook em Boutique (Pose comercial/Cruzar pernas)</SelectItem>
                 </SelectContent>
               </Select>
             )}
