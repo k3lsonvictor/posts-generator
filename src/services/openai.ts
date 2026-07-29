@@ -501,22 +501,43 @@ REGRAS RÍGIDAS DE PRESERVAÇÃO INTEGRAL DO PRODUTO:
 export async function dressVirtualModel(
   base64Image: string,
   gender: "man" | "woman",
-  styleType: "studio" | "ugc"
+  styleType: "studio" | "ugc",
+  poseScenario?: string
 ): Promise<GeneratedPostResponse> {
   try {
     const startTime = Date.now();
     let prompt = "";
 
     if (styleType === "ugc") {
-      // UGC (User Generated Content / Realista)
-      if (gender === "woman") {
-        prompt = "A candid phone photo shot on an iPhone of a young woman standing near a window in a cozy coffee shop. She is wearing the clothing item from the input image. She has a natural, relaxed posture, holding a coffee cup and smiling slightly off-camera. Soft natural daylight coming from the window, realistic skin texture, everyday aesthetic, unedited look, raw photo, casual snapshot, street style photograph.";
-      } else {
-        prompt = "A street style snapshot of a young man walking down a city sidewalk on an overcast day. He is wearing the clothing item from the input image. Casual walk pose, caught in motion, shot from a natural eye level. Realistic daylight, subtle shadows, urban background with local park bench and brick wall, slight depth of field blur, raw smartphone camera feel, shot on iPhone, casual snapshot.";
+      let scenarioText = "";
+      switch (poseScenario) {
+        case "selfie_espelho":
+          scenarioText = "quick mirror selfie holding a smartphone, bedroom or fitting room background, natural indoor light";
+          break;
+        case "selfie_frontal":
+          scenarioText = "casual close-up front selfie, smiling and interacting with the camera, cozy indoor setting, natural light";
+          break;
+        case "cotidiano":
+          scenarioText = "casual lifestyle shot, person sitting comfortably at a cafe table, relaxed posture, holding a cup, everyday vibe";
+          break;
+        case "movimento":
+          scenarioText = "candid street style photo, caught mid-walk on a sidewalk, natural movement, looking slightly away from camera";
+          break;
+        case "pose_leve":
+          scenarioText = "relaxed full-body outfit shot, leaning against a clean brick wall, hands in pockets, casual street fashion pose";
+          break;
+        case "sentada":
+          scenarioText = "casual sitting pose, sitting on an urban stair step or local park bench, relaxed posture, looking away, street style";
+          break;
+        default:
+          scenarioText = "candid street style photo, caught mid-walk on a sidewalk, natural movement, looking slightly away from camera";
       }
+
+      const genderNoun = gender === "woman" ? "young woman" : "young man";
+      prompt = `A ${scenarioText} of a ${genderNoun} wearing the clothing item from the input image. Realistic skin texture, everyday lifestyle aesthetic, unedited raw phone photo look.`;
       
       // Enforce gold keywords and avoid studio keywords for UGC
-      prompt += " EXIGÊNCIA CRÍTICA: Use iluminação natural de dia (natural daylight, window light, overcast light). Evite studio portrait, hyperrealistic, 4k, 8k, perfect lighting, fashion campaign, commercial photoshoot, softbox lighting, ring light, studio flash. Mantenha pose natural e espontânea (relaxed posture, casual walk).";
+      prompt += " EXIGÊNCIA CRÍTICA: Use iluminação natural (natural daylight, window light, overcast light, soft harsh shadows, uneven lighting) e estilo amador/cotidiano (shot on iPhone, candid phone photo, casual snapshot, street style photograph, raw photo, amateur photography). Evite studio portrait, hyperrealistic, 4k, 8k, perfect lighting, fashion campaign, commercial photoshoot, softbox lighting, ring light, studio flash, dramatic rim light.";
     } else {
       // Estúdio (Profissional)
       if (gender === "woman") {

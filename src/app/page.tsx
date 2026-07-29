@@ -904,6 +904,7 @@ export default function Home() {
         productImage: data.productImage,
         gender: data.gender,
         styleType: data.styleType,
+        poseScenario: data.poseScenario,
       });
 
       if (response.success && response.data) {

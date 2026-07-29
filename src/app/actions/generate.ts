@@ -373,6 +373,7 @@ export async function dressVirtualModelAction(data: {
   productImage: string;
   gender: "man" | "woman";
   styleType: "studio" | "ugc";
+  poseScenario?: string;
 }): Promise<ActionResponse<GeneratedPostResponse>> {
   try {
     if (!data.productImage) {
@@ -427,7 +428,7 @@ export async function dressVirtualModelAction(data: {
       };
     }
 
-    const result = await dressVirtualModel(data.productImage, data.gender, data.styleType);
+    const result = await dressVirtualModel(data.productImage, data.gender, data.styleType, data.poseScenario);
 
     // Deduct credits and update DB
     const finalCredits = userCredits - 1;

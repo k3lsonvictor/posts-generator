@@ -1002,6 +1002,7 @@ export const virtualModelSchema = z.object({
   productImage: z.string().min(1, "A foto da roupa é obrigatória."),
   gender: z.enum(["man", "woman"]),
   styleType: z.enum(["studio", "ugc"]),
+  poseScenario: z.string().optional(),
 });
 
 export type VirtualModelFormValues = z.infer<typeof virtualModelSchema>;
@@ -1017,16 +1018,20 @@ export function VirtualModelForm({ onSubmit, isLoading, initialValues }: Virtual
     handleSubmit,
     control,
     formState: { errors },
+    watch,
   } = useForm<VirtualModelFormValues>({
     resolver: zodResolver(virtualModelSchema),
     defaultValues: {
       productImage: "",
       gender: "woman",
       styleType: "studio",
+      poseScenario: "movimento",
       ...initialValues,
     },
     mode: "onChange",
   });
+
+  const styleType = watch("styleType");
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 pb-20 md:pb-0">
@@ -1117,6 +1122,45 @@ export function VirtualModelForm({ onSubmit, isLoading, initialValues }: Virtual
           <p className="text-xs font-semibold text-destructive">{errors.styleType.message}</p>
         )}
       </div>
+
+      {/* Step 4: Pose / Scenario (conditional on styleType === "ugc") */}
+      {styleType === "ugc" && (
+        <div className="space-y-2 animate-in fade-in slide-in-from-top-1 duration-200">
+          <Label className="text-sm font-semibold flex items-center gap-1.5">
+            <span className="flex items-center justify-center size-5 rounded-full bg-primary/10 text-primary text-[11px] font-bold">4</span>
+            Ambiente e Pose do Modelo
+          </Label>
+          <p className="text-xs text-muted-foreground">
+            Escolha uma pose e cenário específico para dar um toque mais realista à foto de estilo UGC.
+          </p>
+          <Controller
+            name="poseScenario"
+            control={control}
+            render={({ field }) => (
+              <Select
+                value={field.value || "movimento"}
+                onValueChange={field.onChange}
+                disabled={isLoading}
+              >
+                <SelectTrigger className="w-full text-sm h-9">
+                  <SelectValue placeholder="Selecione o ambiente e a pose" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="selfie_espelho">📱 Selfie no espelho (Quarto/Provador)</SelectItem>
+                  <SelectItem value="selfie_frontal">🤳 Selfie frontal casual (Rosto/Busto)</SelectItem>
+                  <SelectItem value="cotidiano">☕ No cotidiano (Sentado em um café)</SelectItem>
+                  <SelectItem value="movimento">🚶 Em movimento (Andando na rua)</SelectItem>
+                  <SelectItem value="pose_leve">🧍 Pose estilosa e relaxada (Em pé)</SelectItem>
+                  <SelectItem value="sentada">🪑 Projeção sentada (Degrau/Banco/Sofá)</SelectItem>
+                </SelectContent>
+              </Select>
+            )}
+          />
+          {errors.poseScenario && (
+            <p className="text-xs font-semibold text-destructive">{errors.poseScenario.message}</p>
+          )}
+        </div>
+      )}
 
       {/* CTA Button */}
       <div className="fixed bottom-0 left-0 right-0 z-40 p-3 bg-background/90 backdrop-blur-md border-t border-border/40 shadow-xl md:relative md:bottom-auto md:left-auto md:right-auto md:z-auto md:p-0 md:bg-transparent md:border-none md:shadow-none">
