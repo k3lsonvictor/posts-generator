@@ -902,6 +902,7 @@ export default function Home() {
     try {
       const response = await dressVirtualModelAction({
         productImage: data.productImage,
+        productImageBack: data.productImageBack,
         gender: data.gender,
         styleType: data.styleType,
         poseScenario: data.poseScenario,
@@ -1168,21 +1169,60 @@ export default function Home() {
                   />
                 )}
 
-                <ImagePreview
-                  imageUrl={result?.imageUrl}
-                  revisedPrompt={result?.revisedPrompt}
-                  onGenerateAgain={handleGenerateAgain}
-                  onModifyPrompt={handleModifyPrompt}
-                  isGenerating={isGenerating}
-                  dimension={activeTab === "create" ? (savedFormValues?.dimension || "3:4") : "3:4"}
-                  productName={
-                    activeTab === "create"
-                      ? (savedFormValues?.productName || (savedFormValues?.products && savedFormValues.products[0]?.name) || "")
-                      : activeTab === "enhance"
-                        ? "imagem-melhorada"
-                        : "imagem-sem-fundo"
-                  }
-                />
+                {result?.imageUrlBack ? (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <div className="text-xs font-bold text-muted-foreground text-center uppercase tracking-wider">Frente</div>
+                      <ImagePreview
+                        imageUrl={result.imageUrl}
+                        revisedPrompt={result.revisedPrompt}
+                        onGenerateAgain={handleGenerateAgain}
+                        onModifyPrompt={handleModifyPrompt}
+                        isGenerating={isGenerating}
+                        dimension="3:4"
+                        productName={`${
+                          activeTab === "create"
+                            ? (savedFormValues?.productName || "peca")
+                            : "modelo-virtual"
+                        }-frente`}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <div className="text-xs font-bold text-muted-foreground text-center uppercase tracking-wider">Costas</div>
+                      <ImagePreview
+                        imageUrl={result.imageUrlBack}
+                        revisedPrompt={result.revisedPromptBack}
+                        onGenerateAgain={handleGenerateAgain}
+                        onModifyPrompt={handleModifyPrompt}
+                        isGenerating={isGenerating}
+                        dimension="3:4"
+                        productName={`${
+                          activeTab === "create"
+                            ? (savedFormValues?.productName || "peca")
+                            : "modelo-virtual"
+                        }-costas`}
+                      />
+                    </div>
+                  </div>
+                ) : (
+                  <ImagePreview
+                    imageUrl={result?.imageUrl}
+                    revisedPrompt={result?.revisedPrompt}
+                    onGenerateAgain={handleGenerateAgain}
+                    onModifyPrompt={handleModifyPrompt}
+                    isGenerating={isGenerating}
+                    dimension={activeTab === "create" ? (savedFormValues?.dimension || "3:4") : "3:4"}
+                    productName={
+                      activeTab === "create"
+                        ? (savedFormValues?.productName || (savedFormValues?.products && savedFormValues.products[0]?.name) || "")
+                        : activeTab === "enhance"
+                          ? "imagem-melhorada"
+                          : activeTab === "virtual-model"
+                            ? "modelo-virtual"
+                            : "imagem-sem-fundo"
+                    }
+                  />
+                )}
               </div>
             </div>
 

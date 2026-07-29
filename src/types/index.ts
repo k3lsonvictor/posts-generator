@@ -44,7 +44,9 @@ export interface BatchPostResult {
 
 export interface GeneratedPostResponse {
   imageUrl: string;
+  imageUrlBack?: string;
   revisedPrompt?: string;
+  revisedPromptBack?: string;
   tokenUsage?: {
     promptCharacters: number;
     estimatedPromptTokens: number;

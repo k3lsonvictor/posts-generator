@@ -203,14 +203,26 @@ export async function editImage(
   const openai = getOpenAIClient();
 
   try {
-    // Extract mimetype and base64 content
-    const match = base64Image.match(/^data:image\/([a-zA-Z0-9-.+]+);base64,(.+)$/);
-    if (!match) {
-      throw new Error("Formato de imagem base64 inválido.");
+    let buffer: Buffer;
+    let type = "png";
+
+    if (base64Image.startsWith("http")) {
+      const res = await fetch(base64Image);
+      if (!res.ok) throw new Error(`Falha ao baixar imagem de referência da URL: ${res.statusText}`);
+      const arrayBuffer = await res.arrayBuffer();
+      buffer = Buffer.from(arrayBuffer);
+      const contentType = res.headers.get("content-type") || "image/png";
+      type = contentType.split("/")[1] || "png";
+    } else {
+      // Extract mimetype and base64 content
+      const match = base64Image.match(/^data:image\/([a-zA-Z0-9-.+]+);base64,(.+)$/);
+      if (!match) {
+        throw new Error("Formato de imagem inválido. Deve ser base64 ou URL HTTP.");
+      }
+      type = match[1]; // e.g. png, jpeg, webp
+      const base64Data = match[2];
+      buffer = Buffer.from(base64Data, "base64");
     }
-    const type = match[1]; // e.g. png, jpeg, webp
-    const base64Data = match[2];
-    const buffer = Buffer.from(base64Data, "base64");
 
     // Create uploadable file object
     const file = await toFile(buffer, `product.${type}`, {
@@ -502,11 +514,14 @@ export async function dressVirtualModel(
   base64Image: string,
   gender: "man" | "woman",
   styleType: "studio" | "ugc",
-  poseScenario?: string
+  poseScenario?: string,
+  base64ImageBack?: string
 ): Promise<GeneratedPostResponse> {
   try {
     const startTime = Date.now();
     let prompt = "";
+
+    const genderNoun = gender === "woman" ? "female model" : "male model";
 
     if (styleType === "ugc") {
       let scenarioText = "";
@@ -536,8 +551,10 @@ export async function dressVirtualModel(
           scenarioText = "candid street style photo, caught mid-walk on a sidewalk, natural movement, looking slightly away from camera";
       }
 
-      const genderNoun = gender === "woman" ? "young woman" : "young man";
-      prompt = `A ${scenarioText} of a ${genderNoun} wearing the clothing item from the input image. Realistic skin texture, everyday lifestyle aesthetic, unedited raw phone photo look.`;
+      prompt = `A ${scenarioText} of a ${gender === "woman" ? "young woman" : "young man"} wearing the clothing item from the input image. Realistic skin texture, everyday lifestyle aesthetic, unedited raw phone photo look.`;
+      if (base64ImageBack) {
+        prompt = `Full-body front view of a ${gender === "woman" ? "young woman" : "young man"} facing the camera in a ${scenarioText} wearing the clothing item from the input image. Realistic skin texture, everyday lifestyle aesthetic, unedited raw phone photo look.`;
+      }
       
       // Enforce gold keywords and avoid studio keywords for UGC
       prompt += " EXIGÊNCIA CRÍTICA: Use iluminação natural (natural daylight, window light, overcast light, soft harsh shadows, uneven lighting) e estilo amador/cotidiano (shot on iPhone, candid phone photo, casual snapshot, street style photograph, raw photo, amateur photography). Evite studio portrait, hyperrealistic, 4k, 8k, perfect lighting, fashion campaign, commercial photoshoot, softbox lighting, ring light, studio flash, dramatic rim light.";
@@ -545,8 +562,14 @@ export async function dressVirtualModel(
       // Estúdio (Profissional)
       if (gender === "woman") {
         prompt = "A professional studio portrait of a female model wearing the clothing item from the input image. High fashion pose, elegant dramatic stance, shot on professional camera. Perfect studio setup, softbox lighting, clean studio background, high-end commercial photoshoot look, crisp detail, realistic skin texture.";
+        if (base64ImageBack) {
+          prompt = "Full-body front view of a female model facing the camera wearing the clothing item from the input image. High fashion pose, elegant dramatic stance, shot on professional camera. Perfect studio setup, softbox lighting, clean studio background, high-end commercial photoshoot look, crisp detail, realistic skin texture.";
+        }
       } else {
         prompt = "A professional studio portrait of a male model wearing the clothing item from the input image. Confident fashion campaign pose, shot on professional camera. Perfect studio setup, softbox lighting, clean neutral studio backdrop, high-end commercial photoshoot look, crisp detail, realistic skin texture.";
+        if (base64ImageBack) {
+          prompt = "Full-body front view of a male model facing the camera wearing the clothing item from the input image. Confident fashion campaign pose, shot on professional camera. Perfect studio setup, softbox lighting, clean neutral studio backdrop, high-end commercial photoshoot look, crisp detail, realistic skin texture.";
+        }
       }
       
       // Enforce studio keywords and avoid UGC keywords
@@ -556,22 +579,45 @@ export async function dressVirtualModel(
     // Common instructions for realistic dressing
     prompt += " Remova e substitua completamente qualquer manequim, busto ou cabide da imagem de entrada. Vista a peça de roupa da foto de entrada perfeitamente no corpo do modelo humano de IA, preservando fielmente a cor, corte, estampa, tecido e modelagem original da roupa.";
 
-    console.log("Prompt gerado para vestir modelo virtual:\n", prompt);
+    console.log("Prompt gerado para vestir modelo virtual (Frente):\n", prompt);
 
     const imageUrl = await editImage(prompt, base64Image, "medium");
 
+    let imageUrlBack: string | undefined = undefined;
+    let revisedPromptBack: string | undefined = undefined;
+
+    if (base64ImageBack) {
+      // Generate back view sequentially using the front generated image as base
+      let backPrompt = "";
+      if (styleType === "ugc") {
+        backPrompt = `Full-body back view / rear view of the EXACT SAME ${gender === "woman" ? "young woman" : "young man"} from the reference image. She has turned around 180 degrees to show the back of the outfit. The model retains the EXACT SAME hair length, hair color, skin tone, body build, and shoes as in the reference image. She is standing in the EXACT SAME location and environment with identical lighting. Shot from the same distance and eye-level angle. Back view, rear view, turned around 180 degrees, showing back details of the garment.`;
+        backPrompt += " EXIGÊNCIA CRÍTICA: Use iluminação natural e estilo amador/cotidiano (shot on iPhone, candid phone photo, raw photo, amateur photography). Evite studio portrait, hyperrealistic, 4k, 8k, perfect lighting, softbox lighting, ring light, studio flash.";
+      } else {
+        backPrompt = `Full-body back view / rear view of the EXACT SAME ${genderNoun} from the reference image. She has turned around 180 degrees to show the back of the outfit. The model retains the EXACT SAME hair length, hair color, skin tone, body build, and shoes as in the reference image. She is standing in the EXACT SAME location and environment with identical lighting. Shot from the same distance and eye-level angle. Back view, rear view, turned around 180 degrees, showing back details of the garment.`;
+        backPrompt += " EXIGÊNCIA CRÍTICA: Use iluminação profissional de estúdio (softbox lighting, studio flash, perfect lighting). Evite shot on iPhone, candid phone photo, raw photo, amateur photography.";
+      }
+      backPrompt += " Remova a roupa da frente e substitua pelo design de costas do produto da imagem de costas. Preserve fielmente a cor, tecido, corte e detalhes da roupa original.";
+      
+      console.log("Prompt gerado para vestir modelo virtual (Costas):\n", backPrompt);
+
+      imageUrlBack = await editImage(backPrompt, imageUrl, "medium");
+      revisedPromptBack = backPrompt;
+    }
+
     const elapsed = (Date.now() - startTime) / 1000;
     const tokenUsage = {
-      promptCharacters: prompt.length,
-      estimatedPromptTokens: Math.ceil(prompt.length / 4),
-      imagesCount: 1,
-      estimatedCostUsd: 0.04,
+      promptCharacters: prompt.length + (revisedPromptBack ? revisedPromptBack.length : 0),
+      estimatedPromptTokens: Math.ceil((prompt.length + (revisedPromptBack ? revisedPromptBack.length : 0)) / 4),
+      imagesCount: base64ImageBack ? 2 : 1,
+      estimatedCostUsd: base64ImageBack ? 0.08 : 0.04,
       elapsedTimeSeconds: Number(elapsed.toFixed(2)),
     };
 
     return {
       imageUrl,
+      imageUrlBack,
       revisedPrompt: prompt,
+      revisedPromptBack,
       tokenUsage,
     };
   } catch (error) {

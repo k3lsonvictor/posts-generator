@@ -1000,9 +1000,19 @@ export function RemoveBgForm({ onSubmit, isLoading, initialValues }: RemoveBgFor
 
 export const virtualModelSchema = z.object({
   productImage: z.string().min(1, "A foto da roupa é obrigatória."),
+  productImageBack: z.string().optional(),
   gender: z.enum(["man", "woman"]),
   styleType: z.enum(["studio", "ugc"]),
   poseScenario: z.string().optional(),
+  generationView: z.enum(["single", "double"]),
+}).superRefine((data, ctx) => {
+  if (data.generationView === "double" && !data.productImageBack) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: "A foto das costas é obrigatória para o Look Completo.",
+      path: ["productImageBack"],
+    });
+  }
 });
 
 export type VirtualModelFormValues = z.infer<typeof virtualModelSchema>;
@@ -1023,47 +1033,131 @@ export function VirtualModelForm({ onSubmit, isLoading, initialValues }: Virtual
     resolver: zodResolver(virtualModelSchema),
     defaultValues: {
       productImage: "",
+      productImageBack: "",
       gender: "woman",
       styleType: "studio",
       poseScenario: "movimento",
+      generationView: "single",
       ...initialValues,
     },
     mode: "onChange",
   });
 
   const styleType = watch("styleType");
+  const generationView = watch("generationView");
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 pb-20 md:pb-0">
-      {/* Step 1: Upload Clothing Image */}
+      {/* Step 1: Modo de Geração */}
       <div className="space-y-2">
         <Label className="text-sm font-semibold flex items-center gap-1.5">
           <span className="flex items-center justify-center size-5 rounded-full bg-primary/10 text-primary text-[11px] font-bold">1</span>
-          Foto da Peça de Roupa
+          Modo de Geração
         </Label>
         <p className="text-xs text-muted-foreground">
-          Envie a foto da roupa (em manequim, cabide ou superfície plana) que o modelo virtual irá vestir.
+          Escolha se deseja gerar apenas a foto de frente ou o par consistente de frente + costas.
         </p>
         <Controller
-          name="productImage"
+          name="generationView"
           control={control}
           render={({ field }) => (
-            <ImageUploader
-              value={field.value ? [field.value] : []}
-              onChange={(urls) => field.onChange(urls[0] || "")}
-              maxImages={1}
-            />
+            <Select
+              value={field.value}
+              onValueChange={field.onChange}
+              disabled={isLoading}
+            >
+              <SelectTrigger className="w-full text-sm h-9">
+                <SelectValue placeholder="Selecione o modo" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="single">Apenas Frente</SelectItem>
+                <SelectItem value="double">Gerar Look Completo (Frente + Costas) - Consome 2 créditos</SelectItem>
+              </SelectContent>
+            </Select>
           )}
         />
-        {errors.productImage && (
-          <p className="text-xs font-semibold text-destructive">{errors.productImage.message}</p>
+      </div>
+
+      {/* Step 2: Upload Clothing Image(s) */}
+      <div className="space-y-4">
+        <Label className="text-sm font-semibold flex items-center gap-1.5">
+          <span className="flex items-center justify-center size-5 rounded-full bg-primary/10 text-primary text-[11px] font-bold">2</span>
+          Fotos da Peça de Roupa
+        </Label>
+        {generationView === "double" ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {/* Foto da Frente */}
+            <div className="space-y-2">
+              <Label className="text-xs font-semibold flex items-center gap-1">
+                Foto da Frente (Obrigatório)
+              </Label>
+              <Controller
+                name="productImage"
+                control={control}
+                render={({ field }) => (
+                  <ImageUploader
+                    value={field.value ? [field.value] : []}
+                    onChange={(urls) => field.onChange(urls[0] || "")}
+                    maxImages={1}
+                  />
+                )}
+              />
+              {errors.productImage && (
+                <p className="text-xs font-semibold text-destructive">{errors.productImage.message}</p>
+              )}
+            </div>
+
+            {/* Foto das Costas */}
+            <div className="space-y-2">
+              <Label className="text-xs font-semibold flex items-center gap-1">
+                Foto das Costas (Obrigatório)
+              </Label>
+              <Controller
+                name="productImageBack"
+                control={control}
+                render={({ field }) => (
+                  <ImageUploader
+                    value={field.value ? [field.value] : []}
+                    onChange={(urls) => field.onChange(urls[0] || "")}
+                    maxImages={1}
+                  />
+                )}
+              />
+              {errors.productImageBack && (
+                <p className="text-xs font-semibold text-destructive">{errors.productImageBack.message}</p>
+              )}
+            </div>
+          </div>
+        ) : (
+          <div className="space-y-2">
+            <Label className="text-xs font-semibold flex items-center gap-1">
+              Foto da Frente/Peça Principal (Obrigatório)
+            </Label>
+            <p className="text-xs text-muted-foreground">
+              Envie a foto da roupa (em manequim, cabide ou superfície plana) que o modelo virtual irá vestir.
+            </p>
+            <Controller
+              name="productImage"
+              control={control}
+              render={({ field }) => (
+                <ImageUploader
+                  value={field.value ? [field.value] : []}
+                  onChange={(urls) => field.onChange(urls[0] || "")}
+                  maxImages={1}
+                />
+              )}
+            />
+            {errors.productImage && (
+              <p className="text-xs font-semibold text-destructive">{errors.productImage.message}</p>
+            )}
+          </div>
         )}
       </div>
 
-      {/* Step 2: Model Gender */}
+      {/* Step 3: Model Gender */}
       <div className="space-y-2">
         <Label className="text-sm font-semibold flex items-center gap-1.5">
-          <span className="flex items-center justify-center size-5 rounded-full bg-primary/10 text-primary text-[11px] font-bold">2</span>
+          <span className="flex items-center justify-center size-5 rounded-full bg-primary/10 text-primary text-[11px] font-bold">3</span>
           Gênero do Modelo Virtual
         </Label>
         <Controller
@@ -1090,10 +1184,10 @@ export function VirtualModelForm({ onSubmit, isLoading, initialValues }: Virtual
         )}
       </div>
 
-      {/* Step 3: Photo Style / Quality */}
+      {/* Step 4: Photo Style / Quality */}
       <div className="space-y-2">
         <Label className="text-sm font-semibold flex items-center gap-1.5">
-          <span className="flex items-center justify-center size-5 rounded-full bg-primary/10 text-primary text-[11px] font-bold">3</span>
+          <span className="flex items-center justify-center size-5 rounded-full bg-primary/10 text-primary text-[11px] font-bold">4</span>
           Estilo da Foto / Qualidade
         </Label>
         <p className="text-xs text-muted-foreground">
@@ -1123,11 +1217,11 @@ export function VirtualModelForm({ onSubmit, isLoading, initialValues }: Virtual
         )}
       </div>
 
-      {/* Step 4: Pose / Scenario (conditional on styleType === "ugc") */}
+      {/* Step 5: Pose / Scenario (conditional on styleType === "ugc") */}
       {styleType === "ugc" && (
         <div className="space-y-2 animate-in fade-in slide-in-from-top-1 duration-200">
           <Label className="text-sm font-semibold flex items-center gap-1.5">
-            <span className="flex items-center justify-center size-5 rounded-full bg-primary/10 text-primary text-[11px] font-bold">4</span>
+            <span className="flex items-center justify-center size-5 rounded-full bg-primary/10 text-primary text-[11px] font-bold">5</span>
             Ambiente e Pose do Modelo
           </Label>
           <p className="text-xs text-muted-foreground">

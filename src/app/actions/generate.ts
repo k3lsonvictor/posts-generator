@@ -371,6 +371,7 @@ export async function removeBackgroundAction(data: {
 
 export async function dressVirtualModelAction(data: {
   productImage: string;
+  productImageBack?: string;
   gender: "man" | "woman";
   styleType: "studio" | "ugc";
   poseScenario?: string;
@@ -421,17 +422,25 @@ export async function dressVirtualModelAction(data: {
       };
     }
 
-    if (userCredits <= 0) {
+    const creditsToDeduct = data.productImageBack ? 2 : 1;
+
+    if (userCredits < creditsToDeduct) {
       return {
         success: false,
-        error: "Você não possui créditos suficientes para vestir modelos virtuais. Saldo atual: 0 créditos.",
+        error: `Você não possui créditos suficientes para vestir os modelos virtuais (Frente + Costas). Saldo atual: ${userCredits} créditos. Necessário: ${creditsToDeduct} créditos.`,
       };
     }
 
-    const result = await dressVirtualModel(data.productImage, data.gender, data.styleType, data.poseScenario);
+    const result = await dressVirtualModel(
+      data.productImage,
+      data.gender,
+      data.styleType,
+      data.poseScenario,
+      data.productImageBack
+    );
 
     // Deduct credits and update DB
-    const finalCredits = userCredits - 1;
+    const finalCredits = userCredits - creditsToDeduct;
     if (user) {
       await supabase
         .from("profiles")
