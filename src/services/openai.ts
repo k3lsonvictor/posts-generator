@@ -375,6 +375,60 @@ export async function generatePost(
 /**
  * Generates a post using the Free Creation option.
  */
+/**
+ * Extract the main product keyword in English from the user's prompt using GPT-4o-mini.
+ */
+async function extractProductKeyword(prompt: string): Promise<string> {
+  try {
+    const openai = getOpenAIClient();
+    const response = await openai.chat.completions.create({
+      model: "gpt-4o-mini",
+      messages: [
+        {
+          role: "system",
+          content: "Você é um assistente que extrai o termo principal de pesquisa em inglês (1 ou 2 palavras) para buscar fotos de estoque gratuitas no Unsplash com base na solicitação de um post do usuário. Retorne APENAS o termo de pesquisa em inglês, sem pontuação ou comentários. Exemplo: 'Crie uma promoção de hambúrguer gourmet' -> 'gourmet burger'."
+        },
+        {
+          role: "user",
+          content: prompt
+        }
+      ],
+      max_tokens: 10,
+      temperature: 0,
+    });
+    return response.choices[0]?.message?.content?.trim() || "product";
+  } catch (error) {
+    console.error("Erro ao extrair palavra-chave do produto:", error);
+    return "product";
+  }
+}
+
+/**
+ * Searches Unsplash for a free stock photo URL based on a keyword.
+ */
+async function fetchFreeStockImageUrl(keyword: string): Promise<string | null> {
+  try {
+    const response = await fetch(`https://unsplash.com/s/photos/${encodeURIComponent(keyword)}`, {
+      headers: {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36"
+      }
+    });
+    if (!response.ok) return null;
+    const html = await response.text();
+    const matches = html.match(/https:\/\/images\.unsplash\.com\/photo-[a-zA-Z0-9\-_]+(\?[a-zA-Z0-9\-_=&]+)?/g);
+    if (matches && matches.length > 0) {
+      const baseUrl = matches[0].split("?")[0];
+      return `${baseUrl}?auto=format&fit=crop&w=800&q=80`;
+    }
+  } catch (error) {
+    console.error("Erro ao buscar imagem no Unsplash:", error);
+  }
+  return null;
+}
+
+/**
+ * Generates a post using the Free Creation option.
+ */
 export async function generateFreePost(
   data: {
     prompt: string;
@@ -387,12 +441,32 @@ export async function generateFreePost(
 ): Promise<GeneratedPostResponse> {
   try {
     const startTime = Date.now();
+    const DEFAULT_CANVAS_BASE64 = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
+    let targetImage = data.productImage || DEFAULT_CANVAS_BASE64;
+    let stockImagePromptNote = "";
+
+    if (!data.productImage) {
+      console.log(`[generateFreePost] Nenhuma imagem enviada pelo usuário. Buscando imagem real do produto para: "${data.prompt}"`);
+      const keyword = await extractProductKeyword(data.prompt);
+      console.log(`[generateFreePost] Palavra-chave do Unsplash: "${keyword}"`);
+      const stockImageUrl = await fetchFreeStockImageUrl(keyword);
+      if (stockImageUrl) {
+        console.log(`[generateFreePost] Usando imagem real de stock: ${stockImageUrl}`);
+        targetImage = stockImageUrl;
+        stockImagePromptNote = `
+### IMAGEM REAL DO PRODUTO FORNECIDA:
+- A imagem de entrada (image) contém uma fotografia real do produto obtida do banco de imagens (busca: "${keyword}").
+- VOCÊ DEVE OBRIGATORIAMENTE PRESERVAR O PRODUTO REAL DA FOTO (ex: o hambúrguer, prato ou peça de roupa real). Não crie um produto genérico ou ilustrado do zero. Integre este produto real da foto de forma natural e harmônica no layout do post, fazendo apenas a ambientação e a diagramação comercial ao redor dele.
+`;
+      }
+    }
 
     const basePrompt = `
 Você é um Diretor de Arte e Copywriter Publicitário Sênior. Sua tarefa é criar um post profissional e de alto padrão a partir da solicitação livre do usuário.
 
 ### Solicitação do Usuário:
 "${data.prompt}"
+${stockImagePromptNote}
 
 ### DIRETRIZES CRÍTICAS DE SEGURANÇA E CONTEÚDO (INFORMAÇÕES PROIBIDAS):
 - NUNCA invente ou adicione informações importantes/específicas de negócios que o usuário NÃO informou explicitamente na solicitação!
@@ -439,9 +513,6 @@ Você é um Diretor de Arte e Copywriter Publicitário Sênior. Sua tarefa é cr
       : "NÃO inclua nenhum perfil ou arroba do Instagram na imagem do post, pois o usuário não possui Instagram cadastrado. Deixe a arte totalmente sem arroba ou ícone do Instagram.";
 
     const finalPrompt = `${basePrompt}\n\n• ${formatStr}\n${colorInstructions}\n${contactText}\n${instagramText}`;
-
-    const DEFAULT_CANVAS_BASE64 = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
-    const targetImage = data.productImage || DEFAULT_CANVAS_BASE64;
 
     console.log("[generateFreePost] Prompt gerado:\n", finalPrompt);
     const imageUrl = await editImage(finalPrompt, targetImage, "medium");
