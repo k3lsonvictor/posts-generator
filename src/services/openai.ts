@@ -476,6 +476,7 @@ ${stockImagePromptNote}
   * Localização física, endereço ou cidade (ex: "Av. Paulista, 1000", "Entregamos em toda a cidade").
   * Preços numéricos específicos (ex: "Por apenas R$ 29,90"), a menos que o usuário tenha informado.
   * Telefones ou sites fictícios (use apenas o telefone real do perfil se fornecido e autorizado).
+  * **Ingredientes, Acompanhamentos ou Receitas de Pratos/Produtos**: NUNCA invente ou liste o que vem no prato ou a composição física do produto (ex: se o usuário pedir "Arrumadinho Completo" ou "Hambúrguer", é terminantemente proibido inventar e escrever na arte uma lista de ingredientes como "feijão verde, carne de sol, farofa, vinagrete" ou "pão brioche, cheddar, bacon"). Limite-se apenas a chamadas sensoriais e emocionais genéricas de valor (ex: "Sabor tradicional incomparável", "Ingredientes selecionados", "Feito com carinho"), sem detalhar o que compõe o produto.
 
 ### ESTILO VISUAL ANTI-IA & ULTRA-MINIMALISTA (REGRAS DE OURO):
 - EVITE COMPLETAMENTE O VISUAL TÍPICO DE IA: sem brilhos artificiais exagerados, reflexos ultra-saturados de plástico, texturas emborrachadas ou iluminação "fantástica" neon irreal.
