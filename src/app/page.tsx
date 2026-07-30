@@ -5,11 +5,11 @@ import { useRouter } from "next/navigation";
 import { Sparkles, HelpCircle, LogOut, User as UserIcon, Upload, Image as ImageIcon, RefreshCw, Trash2, Check, AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
 
-import { PostForm, PostFormValues, EnhanceImageForm, EnhanceImageFormValues, RemoveBgForm, RemoveBgFormValues, VirtualModelForm, VirtualModelFormValues } from "@/components/PostForm";
+import { PostForm, PostFormValues, EnhanceImageForm, EnhanceImageFormValues, RemoveBgForm, RemoveBgFormValues, VirtualModelForm, VirtualModelFormValues, FreeCreateForm, FreeCreateFormValues } from "@/components/PostForm";
 import { ImagePreview } from "@/components/ImagePreview";
 import { BatchPreview } from "@/components/BatchPreview";
 import { LoadingOverlay } from "@/components/LoadingOverlay";
-import { generatePostAction, enhanceImageAction, removeBackgroundAction, dressVirtualModelAction } from "@/app/actions/generate";
+import { generatePostAction, enhanceImageAction, removeBackgroundAction, dressVirtualModelAction, generateFreePostAction } from "@/app/actions/generate";
 import { deleteUserLogoAction } from "@/app/actions/auth";
 import { GeneratedPostResponse, BatchPostResult } from "@/types";
 import { createClient } from "@/lib/supabase/client";
@@ -365,7 +365,7 @@ async function createCompositeImage(mainImageUrl: string, insetBase64: string): 
 }
 
 export default function Home() {
-  const [activeTab, setActiveTab] = useState<"create" | "enhance" | "bg-remove" | "virtual-model">("create");
+  const [activeTab, setActiveTab] = useState<"create" | "free-create" | "enhance" | "bg-remove" | "virtual-model">("create");
   const [isGenerating, setIsGenerating] = useState(false);
   const [result, setResult] = useState<GeneratedPostResponse | undefined>(undefined);
   const [batchResults, setBatchResults] = useState<BatchPostResult[]>([]);
@@ -373,6 +373,7 @@ export default function Home() {
   const [savedFormValues, setSavedFormValues] = useState<Partial<PostFormValues> | undefined>(undefined);
   const [savedEnhanceValues, setSavedEnhanceValues] = useState<Partial<EnhanceImageFormValues> | undefined>(undefined);
   const [savedVirtualModelValues, setSavedVirtualModelValues] = useState<Partial<VirtualModelFormValues> | undefined>(undefined);
+  const [savedFreeCreateValues, setSavedFreeCreateValues] = useState<Partial<FreeCreateFormValues> | undefined>(undefined);
   const [user, setUser] = useState<User | null>(null);
   const [userLogoUrl, setUserLogoUrl] = useState<string>("");
   const [rawImageUrl, setRawImageUrl] = useState<string>("");
@@ -839,6 +840,89 @@ export default function Home() {
     }
   };
 
+  const handleFreeCreate = async (data: FreeCreateFormValues) => {
+    setIsGenerating(true);
+    setResult(undefined);
+    setRawImageUrl("");
+    setBatchResults([]);
+    setSavedFreeCreateValues(data);
+
+    if (typeof window !== "undefined" && window.innerWidth < 768) {
+      const previewElement = document.getElementById("preview-section");
+      if (previewElement) {
+        previewElement.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }
+
+    try {
+      setLoadingStatusText("Criando seu post...");
+
+      let imageToSend = data.productImage || "";
+      if (imageToSend && data.dimension !== "1:1") {
+        try {
+          imageToSend = await combineImagesIntoGrid([imageToSend], data.dimension);
+        } catch (e) {
+          console.error("Erro ao formatar dimensão do post:", e);
+        }
+      }
+
+      const response = await generateFreePostAction({
+        prompt: data.prompt,
+        productImage: imageToSend || undefined,
+        primaryColor: data.primaryColor,
+        secondaryColor: data.secondaryColor,
+        dimension: data.dimension,
+      });
+
+      if (response.success && response.data) {
+        let finalImageUrl = response.data.imageUrl;
+        if (showLogo && userLogoUrl) {
+          try {
+            finalImageUrl = await overlayLogoOnPost(
+              response.data.imageUrl,
+              userLogoUrl,
+              data.dimension,
+              logoPosition,
+              logoScale,
+              logoOffsetX,
+              logoOffsetY
+            );
+          } catch (err) {
+            console.error("Erro ao aplicar logo:", err);
+          }
+        }
+
+        try {
+          finalImageUrl = await applyWatermark(finalImageUrl, data.dimension);
+        } catch (err) {
+          console.error("Erro ao aplicar watermark:", err);
+        }
+
+        setRawImageUrl(finalImageUrl);
+        setResult({
+          imageUrl: finalImageUrl,
+          revisedPrompt: response.data.revisedPrompt,
+          tokenUsage: response.data.tokenUsage,
+        });
+
+        if (response.updatedCredits !== undefined) {
+          setUserCredits(response.updatedCredits);
+        }
+
+        playSuccessSound();
+        toast.success("Post gerado com sucesso!");
+      } else {
+        toast.error(response.error || "Falha ao gerar o post.");
+      }
+    } catch (error) {
+      console.error(error);
+      toast.error("Ocorreu um erro ao processar a criação livre.");
+    } finally {
+      setIsGenerating(false);
+      setLoadingStatusText("");
+    }
+  };
+
   const handleEnhance = async (data: EnhanceImageFormValues) => {
     setIsGenerating(true);
     setResult(undefined);
@@ -1021,6 +1105,12 @@ export default function Home() {
       } else {
         toast.error("Nenhuma configuração salva para gerar novamente.");
       }
+    } else if (activeTab === "free-create") {
+      if (savedFreeCreateValues) {
+        handleFreeCreate(savedFreeCreateValues as FreeCreateFormValues);
+      } else {
+        toast.error("Nenhuma configuração livre salva para gerar novamente.");
+      }
     } else if (activeTab === "virtual-model") {
       if (savedVirtualModelValues) {
         handleVirtualModel(savedVirtualModelValues as VirtualModelFormValues);
@@ -1128,7 +1218,7 @@ export default function Home() {
               </div>
 
               {/* Tabs Selector */}
-              <div className="grid grid-cols-4 p-1 bg-muted/20 border rounded-xl gap-1">
+              <div className="grid grid-cols-5 p-1 bg-muted/20 border rounded-xl gap-1">
                 <button
                   type="button"
                   onClick={() => {
@@ -1141,6 +1231,19 @@ export default function Home() {
                     }`}
                 >
                   Criar Post
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveTab("free-create");
+                    setResult(undefined);
+                  }}
+                  className={`py-2 px-1 rounded-lg text-[11px] sm:text-xs font-bold transition-all cursor-pointer truncate ${activeTab === "free-create"
+                    ? "bg-background text-foreground shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
+                    }`}
+                >
+                  Criação Livre
                 </button>
                 <button
                   type="button"
@@ -1190,6 +1293,12 @@ export default function Home() {
                 isLoading={isGenerating}
                 initialValues={savedFormValues}
               />
+            ) : activeTab === "free-create" ? (
+              <FreeCreateForm
+                onSubmit={handleFreeCreate}
+                isLoading={isGenerating}
+                initialValues={savedFreeCreateValues}
+              />
             ) : activeTab === "virtual-model" ? (
               <VirtualModelForm
                 onSubmit={handleVirtualModel}
@@ -1227,11 +1336,17 @@ export default function Home() {
                         : savedFormValues?.dimension === "9:16"
                           ? "1080 x 1920 (Stories 9:16)"
                           : "1080 x 1080 (Feed 1:1)"
-                      : activeTab === "enhance"
-                        ? "1080 x 1080 (Melhorada)"
-                        : activeTab === "virtual-model"
-                          ? "1080 x 1080 (Modelo Virtual)"
-                          : "1080 x 1080 (Sem Fundo)"}
+                      : activeTab === "free-create"
+                        ? savedFreeCreateValues?.dimension === "3:4"
+                          ? "1080 x 1440 (Feed 3:4)"
+                          : savedFreeCreateValues?.dimension === "9:16"
+                            ? "1080 x 1920 (Stories 9:16)"
+                            : "1080 x 1080 (Feed 1:1)"
+                        : activeTab === "enhance"
+                          ? "1080 x 1080 (Melhorada)"
+                          : activeTab === "virtual-model"
+                            ? "1080 x 1080 (Modelo Virtual)"
+                            : "1080 x 1080 (Sem Fundo)"}
                   </span>
                 </div>
               </div>
@@ -1297,15 +1412,17 @@ export default function Home() {
                     onGenerateAgain={handleGenerateAgain}
                     onModifyPrompt={handleModifyPrompt}
                     isGenerating={isGenerating}
-                    dimension={activeTab === "create" ? (savedFormValues?.dimension || "3:4") : "3:4"}
+                    dimension={activeTab === "create" ? (savedFormValues?.dimension || "3:4") : activeTab === "free-create" ? (savedFreeCreateValues?.dimension || "1:1") : "3:4"}
                     productName={
                       activeTab === "create"
                         ? (savedFormValues?.productName || (savedFormValues?.products && savedFormValues.products[0]?.name) || "")
-                        : activeTab === "enhance"
-                          ? "imagem-melhorada"
-                          : activeTab === "virtual-model"
-                            ? "modelo-virtual"
-                            : "imagem-sem-fundo"
+                        : activeTab === "free-create"
+                          ? "criacao-livre"
+                          : activeTab === "enhance"
+                            ? "imagem-melhorada"
+                            : activeTab === "virtual-model"
+                              ? "modelo-virtual"
+                              : "imagem-sem-fundo"
                     }
                   />
                 )}
@@ -1313,7 +1430,7 @@ export default function Home() {
             </div>
 
             {/* Logo Controls */}
-            {activeTab === "create" && (
+            {(activeTab === "create" || activeTab === "free-create") && (
               <div className="bg-background border rounded-2xl p-4 sm:p-5 shadow-sm space-y-4 animate-fade-in">
                 <div className="flex items-center justify-between pb-3 border-b border-muted">
                   <div className="flex items-center gap-2">

@@ -1272,3 +1272,210 @@ export function VirtualModelForm({ onSubmit, isLoading, initialValues }: Virtual
   );
 }
 
+// ---------------------------------------------------------------
+// CRIAÇÃO LIVRE (FREE CREATION)
+// ---------------------------------------------------------------
+
+export const freeCreateSchema = z.object({
+  prompt: z.string().min(3, "Por favor, descreva o post de forma mais detalhada (mínimo 3 caracteres)."),
+  productImage: z.string().optional(),
+  primaryColor: z.string().regex(/^#[0-9A-F]{6}$/i, "Formato de cor inválido (HEX).").optional(),
+  secondaryColor: z.string().regex(/^#[0-9A-F]{6}$/i, "Formato de cor inválido (HEX).").optional(),
+  dimension: z.enum(["1:1", "3:4", "9:16"]),
+});
+
+export type FreeCreateFormValues = z.infer<typeof freeCreateSchema>;
+
+interface FreeCreateFormProps {
+  onSubmit: (data: FreeCreateFormValues) => void;
+  isLoading: boolean;
+  initialValues?: Partial<FreeCreateFormValues>;
+}
+
+export function FreeCreateForm({ onSubmit, isLoading, initialValues }: FreeCreateFormProps) {
+  const {
+    register,
+    handleSubmit,
+    control,
+    formState: { errors },
+    watch,
+    setValue,
+  } = useForm<FreeCreateFormValues>({
+    resolver: zodResolver(freeCreateSchema),
+    defaultValues: {
+      prompt: "",
+      productImage: "",
+      primaryColor: "#4f46e5",
+      secondaryColor: "#f59e0b",
+      dimension: "1:1",
+      ...initialValues,
+    },
+    mode: "onChange",
+  });
+
+  return (
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 pb-20 md:pb-0">
+      {/* Step 1: O que você quer criar? */}
+      <div className="space-y-2">
+        <Label htmlFor="prompt" className="text-sm font-semibold flex items-center gap-1.5">
+          <span className="flex items-center justify-center size-5 rounded-full bg-primary/10 text-primary text-[11px] font-bold">1</span>
+          O que você quer que a IA crie?
+        </Label>
+        <p className="text-xs text-muted-foreground">
+          Diga de forma simples a sua ideia de post. Ex: "Crie um post de promoção de hambúrguer para sexta-feira"
+        </p>
+        <Textarea
+          id="prompt"
+          placeholder="Digite aqui o que você quer..."
+          className="w-full text-sm min-h-[100px] resize-y"
+          {...register("prompt")}
+        />
+        {errors.prompt && (
+          <p className="text-xs font-semibold text-destructive">{errors.prompt.message}</p>
+        )}
+      </div>
+
+      {/* Step 2: Foto do Produto (Opcional) */}
+      <div className="space-y-2">
+        <Label className="text-sm font-semibold flex items-center gap-1.5">
+          <span className="flex items-center justify-center size-5 rounded-full bg-primary/10 text-primary text-[11px] font-bold">2</span>
+          Foto do Produto (Opcional)
+        </Label>
+        <p className="text-xs text-muted-foreground">
+          Se você enviar uma foto do seu produto, a IA irá usá-la no post. Se não enviar, a IA irá ilustrar do zero.
+        </p>
+        <Controller
+          name="productImage"
+          control={control}
+          render={({ field }) => (
+            <ImageUploader
+              value={field.value ? [field.value] : []}
+              onChange={(urls) => field.onChange(urls[0] || "")}
+              maxImages={1}
+            />
+          )}
+        />
+        {errors.productImage && (
+          <p className="text-xs font-semibold text-destructive">{errors.productImage.message}</p>
+        )}
+      </div>
+
+      {/* Step 3: Dimensões */}
+      <div className="space-y-2">
+        <Label className="text-sm font-semibold flex items-center gap-1.5">
+          <span className="flex items-center justify-center size-5 rounded-full bg-primary/10 text-primary text-[11px] font-bold">3</span>
+          Dimensões do Post
+        </Label>
+        <Controller
+          name="dimension"
+          control={control}
+          render={({ field }) => (
+            <div className="grid grid-cols-3 gap-3">
+              <button
+                type="button"
+                onClick={() => field.onChange("1:1")}
+                className={`flex flex-col items-center justify-center p-3 rounded-xl border text-center transition-all cursor-pointer ${field.value === "1:1"
+                  ? "border-primary bg-primary/5 text-primary shadow-sm font-semibold"
+                  : "border-muted hover:border-muted-foreground/30 hover:bg-muted/30"
+                  }`}
+              >
+                <div className="size-10 border-2 border-current rounded-md mb-1.5 flex items-center justify-center font-bold text-xs shrink-0 aspect-square">
+                  1:1
+                </div>
+                <span className="text-xs font-semibold">Quadrado</span>
+                <span className="text-[10px] text-muted-foreground">Feed (1:1)</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => field.onChange("3:4")}
+                className={`flex flex-col items-center justify-center p-3 rounded-xl border text-center transition-all cursor-pointer ${field.value === "3:4"
+                  ? "border-primary bg-primary/5 text-primary shadow-sm font-semibold"
+                  : "border-muted hover:border-muted-foreground/30 hover:bg-muted/30"
+                  }`}
+              >
+                <div className="w-7.5 h-10 border-2 border-current rounded-md mb-1.5 flex items-center justify-center font-bold text-xs shrink-0">
+                  3:4
+                </div>
+                <span className="text-xs font-semibold">Retrato</span>
+                <span className="text-[10px] text-muted-foreground">Feed (3:4)</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => field.onChange("9:16")}
+                className={`flex flex-col items-center justify-center p-3 rounded-xl border text-center transition-all cursor-pointer ${field.value === "9:16"
+                  ? "border-primary bg-primary/5 text-primary shadow-sm font-semibold"
+                  : "border-muted hover:border-muted-foreground/30 hover:bg-muted/30"
+                  }`}
+              >
+                <div className="w-5.5 h-10 border-2 border-current rounded-md mb-1.5 flex items-center justify-center font-bold text-xs shrink-0">
+                  9:16
+                </div>
+                <span className="text-xs font-semibold">Vertical</span>
+                <span className="text-[10px] text-muted-foreground">Stories (9:16)</span>
+              </button>
+            </div>
+          )}
+        />
+        {errors.dimension && (
+          <p className="text-xs font-semibold text-destructive">{errors.dimension.message}</p>
+        )}
+      </div>
+
+      {/* Step 4: Cores da Marca (Opcional) */}
+      <div className="space-y-4">
+        <Label className="text-sm font-semibold flex items-center gap-1.5">
+          <span className="flex items-center justify-center size-5 rounded-full bg-primary/10 text-primary text-[11px] font-bold">4</span>
+          Cores da Marca (Opcional)
+        </Label>
+        <div className="grid grid-cols-2 gap-4">
+          <div className="space-y-1.5">
+            <span className="text-xs font-medium text-muted-foreground">Cor Principal</span>
+            <Controller
+              name="primaryColor"
+              control={control}
+              render={({ field }) => (
+                <ColorPicker
+                  id="freePrimaryColor"
+                  label="Cor Principal"
+                  value={field.value || "#4f46e5"}
+                  onChange={field.onChange}
+                />
+              )}
+            />
+          </div>
+          <div className="space-y-1.5">
+            <span className="text-xs font-medium text-muted-foreground">Cor Secundária</span>
+            <Controller
+              name="secondaryColor"
+              control={control}
+              render={({ field }) => (
+                <ColorPicker
+                  id="freeSecondaryColor"
+                  label="Cor Secundária"
+                  value={field.value || "#f59e0b"}
+                  onChange={field.onChange}
+                />
+              )}
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* CTA Button */}
+      <div className="fixed bottom-0 left-0 right-0 z-40 p-3 bg-background/90 backdrop-blur-md border-t border-border/40 shadow-xl md:relative md:bottom-auto md:left-auto md:right-auto md:z-auto md:p-0 md:bg-transparent md:border-none md:shadow-none">
+        <button
+          type="submit"
+          disabled={isLoading}
+          className="w-full flex items-center justify-center gap-2 h-11 px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-bold shadow-md hover:shadow-lg disabled:opacity-50 transition-all cursor-pointer"
+        >
+          <Sparkles className="size-4" />
+          {isLoading ? "Criando Post..." : "Gerar com Criação Livre"}
+        </button>
+      </div>
+    </form>
+  );
+}
+
+

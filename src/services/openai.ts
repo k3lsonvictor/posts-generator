@@ -373,6 +373,96 @@ export async function generatePost(
 }
 
 /**
+ * Generates a post using the Free Creation option.
+ */
+export async function generateFreePost(
+  data: {
+    prompt: string;
+    productImage?: string;
+    primaryColor?: string;
+    secondaryColor?: string;
+    dimension: "1:1" | "3:4" | "9:16";
+  },
+  profile?: { logoUrl?: string; contactNumber?: string; instagramProfile?: string; niche?: string }
+): Promise<GeneratedPostResponse> {
+  try {
+    const startTime = Date.now();
+
+    const basePrompt = `
+Você é um Diretor de Arte e Copywriter Publicitário Sênior. Sua tarefa é criar um post incrível e profissional a partir da solicitação livre do usuário.
+
+### Solicitação do Usuário:
+"${data.prompt}"
+
+### DIRETRIZES CRÍTICAS DE SEGURANÇA E CONTEÚDO (INFORMAÇÕES PROIBIDAS):
+- NUNCA invente ou adicione informações importantes/específicas de negócios que o usuário NÃO informou explicitamente na solicitação!
+- É ESTRITAMENTE PROIBIDO inventar/adicionar:
+  * Horários de funcionamento/atendimento (ex: "Das 18h às 23h").
+  * Porcentagens ou valores específicos de desconto (ex: "50% de desconto", "Compre 1 Leve 2"), a menos que o usuário tenha explicitamente solicitado isso.
+  * Localização física, endereço ou cidade (ex: "Av. Paulista, 1000", "Entregamos em toda a cidade").
+  * Preços numéricos específicos (ex: "Por apenas R$ 29,90"), a menos que o usuário tenha informado.
+  * Telefones ou sites fictícios (use apenas o telefone real do perfil se fornecido e autorizado).
+  
+### DIRETRIZES DE GERAÇÃO DE VALOR (O QUE VOCÊ DEVE AGREGAR):
+- Utilize técnicas de marketing e geração de valor para tornar o post altamente atraente e profissional:
+  * Crie slogans e textos persuasivos e emocionais genéricos sobre o produto/tema (ex: se for hambúrguer: "Sabor artesanal indescritível", "O sabor que sua sexta merece", "Feito com ingredientes selecionados", "Suculência em cada mordida").
+  * Use chamadas que despertem desejo sensorial ("Quentinho na sua mesa", "Textura perfeita", "Feito na hora").
+  * Crie um layout visual moderno, sofisticado e harmônico de anúncio de alta qualidade (como de redes sociais de grandes marcas).
+  * Se cores foram especificadas, utilize-as de forma elegante. Caso contrário, adote uma paleta profissional adequada ao tema do post.
+  * Integre elementos visuais de alta qualidade adequados ao produto (ex: fumaça saindo do hambúrguer, ingredientes frescos ao fundo desfocados, iluminação dramática e apetitosa).
+`;
+
+    let formatStr = "Formato quadrado 1080x1080.";
+    if (data.dimension === "3:4") {
+      formatStr = "Proporção do design final: Retrato 3:4 (Feed do Instagram, 1080x1440). Como o tamanho de saída da imagem será cortado nas laterais para se ajustar ao formato 3:4, você DEVE concentrar e alinhar todos os elementos importantes do design (textos de títulos, slogans, produto) estritamente no centro horizontal da imagem. Deixe margens laterais esquerda e direita generosas e vazias (pelo menos 15% de cada lateral limpa, contendo apenas a cor de fundo sólida). Evite posicionar elementos importantes muito próximos das bordas superior e inferior, deixando uma margem de segurança de pelo menos 10% livre.";
+    } else if (data.dimension === "9:16") {
+      formatStr = "Proporção do design final: Stories/Vertical 9:16 (Stories do Instagram, 1080x1920). IMPORTANTE: Como a imagem original de saída é quadrada e será cortada nas laterais esquerda e direita para se ajustar ao formato vertical de Stories (9:16), e também para evitar que os elementos fiquem sob a interface nativa do Instagram (cabeçalho de usuário no topo e campo de mensagens no rodapé), você DEVE obrigatoriamente: 1) Agrupar e centralizar TODOS os elementos informativos (textos de títulos, slogans, produtos) estritamente na faixa vertical central da imagem. Deixe margens vazias gigantes nas laterais esquerda e direita (pelo menos 25% de largura livre em cada lateral, contendo apenas o fundo sólido). 2) Manter margens de segurança verticais generosas no topo e no rodapé (deixando pelo menos 15% de altura vazia no topo e no rodapé). NENHUM texto ou produto deve se aproximar das bordas superior, inferior, esquerda ou direita. Tudo deve estar concentrado em uma 'ilha central vertical' segura para que nada seja cortado ou coberto pelas interfaces dos Stories.";
+    }
+
+    const colorInstructions = `
+### PALETA DE CORES:
+- Cor Principal: ${data.primaryColor || "Harmoniosa com o tema do post"}
+- Cor Secundária: ${data.secondaryColor || "Complementar de alto contraste"}
+`;
+
+    const contactText = (profile?.contactNumber && profile.contactNumber.trim() && profile.contactNumber !== "Não fornecido")
+      ? `Inclua o número de telefone de contato '${profile.contactNumber.trim()}' no post.`
+      : "NÃO inclua nenhum número de telefone ou WhatsApp na imagem do post, pois o usuário não possui telefone de contato cadastrado.";
+
+    const instagramText = (profile?.instagramProfile && profile.instagramProfile.trim() && profile.instagramProfile !== "Não fornecido")
+      ? `Inclua o perfil do Instagram '${profile.instagramProfile.trim()}' no post.`
+      : "NÃO inclua nenhum perfil ou arroba do Instagram na imagem do post, pois o usuário não possui Instagram cadastrado. Deixe a arte totalmente sem arroba ou ícone do Instagram.";
+
+    const finalPrompt = `${basePrompt}\n\n• ${formatStr}\n${colorInstructions}\n${contactText}\n${instagramText}`;
+
+    // Base64 de imagem canvas neutra de fallback caso nenhuma foto de produto tenha sido enviada
+    const DEFAULT_CANVAS_BASE64 = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
+    const targetImage = data.productImage || DEFAULT_CANVAS_BASE64;
+
+    console.log("[generateFreePost] Prompt gerado:\n", finalPrompt);
+    const imageUrl = await editImage(finalPrompt, targetImage, "medium");
+
+    const elapsed = (Date.now() - startTime) / 1000;
+    const tokenUsage = {
+      promptCharacters: finalPrompt.length,
+      estimatedPromptTokens: Math.ceil(finalPrompt.length / 4),
+      imagesCount: 1,
+      estimatedCostUsd: 0.04,
+      elapsedTimeSeconds: Number(elapsed.toFixed(2)),
+    };
+
+    return {
+      imageUrl,
+      revisedPrompt: finalPrompt,
+      tokenUsage,
+    };
+  } catch (error) {
+    console.error("Erro no fluxo generateFreePost:", error);
+    throw error;
+  }
+}
+
+/**
  * Service orchestration function to enhance a product image.
  */
 export async function enhanceProductImage(
