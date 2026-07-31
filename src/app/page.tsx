@@ -871,6 +871,7 @@ export default function Home() {
     setIsGenerating(true);
     setResult(undefined);
     setRawImageUrl("");
+    setBatchResults([]);
     setSavedEnhanceValues(data);
 
     if (typeof window !== "undefined" && window.innerWidth < 768) {
@@ -881,80 +882,185 @@ export default function Home() {
     }
 
     try {
-      setLoadingStatusText("Melhorando a qualidade da foto...");
-      let imageToSend = data.productImage;
-      if (data.dimension !== "1:1") {
-        try {
-          imageToSend = await combineImagesIntoGrid([data.productImage], data.dimension);
-        } catch (e) {
-          console.error("Erro ao formatar dimensão do post melhorado:", e);
+      const isBatchMode = data.generationMode === "batch";
+
+      if (isBatchMode) {
+        const images = data.productImages || [];
+        if (images.length === 0) {
+          toast.error("Envie pelo menos 1 imagem de produto para melhorar em lote.");
+          setIsGenerating(false);
+          return;
         }
-      }
 
-      const response = await enhanceImageAction({
-        productImage: imageToSend,
-        instructions: data.instructions,
-        primaryColor: undefined,
-        secondaryColor: undefined,
-        dimension: data.dimension,
-      });
+        const totalItems = images.length;
+        if (userCredits !== null && userCredits < totalItems) {
+          toast.error(
+            `Créditos insuficientes: você possui ${userCredits} crédito(s), mas precisa de ${totalItems} créditos para melhorar este lote.`
+          );
+          setIsGenerating(false);
+          return;
+        }
 
-      if (response.success && response.data) {
-        let finalImageUrl = response.data.imageUrl;
-        if (showLogo && userLogoUrl) {
-          try {
-            finalImageUrl = await overlayLogoOnPost(
-              response.data.imageUrl,
-              userLogoUrl,
-              data.dimension,
-              logoPosition,
-              logoScale,
-              logoOffsetX,
-              logoOffsetY
-            );
-          } catch (err) {
-            console.error("Erro ao aplicar logo na foto melhorada:", err);
+        const generatedBatchList: BatchPostResult[] = [];
+
+        for (let i = 0; i < totalItems; i++) {
+          const productImg = images[i];
+          setLoadingStatusText(`Melhorando foto ${i + 1} de ${totalItems}...`);
+
+          let imageToSend = productImg;
+          if (data.dimension !== "1:1") {
+            try {
+              imageToSend = await combineImagesIntoGrid([productImg], data.dimension);
+            } catch (e) {
+              console.error("Erro ao formatar dimensão do post melhorado:", e);
+            }
+          }
+
+          const response = await enhanceImageAction({
+            productImage: imageToSend,
+            instructions: data.instructions,
+            primaryColor: undefined,
+            secondaryColor: undefined,
+            dimension: data.dimension,
+          });
+
+          if (response.success && response.data) {
+            let finalImageUrl = response.data.imageUrl;
+            if (showLogo && userLogoUrl) {
+              try {
+                finalImageUrl = await overlayLogoOnPost(
+                  response.data.imageUrl,
+                  userLogoUrl,
+                  data.dimension,
+                  logoPosition,
+                  logoScale,
+                  logoOffsetX,
+                  logoOffsetY
+                );
+              } catch (err) {
+                console.error("Erro ao aplicar logo na foto melhorada:", err);
+              }
+            }
+
+            try {
+              finalImageUrl = await applyWatermark(finalImageUrl, data.dimension);
+            } catch (err) {
+              console.error("Erro ao aplicar watermark na foto melhorada:", err);
+            }
+
+            const itemResult: BatchPostResult = {
+              id: `batch-enhance-${Date.now()}-${i}`,
+              productName: `Foto Melhorada ${i + 1}`,
+              price: "",
+              imageUrl: finalImageUrl,
+              revisedPrompt: response.data.revisedPrompt,
+            };
+
+            generatedBatchList.push(itemResult);
+
+            if (response.updatedCredits !== undefined) {
+              setUserCredits(response.updatedCredits);
+            }
+
+            setRawImageUrl(finalImageUrl);
+            setResult({
+              imageUrl: finalImageUrl,
+              revisedPrompt: response.data.revisedPrompt,
+              tokenUsage: response.data.tokenUsage,
+            });
+          } else {
+            toast.error(response.error || `Falha ao melhorar a foto ${i + 1}.`);
           }
         }
 
-        try {
-          finalImageUrl = await applyWatermark(finalImageUrl, data.dimension);
-        } catch (err) {
-          console.error("Erro ao aplicar watermark na foto melhorada:", err);
+        if (generatedBatchList.length > 0) {
+          setBatchResults(generatedBatchList);
+          // Set the first item as the active result
+          setResult({
+            imageUrl: generatedBatchList[0].imageUrl,
+            revisedPrompt: generatedBatchList[0].revisedPrompt,
+          });
+          setRawImageUrl(generatedBatchList[0].imageUrl);
+          playSuccessSound();
+          toast.success("Lote de imagens melhorado com sucesso!");
+        }
+      } else {
+        setLoadingStatusText("Melhorando a qualidade da foto...");
+        let imageToSend = data.productImage || "";
+        if (data.dimension !== "1:1") {
+          try {
+            imageToSend = await combineImagesIntoGrid([imageToSend], data.dimension);
+          } catch (e) {
+            console.error("Erro ao formatar dimensão do post melhorado:", e);
+          }
         }
 
-        setRawImageUrl(finalImageUrl);
-        setResult({
-          imageUrl: finalImageUrl,
-          revisedPrompt: response.data.revisedPrompt,
-          tokenUsage: response.data.tokenUsage,
+        const response = await enhanceImageAction({
+          productImage: imageToSend,
+          instructions: data.instructions,
+          primaryColor: undefined,
+          secondaryColor: undefined,
+          dimension: data.dimension,
         });
 
-        if (response.updatedCredits !== undefined) {
-          setUserCredits(response.updatedCredits);
-        }
+        if (response.success && response.data) {
+          let finalImageUrl = response.data.imageUrl;
+          if (showLogo && userLogoUrl) {
+            try {
+              finalImageUrl = await overlayLogoOnPost(
+                response.data.imageUrl,
+                userLogoUrl,
+                data.dimension,
+                logoPosition,
+                logoScale,
+                logoOffsetX,
+                logoOffsetY
+              );
+            } catch (err) {
+              console.error("Erro ao aplicar logo na foto melhorada:", err);
+            }
+          }
 
-        if (response.data.tokenUsage) {
-          console.log("=========================================");
-          console.log("📊 LOG DE CONSUMO DE TOKENS (ESTIMADO)");
-          console.log(`- Caracteres do Prompt: ${response.data.tokenUsage.promptCharacters}`);
-          console.log(`- Tokens de Prompt Estimados: ${response.data.tokenUsage.estimatedPromptTokens} tokens`);
-          console.log(`- Quantidade de Imagens: ${response.data.tokenUsage.imagesCount}`);
-          console.log(`- Custo Estimado: $${response.data.tokenUsage.estimatedCostUsd} USD`);
-          console.log(`- Tempo de Geração: ${response.data.tokenUsage.elapsedTimeSeconds}s`);
-          console.log("=========================================");
-        }
+          try {
+            finalImageUrl = await applyWatermark(finalImageUrl, data.dimension);
+          } catch (err) {
+            console.error("Erro ao aplicar watermark na foto melhorada:", err);
+          }
 
-        playSuccessSound();
-        toast.success("Imagem melhorada com sucesso!");
-      } else {
-        toast.error(response.error || "Falha ao melhorar a imagem.");
+          setRawImageUrl(finalImageUrl);
+          setResult({
+            imageUrl: finalImageUrl,
+            revisedPrompt: response.data.revisedPrompt,
+            tokenUsage: response.data.tokenUsage,
+          });
+
+          if (response.updatedCredits !== undefined) {
+            setUserCredits(response.updatedCredits);
+          }
+
+          if (response.data.tokenUsage) {
+            console.log("=========================================");
+            console.log("📊 LOG DE CONSUMO DE TOKENS (ESTIMADO)");
+            console.log(`- Caracteres do Prompt: ${response.data.tokenUsage.promptCharacters}`);
+            console.log(`- Tokens de Prompt Estimados: ${response.data.tokenUsage.estimatedPromptTokens} tokens`);
+            console.log(`- Quantidade de Imagens: ${response.data.tokenUsage.imagesCount}`);
+            console.log(`- Custo Estimado: $${response.data.tokenUsage.estimatedCostUsd} USD`);
+            console.log(`- Tempo de Geração: ${response.data.tokenUsage.elapsedTimeSeconds}s`);
+            console.log("=========================================");
+          }
+
+          playSuccessSound();
+          toast.success("Imagem melhorada com sucesso!");
+        } else {
+          toast.error(response.error || "Falha ao melhorar a imagem.");
+        }
       }
     } catch (error) {
       console.error(error);
       toast.error("Ocorreu um erro ao processar a melhoria da imagem.");
     } finally {
       setIsGenerating(false);
+      setLoadingStatusText("");
     }
   };
 
@@ -1343,10 +1449,10 @@ export default function Home() {
 
               {/* Preview Content */}
               <div className="flex-1 flex flex-col justify-center space-y-6">
-                {activeTab === "create" && batchResults.length > 0 && !isGenerating && (
+                {(activeTab === "create" || activeTab === "enhance") && batchResults.length > 0 && !isGenerating && (
                   <BatchPreview
                     results={batchResults}
-                    dimension={savedFormValues?.dimension || "3:4"}
+                    dimension={activeTab === "create" ? (savedFormValues?.dimension || "3:4") : (savedEnhanceValues?.dimension || "1:1")}
                     onSelectResult={(item) => {
                       setResult({
                         imageUrl: item.imageUrl,

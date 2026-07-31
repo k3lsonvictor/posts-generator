@@ -841,9 +841,19 @@ export function PostForm({ onSubmit, isLoading, initialValues }: PostFormProps) 
 
 
 export const enhanceImageSchema = z.object({
-  productImage: z.string().min(1, "A foto do produto é obrigatória."),
+  generationMode: z.enum(["single", "batch"]).optional(),
+  productImage: z.string().optional(),
+  productImages: z.array(z.string()).optional(),
   instructions: z.string().max(150, "A instrução deve ter no máximo 150 caracteres.").optional(),
   dimension: z.enum(["1:1", "3:4", "9:16"]),
+}).refine((data) => {
+  if (data.generationMode === "batch") {
+    return data.productImages && data.productImages.length > 0;
+  }
+  return !!data.productImage;
+}, {
+  message: "A foto do produto é obrigatória.",
+  path: ["productImage"]
 });
 
 export type EnhanceImageFormValues = z.infer<typeof enhanceImageSchema>;
@@ -865,7 +875,9 @@ export function EnhanceImageForm({ onSubmit, isLoading, initialValues }: Enhance
   } = useForm<EnhanceImageFormValues>({
     resolver: zodResolver(enhanceImageSchema),
     defaultValues: {
+      generationMode: "single",
       productImage: "",
+      productImages: [],
       instructions: "",
       dimension: "1:1",
       ...initialValues,
@@ -874,6 +886,9 @@ export function EnhanceImageForm({ onSubmit, isLoading, initialValues }: Enhance
   });
 
   const instructions = watch("instructions") || "";
+  const generationMode = watch("generationMode") || "single";
+  const isBatchMode = generationMode === "batch";
+  const rawProductImages = watch("productImages") || [];
   const [savedPrompts, setSavedPrompts] = React.useState<string[]>([]);
 
   React.useEffect(() => {
@@ -912,23 +927,84 @@ export function EnhanceImageForm({ onSubmit, isLoading, initialValues }: Enhance
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 pb-20 md:pb-0">
-      {/* Step 1: Upload Image */}
+      {/* Modo de Geração: Melhorar Única ou Lote */}
+      <div className="space-y-2 p-3.5 rounded-2xl bg-gradient-to-r from-indigo-500/10 via-purple-500/10 to-pink-500/10 border border-indigo-500/20 shadow-sm">
+        <Label className="text-xs font-bold text-indigo-950 dark:text-indigo-200 uppercase tracking-wider flex items-center gap-1.5">
+          <Layers className="size-4 text-indigo-600 dark:text-indigo-400" />
+          Modo de Geração
+        </Label>
+        <Controller
+          name="generationMode"
+          control={control}
+          render={({ field }) => (
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  field.onChange("single");
+                  setValue("productImages", []);
+                }}
+                className={`flex items-center justify-center gap-2 p-2.5 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
+                  field.value === "single" || !field.value
+                    ? "bg-white dark:bg-stone-900 border-indigo-600 text-indigo-600 dark:text-indigo-400 shadow-sm"
+                    : "border-transparent bg-transparent text-muted-foreground hover:bg-white/50 dark:hover:bg-stone-900/50"
+                }`}
+              >
+                <Sparkles className="size-4" />
+                <span>Melhorar Única</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  field.onChange("batch");
+                  setValue("productImage", "");
+                }}
+                className={`flex items-center justify-center gap-2 p-2.5 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
+                  field.value === "batch"
+                    ? "bg-white dark:bg-stone-900 border-indigo-600 text-indigo-600 dark:text-indigo-400 shadow-sm"
+                    : "border-transparent bg-transparent text-muted-foreground hover:bg-white/50 dark:hover:bg-stone-900/50"
+                }`}
+              >
+                <Layers className="size-4" />
+                <span>Melhorar em Lote</span>
+              </button>
+            </div>
+          )}
+        />
+      </div>
+
+      {/* Step 1: Upload Image(s) */}
       <div className="space-y-2">
         <Label className="text-sm font-semibold flex items-center gap-1.5">
           <span className="flex items-center justify-center size-5 rounded-full bg-primary/10 text-primary text-[11px] font-bold">1</span>
-          Foto do Produto
+          Foto{isBatchMode ? "s" : ""} do Produto
         </Label>
-        <Controller
-          name="productImage"
-          control={control}
-          render={({ field }) => (
-            <ImageUploader
-              value={field.value ? [field.value] : []}
-              onChange={(urls) => field.onChange(urls[0] || "")}
-              maxImages={1}
-            />
-          )}
-        />
+        {isBatchMode ? (
+          <Controller
+            name="productImages"
+            control={control}
+            render={({ field }) => (
+              <ImageUploader
+                value={field.value || []}
+                onChange={(urls) => field.onChange(urls)}
+                maxImages={20}
+              />
+            )}
+          />
+        ) : (
+          <Controller
+            name="productImage"
+            control={control}
+            render={({ field }) => (
+              <ImageUploader
+                value={field.value ? [field.value] : []}
+                onChange={(urls) => field.onChange(urls[0] || "")}
+                maxImages={1}
+              />
+            )}
+          />
+        )}
         {errors.productImage && (
           <p className="text-xs font-semibold text-destructive">{errors.productImage.message}</p>
         )}
@@ -1066,7 +1142,7 @@ export function EnhanceImageForm({ onSubmit, isLoading, initialValues }: Enhance
           className="w-full flex items-center justify-center gap-2 h-11 px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-bold shadow-md hover:shadow-lg disabled:opacity-50 transition-all cursor-pointer"
         >
           <Sparkles className="size-4" />
-          {isLoading ? "Melhorando Imagem..." : "Melhorar Imagem"}
+          {isLoading ? "Melhorando..." : isBatchMode ? `Melhorar ${rawProductImages.length > 0 ? rawProductImages.length : ""} Fotos em Lote`.trim() : "Melhorar Imagem"}
         </button>
       </div>
     </form>
