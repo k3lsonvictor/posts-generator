@@ -5,7 +5,8 @@ import Image from "next/image";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { Sparkles, SlidersHorizontal, ChevronDown, Scissors, Layers, Package, User } from "lucide-react";
+import { Sparkles, SlidersHorizontal, ChevronDown, Scissors, Layers, Package, User, Save, Trash2 } from "lucide-react";
+import { toast } from "sonner";
 
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -860,6 +861,7 @@ export function EnhanceImageForm({ onSubmit, isLoading, initialValues }: Enhance
     control,
     formState: { errors },
     watch,
+    setValue,
   } = useForm<EnhanceImageFormValues>({
     resolver: zodResolver(enhanceImageSchema),
     defaultValues: {
@@ -872,6 +874,41 @@ export function EnhanceImageForm({ onSubmit, isLoading, initialValues }: Enhance
   });
 
   const instructions = watch("instructions") || "";
+  const [savedPrompts, setSavedPrompts] = React.useState<string[]>([]);
+
+  React.useEffect(() => {
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("gerador-posts:saved-enhance-prompts");
+      if (saved) {
+        try {
+          setSavedPrompts(JSON.parse(saved));
+        } catch (e) {
+          console.error("Erro ao carregar prompts salvos", e);
+        }
+      }
+    }
+  }, []);
+
+  const handleSavePrompt = () => {
+    const trimmed = instructions.trim();
+    if (!trimmed) return;
+    if (savedPrompts.includes(trimmed)) {
+      toast.error("Este prompt já está salvo!");
+      return;
+    }
+    const updated = [trimmed, ...savedPrompts];
+    setSavedPrompts(updated);
+    localStorage.setItem("gerador-posts:saved-enhance-prompts", JSON.stringify(updated));
+    toast.success("Prompt salvo com sucesso!");
+  };
+
+  const handleDeletePrompt = (e: React.MouseEvent, promptToDelete: string) => {
+    e.stopPropagation();
+    const updated = savedPrompts.filter((p) => p !== promptToDelete);
+    setSavedPrompts(updated);
+    localStorage.setItem("gerador-posts:saved-enhance-prompts", JSON.stringify(updated));
+    toast.success("Prompt removido.");
+  };
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 pb-20 md:pb-0">
@@ -908,16 +945,54 @@ export function EnhanceImageForm({ onSubmit, isLoading, initialValues }: Enhance
             {instructions.length}/150
           </span>
         </div>
-        <Textarea
-          id="instructions"
-          placeholder="Ex: Fundo cinza escuro de estúdio, iluminação lateral azul, aumentar contraste..."
-          maxLength={150}
-          className="min-h-[80px] resize-none text-sm"
-          disabled={isLoading}
-          {...register("instructions")}
-        />
+        <div className="relative">
+          <Textarea
+            id="instructions"
+            placeholder="Ex: Fundo cinza escuro de estúdio, iluminação lateral azul, aumentar contraste..."
+            maxLength={150}
+            className="min-h-[85px] pr-10 resize-none text-sm"
+            disabled={isLoading}
+            {...register("instructions")}
+          />
+          {instructions.trim().length > 0 && (
+            <button
+              type="button"
+              onClick={handleSavePrompt}
+              className="absolute right-2.5 bottom-2.5 p-1.5 rounded-lg text-muted-foreground hover:text-primary hover:bg-primary/5 transition-all cursor-pointer"
+              title="Salvar este prompt"
+            >
+              <Save className="size-4" />
+            </button>
+          )}
+        </div>
         {errors.instructions && (
           <p className="text-xs font-semibold text-destructive">{errors.instructions.message}</p>
+        )}
+
+        {/* Saved Prompts Section */}
+        {savedPrompts.length > 0 && (
+          <div className="space-y-1.5 pt-1.5">
+            <span className="text-[10px] font-bold tracking-wider text-muted-foreground uppercase">Prompts Salvos</span>
+            <div className="flex flex-wrap gap-1.5 max-h-[120px] overflow-y-auto pr-1">
+              {savedPrompts.map((p, idx) => (
+                <div
+                  key={idx}
+                  onClick={() => setValue("instructions", p, { shouldValidate: true })}
+                  className="group flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-border bg-muted/30 hover:bg-muted text-xs text-foreground cursor-pointer hover:border-primary/30 transition-all font-medium max-w-[280px]"
+                >
+                  <span className="truncate flex-1" title={p}>{p}</span>
+                  <button
+                    type="button"
+                    onClick={(e) => handleDeletePrompt(e, p)}
+                    className="p-0.5 rounded text-muted-foreground hover:text-destructive hover:bg-destructive/5 cursor-pointer opacity-70 hover:opacity-100 transition-opacity"
+                    title="Excluir prompt salvo"
+                  >
+                    <Trash2 className="size-3" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
         )}
       </div>
 
