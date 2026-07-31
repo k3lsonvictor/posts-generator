@@ -147,40 +147,7 @@ async function overlayLogoOnPost(
 }
 
 async function applyWatermark(postImageUrl: string, dimension: "1:1" | "3:4" | "9:16"): Promise<string> {
-  if (dimension === "1:1") return postImageUrl;
-  return new Promise((resolve) => {
-    const img = new window.Image();
-    img.crossOrigin = "anonymous";
-    img.onload = () => {
-      const canvas = document.createElement("canvas");
-      let cropWidth = 1024;
-      let cropHeight = 1024;
-      let startX = 0;
-      let startY = 0;
-
-      if (dimension === "3:4") {
-        cropWidth = 768;
-        startX = 128;
-      } else if (dimension === "9:16") {
-        cropWidth = 576;
-        startX = 224;
-      }
-
-      canvas.width = cropWidth;
-      canvas.height = cropHeight;
-      const ctx = canvas.getContext("2d");
-      if (!ctx) return resolve(postImageUrl);
-
-      ctx.drawImage(img, startX, startY, cropWidth, cropHeight, 0, 0, cropWidth, cropHeight);
-      resolve(canvas.toDataURL("image/png", 0.95));
-    };
-    img.onerror = () => resolve(postImageUrl);
-    if (postImageUrl.startsWith("http")) {
-      img.src = `/api/download?url=${encodeURIComponent(postImageUrl)}`;
-    } else {
-      img.src = postImageUrl;
-    }
-  });
+  return postImageUrl;
 }
 
 async function combineImagesIntoGrid(images: string[], dimension: "1:1" | "3:4" | "9:16"): Promise<string> {
