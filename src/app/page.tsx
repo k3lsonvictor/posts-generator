@@ -147,63 +147,7 @@ async function overlayLogoOnPost(
 }
 
 async function applyWatermark(postImageUrl: string, dimension: "1:1" | "3:4" | "9:16"): Promise<string> {
-  return new Promise((resolve) => {
-    const postImg = new window.Image();
-    postImg.crossOrigin = "anonymous";
-    postImg.onload = () => {
-      const canvas = document.createElement("canvas");
-      canvas.width = 1024;
-      canvas.height = 1024;
-      const ctx = canvas.getContext("2d");
-      if (!ctx) return resolve(postImageUrl);
-
-      ctx.drawImage(postImg, 0, 0, 1024, 1024);
-
-      ctx.font = "500 12px Inter, sans-serif";
-      ctx.textAlign = "left";
-      ctx.textBaseline = "middle";
-
-      const text = "arte feita usando usepromto";
-      const textWidth = ctx.measureText(text).width;
-      const iconSize = 14;
-      const gap = 6;
-      const totalWidth = iconSize + gap + textWidth;
-      
-      let startX = 0;
-      let visibleWidth = 1024;
-      if (dimension === "3:4") { startX = 128; visibleWidth = 768; }
-      else if (dimension === "9:16") { startX = 224; visibleWidth = 576; }
-      
-      const centerX = startX + (visibleWidth / 2);
-      const bottomY = 1024 - 24;
-
-      const bgPadX = 12;
-      const bgPadY = 8;
-      
-      ctx.fillStyle = "rgba(0, 0, 0, 0.5)";
-      ctx.beginPath();
-      ctx.roundRect(centerX - totalWidth / 2 - bgPadX, bottomY - iconSize / 2 - bgPadY, totalWidth + bgPadX * 2, iconSize + bgPadY * 2, 10);
-      ctx.fill();
-
-      ctx.fillStyle = "rgba(255, 255, 255, 0.9)";
-      ctx.fillText(text, centerX - totalWidth / 2 + iconSize + gap, bottomY);
-
-      const igSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="${iconSize}" height="${iconSize}" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.9)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>`;
-      const img = new window.Image();
-      img.onload = () => {
-        ctx.drawImage(img, centerX - totalWidth / 2, bottomY - iconSize / 2, iconSize, iconSize);
-        resolve(canvas.toDataURL("image/png", 0.95));
-      };
-      img.onerror = () => resolve(canvas.toDataURL("image/png", 0.95));
-      img.src = "data:image/svg+xml;base64," + btoa(igSvg);
-    };
-    postImg.onerror = () => resolve(postImageUrl);
-    if (postImageUrl.startsWith("http")) {
-      postImg.src = `/api/download?url=${encodeURIComponent(postImageUrl)}`;
-    } else {
-      postImg.src = postImageUrl;
-    }
-  });
+  return postImageUrl;
 }
 
 async function combineImagesIntoGrid(images: string[], dimension: "1:1" | "3:4" | "9:16"): Promise<string> {
