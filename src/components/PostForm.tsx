@@ -837,9 +837,12 @@ export function PostForm({ onSubmit, isLoading, initialValues }: PostFormProps) 
   );
 }
 
+
+
 export const enhanceImageSchema = z.object({
   productImage: z.string().min(1, "A foto do produto é obrigatória."),
   instructions: z.string().max(150, "A instrução deve ter no máximo 150 caracteres.").optional(),
+  dimension: z.enum(["1:1", "3:4", "9:16"]),
 });
 
 export type EnhanceImageFormValues = z.infer<typeof enhanceImageSchema>;
@@ -862,6 +865,7 @@ export function EnhanceImageForm({ onSubmit, isLoading, initialValues }: Enhance
     defaultValues: {
       productImage: "",
       instructions: "",
+      dimension: "1:1",
       ...initialValues,
     },
     mode: "onChange",
@@ -914,6 +918,69 @@ export function EnhanceImageForm({ onSubmit, isLoading, initialValues }: Enhance
         />
         {errors.instructions && (
           <p className="text-xs font-semibold text-destructive">{errors.instructions.message}</p>
+        )}
+      </div>
+
+      {/* Step 3: Dimensões */}
+      <div className="space-y-2">
+        <Label className="text-sm font-semibold flex items-center gap-1.5">
+          <span className="flex items-center justify-center size-5 rounded-full bg-primary/10 text-primary text-[11px] font-bold">3</span>
+          Dimensões do Post
+        </Label>
+        <Controller
+          name="dimension"
+          control={control}
+          render={({ field }) => (
+            <div className="grid grid-cols-3 gap-3">
+              <button
+                type="button"
+                onClick={() => field.onChange("1:1")}
+                className={`flex flex-col items-center justify-center p-3 rounded-xl border text-center transition-all cursor-pointer ${field.value === "1:1"
+                  ? "border-primary bg-primary/5 text-primary shadow-sm font-semibold"
+                  : "border-muted hover:border-muted-foreground/30 hover:bg-muted/30"
+                  }`}
+              >
+                <div className="size-10 border-2 border-current rounded-md mb-1.5 flex items-center justify-center font-bold text-xs shrink-0 aspect-square">
+                  1:1
+                </div>
+                <span className="text-xs font-semibold">Quadrado</span>
+                <span className="text-[10px] text-muted-foreground">Feed (1:1)</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => field.onChange("3:4")}
+                className={`flex flex-col items-center justify-center p-3 rounded-xl border text-center transition-all cursor-pointer ${field.value === "3:4"
+                  ? "border-primary bg-primary/5 text-primary shadow-sm font-semibold"
+                  : "border-muted hover:border-muted-foreground/30 hover:bg-muted/30"
+                  }`}
+              >
+                <div className="w-7.5 h-10 border-2 border-current rounded-md mb-1.5 flex items-center justify-center font-bold text-xs shrink-0">
+                  3:4
+                </div>
+                <span className="text-xs font-semibold">Retrato</span>
+                <span className="text-[10px] text-muted-foreground">Feed (3:4)</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => field.onChange("9:16")}
+                className={`flex flex-col items-center justify-center p-3 rounded-xl border text-center transition-all cursor-pointer ${field.value === "9:16"
+                  ? "border-primary bg-primary/5 text-primary shadow-sm font-semibold"
+                  : "border-muted hover:border-muted-foreground/30 hover:bg-muted/30"
+                  }`}
+              >
+                <div className="w-5.5 h-10 border-2 border-current rounded-md mb-1.5 flex items-center justify-center font-bold text-xs shrink-0">
+                  9:16
+                </div>
+                <span className="text-xs font-semibold">Vertical</span>
+                <span className="text-[10px] text-muted-foreground">Stories (9:16)</span>
+              </button>
+            </div>
+          )}
+        />
+        {errors.dimension && (
+          <p className="text-xs font-semibold text-destructive">{errors.dimension.message}</p>
         )}
       </div>
 

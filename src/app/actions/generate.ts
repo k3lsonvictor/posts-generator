@@ -204,6 +204,7 @@ export async function enhanceImageAction(data: {
   instructions?: string;
   primaryColor?: string;
   secondaryColor?: string;
+  dimension?: "1:1" | "3:4" | "9:16";
 }): Promise<ActionResponse<GeneratedPostResponse>> {
   try {
     if (!data.productImage) {
@@ -262,7 +263,8 @@ export async function enhanceImageAction(data: {
       data.productImage,
       data.instructions,
       data.primaryColor,
-      data.secondaryColor
+      data.secondaryColor,
+      data.dimension
     );
 
     // Deduct credits and update DB

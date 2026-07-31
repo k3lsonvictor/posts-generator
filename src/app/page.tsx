@@ -937,15 +937,54 @@ export default function Home() {
     }
 
     try {
+      setLoadingStatusText("Melhorando a qualidade da foto...");
+      let imageToSend = data.productImage;
+      if (data.dimension !== "1:1") {
+        try {
+          imageToSend = await combineImagesIntoGrid([data.productImage], data.dimension);
+        } catch (e) {
+          console.error("Erro ao formatar dimensão do post melhorado:", e);
+        }
+      }
+
       const response = await enhanceImageAction({
-        productImage: data.productImage,
+        productImage: imageToSend,
         instructions: data.instructions,
         primaryColor: undefined,
         secondaryColor: undefined,
+        dimension: data.dimension,
       });
 
       if (response.success && response.data) {
-        setResult(response.data);
+        let finalImageUrl = response.data.imageUrl;
+        if (showLogo && userLogoUrl) {
+          try {
+            finalImageUrl = await overlayLogoOnPost(
+              response.data.imageUrl,
+              userLogoUrl,
+              data.dimension,
+              logoPosition,
+              logoScale,
+              logoOffsetX,
+              logoOffsetY
+            );
+          } catch (err) {
+            console.error("Erro ao aplicar logo na foto melhorada:", err);
+          }
+        }
+
+        try {
+          finalImageUrl = await applyWatermark(finalImageUrl, data.dimension);
+        } catch (err) {
+          console.error("Erro ao aplicar watermark na foto melhorada:", err);
+        }
+
+        setRawImageUrl(finalImageUrl);
+        setResult({
+          imageUrl: finalImageUrl,
+          revisedPrompt: response.data.revisedPrompt,
+          tokenUsage: response.data.tokenUsage,
+        });
 
         if (response.updatedCredits !== undefined) {
           setUserCredits(response.updatedCredits);
@@ -1343,7 +1382,11 @@ export default function Home() {
                             ? "1080 x 1920 (Stories 9:16)"
                             : "1080 x 1080 (Feed 1:1)"
                         : activeTab === "enhance"
-                          ? "1080 x 1080 (Melhorada)"
+                          ? savedEnhanceValues?.dimension === "3:4"
+                            ? "1080 x 1440 (Feed 3:4)"
+                            : savedEnhanceValues?.dimension === "9:16"
+                              ? "1080 x 1920 (Stories 9:16)"
+                              : "1080 x 1080 (Feed 1:1)"
                           : activeTab === "virtual-model"
                             ? "1080 x 1080 (Modelo Virtual)"
                             : "1080 x 1080 (Sem Fundo)"}
@@ -1412,7 +1455,7 @@ export default function Home() {
                     onGenerateAgain={handleGenerateAgain}
                     onModifyPrompt={handleModifyPrompt}
                     isGenerating={isGenerating}
-                    dimension={activeTab === "create" ? (savedFormValues?.dimension || "3:4") : activeTab === "free-create" ? (savedFreeCreateValues?.dimension || "1:1") : "3:4"}
+                    dimension={activeTab === "create" ? (savedFormValues?.dimension || "3:4") : activeTab === "free-create" ? (savedFreeCreateValues?.dimension || "1:1") : activeTab === "enhance" ? (savedEnhanceValues?.dimension || "1:1") : "3:4"}
                     productName={
                       activeTab === "create"
                         ? (savedFormValues?.productName || (savedFormValues?.products && savedFormValues.products[0]?.name) || "")
@@ -1430,7 +1473,7 @@ export default function Home() {
             </div>
 
             {/* Logo Controls */}
-            {(activeTab === "create" || activeTab === "free-create") && (
+            {(activeTab === "create" || activeTab === "free-create" || activeTab === "enhance") && (
               <div className="bg-background border rounded-2xl p-4 sm:p-5 shadow-sm space-y-4 animate-fade-in">
                 <div className="flex items-center justify-between pb-3 border-b border-muted">
                   <div className="flex items-center gap-2">

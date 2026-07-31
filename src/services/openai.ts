@@ -545,7 +545,8 @@ export async function enhanceProductImage(
   base64Image: string,
   instructions?: string,
   primaryColor?: string,
-  secondaryColor?: string
+  secondaryColor?: string,
+  dimension: "1:1" | "3:4" | "9:16" = "1:1"
 ): Promise<GeneratedPostResponse> {
   try {
     const startTime = Date.now();
@@ -579,6 +580,14 @@ Preservar integralmente:
 - todos os textos, logotipos e marcas.
 
 É proibido inventar, remover, substituir ou modificar qualquer elemento da fotografia.`;
+
+    let formatStr = "Formato quadrado 1080x1080.";
+    if (dimension === "3:4") {
+      formatStr = "Proporção do design final: Retrato 3:4 (Feed do Instagram, 1080x1440). Como o tamanho de saída da imagem será cortado nas laterais para se ajustar ao formato 3:4, você DEVE concentrar e alinhar todos os elementos importantes do design (o produto e textos) estritamente no centro horizontal da imagem. Deixe margens laterais esquerda e direita generosas e vazias (pelo menos 15% de cada lateral limpa, contendo apenas a cor de fundo sólida).";
+    } else if (dimension === "9:16") {
+      formatStr = "Proporção do design final: Stories/Vertical 9:16 (Stories do Instagram, 1080x1920). IMPORTANTE: Como a imagem original de saída é quadrada e será cortada nas laterais esquerda e direita para se ajustar ao formato vertical de Stories (9:16), e também para evitar que os elementos fiquem sob a interface nativa do Instagram, você DEVE obrigatoriamente: 1) Agrupar e centralizar o produto e elementos importantes estritamente na faixa vertical central da imagem. Deixe margens vazias gigantes nas laterais esquerda e direita (pelo menos 25% de largura livre in each lateral, contendo apenas o fundo sólido). 2) Manter margens de segurança verticais generosas no topo e no rodapé (deixando pelo menos 15% de altura vazia no topo e no rodapé).";
+    }
+    prompt += `\n\n• ${formatStr}`;
 
     if (primaryColor || secondaryColor) {
       prompt += `\n\nAlinhe as cores de fundo e iluminação secundária com a identidade visual da marca utilizando as seguintes cores de referência:
