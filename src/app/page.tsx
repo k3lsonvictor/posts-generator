@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Sparkles, HelpCircle, LogOut, User as UserIcon, Upload, Image as ImageIcon, RefreshCw, Trash2, Check, AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { PostForm, PostFormValues, EnhanceImageForm, EnhanceImageFormValues, RemoveBgForm, RemoveBgFormValues, VirtualModelForm, VirtualModelFormValues, FreeCreateForm, FreeCreateFormValues } from "@/components/PostForm";
 import { ImagePreview } from "@/components/ImagePreview";
@@ -318,7 +319,6 @@ export default function Home() {
   const [savedEnhanceValues, setSavedEnhanceValues] = useState<Partial<EnhanceImageFormValues> | undefined>(undefined);
   const [savedVirtualModelValues, setSavedVirtualModelValues] = useState<Partial<VirtualModelFormValues> | undefined>(undefined);
   const [savedFreeCreateValues, setSavedFreeCreateValues] = useState<Partial<FreeCreateFormValues> | undefined>(undefined);
-  const [user, setUser] = useState<User | null>(null);
   const [userLogoUrl, setUserLogoUrl] = useState<string>("");
   const [rawImageUrl, setRawImageUrl] = useState<string>("");
   const [showLogo, setShowLogo] = useState<boolean>(true);
@@ -328,7 +328,6 @@ export default function Home() {
   const [logoScale, setLogoScale] = useState<number>(100);
   const [logoOffsetX, setLogoOffsetX] = useState<number>(0);
   const [logoOffsetY, setLogoOffsetY] = useState<number>(0);
-  const [userLogos, setUserLogos] = useState<string[]>([]);
   const [logoToDelete, setLogoToDelete] = useState<string | null>(null);
   const [userCredits, setUserCredits] = useState<number | null>(null);
   const [isPlanActive, setIsPlanActive] = useState<boolean | null>(null);
@@ -336,48 +335,93 @@ export default function Home() {
   const router = useRouter();
 
   const supabase = createClient();
+  const queryClient = useQueryClient();
 
-  const fetchUserLogos = async (userId?: string) => {
-    const targetUserId = userId || user?.id;
-    if (!targetUserId) return;
+  // 1. Fetch user query
+  const { data: user } = useQuery({
+    queryKey: ["auth-user"],
+    queryFn: async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      return user;
+    },
+  });
 
-    try {
+  const userId = user?.id;
+
+  // 2. Fetch user profile query
+  const { data: profile } = useQuery({
+    queryKey: ["user-profile", userId],
+    queryFn: async () => {
+      if (!userId) return null;
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("*")
+        .eq("id", userId)
+        .single();
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!userId,
+  });
+
+  // 3. Fetch user logos query
+  const { data: logos = [] } = useQuery({
+    queryKey: ["user-logos", userId],
+    queryFn: async () => {
+      if (!userId) return [];
       const { data: files, error } = await supabase.storage
         .from("logos")
-        .list(`private/${targetUserId}`, {
+        .list(`private/${userId}`, {
           limit: 50,
           sortBy: { column: "created_at", order: "desc" },
         });
 
-      if (error) {
-        console.warn("Erro ao listar logos do storage:", error.message);
-        return;
-      }
+      if (error) throw error;
+      if (!files || files.length === 0) return [];
 
-      if (files && files.length > 0) {
-        const urls: string[] = files
-          .filter((file) => file.name && !file.name.startsWith("."))
-          .map((file) => {
-            const { data: { publicUrl } } = supabase.storage
-              .from("logos")
-              .getPublicUrl(`private/${targetUserId}/${file.name}`);
-            return publicUrl;
-          });
-
-        setUserLogos((prev) => {
-          const combined = Array.from(new Set([...urls, ...prev]));
-          if (userLogoUrl && !combined.includes(userLogoUrl)) {
-            combined.unshift(userLogoUrl);
-          }
-          return combined;
+      return files
+        .filter((file) => file.name && !file.name.startsWith("."))
+        .map((file) => {
+          const { data: { publicUrl } } = supabase.storage
+            .from("logos")
+            .getPublicUrl(`private/${userId}/${file.name}`);
+          return publicUrl;
         });
-      } else if (userLogoUrl) {
-        setUserLogos((prev) => Array.from(new Set([userLogoUrl, ...prev])));
-      }
-    } catch (err) {
-      console.error("Erro ao buscar galeria de logos:", err);
+    },
+    enabled: !!userId,
+  });
+
+  // Computed displayed logos combining list and current preview
+  const displayedLogos = React.useMemo(() => {
+    const list = [...logos];
+    if (userLogoUrl && !list.includes(userLogoUrl)) {
+      list.unshift(userLogoUrl);
     }
-  };
+    return Array.from(new Set(list));
+  }, [logos, userLogoUrl]);
+
+  // Effect to redirect or configure settings once profile is fetched
+  useEffect(() => {
+    if (user && profile) {
+      if (!profile.instagram_profile) {
+        router.push("/onboarding");
+      } else if (profile.is_approved !== true) {
+        router.push("/pending-approval");
+      } else {
+        const activeLogo = profile.logo_url || "";
+        setUserLogoUrl(activeLogo);
+        setUserCredits(profile.credits !== undefined && profile.credits !== null ? profile.credits : 30);
+        setIsPlanActive(profile.plan_active !== undefined && profile.plan_active !== null ? profile.plan_active : false);
+        if (profile.primary_color || profile.secondary_color) {
+          setSavedFormValues((prev) => ({
+            ...prev,
+            primaryColor: profile.primary_color || "#4f46e5",
+            secondaryColor: profile.secondary_color || "#f59e0b",
+          }));
+        }
+      }
+    }
+  }, [user, profile, router]);
 
   const handleLogoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -393,7 +437,6 @@ export default function Home() {
       const localUrl = URL.createObjectURL(file);
       setUserLogoUrl(localUrl);
       setShowLogo(true);
-      setUserLogos((prev) => [localUrl, ...prev.filter((u) => u !== localUrl)]);
 
       if (user) {
         const fileExt = file.name.split(".").pop();
@@ -418,7 +461,8 @@ export default function Home() {
             .update({ logo_url: publicUrl })
             .eq("id", user.id);
 
-          await fetchUserLogos(user.id);
+          queryClient.invalidateQueries({ queryKey: ["user-profile", user.id] });
+          queryClient.invalidateQueries({ queryKey: ["user-logos", user.id] });
         } else {
           console.warn("Aviso: Upload da logo no Supabase falhou, usando preview local:", uploadError.message);
         }
@@ -445,6 +489,8 @@ export default function Home() {
           .from("profiles")
           .update({ logo_url: url })
           .eq("id", user.id);
+
+        queryClient.invalidateQueries({ queryKey: ["user-profile", user.id] });
       } catch (err) {
         console.error("Erro ao atualizar logo padrão do perfil:", err);
       }
@@ -462,10 +508,8 @@ export default function Home() {
     setLogoToDelete(null);
 
     try {
-      setUserLogos((prev) => prev.filter((u) => u !== url));
-
       if (userLogoUrl === url) {
-        const remaining = userLogos.filter((u) => u !== url);
+        const remaining = displayedLogos.filter((u) => u !== url);
         const nextLogo = remaining[0] || "";
         setUserLogoUrl(nextLogo);
         if (!nextLogo) setShowLogo(false);
@@ -479,7 +523,8 @@ export default function Home() {
       }
 
       if (user) {
-        await fetchUserLogos(user.id);
+        queryClient.invalidateQueries({ queryKey: ["user-logos", user.id] });
+        queryClient.invalidateQueries({ queryKey: ["user-profile", user.id] });
       }
 
       toast.success("Logotipo excluído permanentemente!");
@@ -488,47 +533,6 @@ export default function Home() {
       toast.error("Erro ao excluir logotipo.");
     }
   };
-
-  useEffect(() => {
-    supabase.auth.getUser().then(async ({ data: { user } }) => {
-      if (user) {
-        setUser(user);
-
-        // Check if onboarding profile exists
-        try {
-          const { data: profile, error } = await supabase
-            .from("profiles")
-            .select("*")
-            .eq("id", user.id)
-            .single();
-
-          if (error || !profile || !profile.instagram_profile) {
-            router.push("/onboarding");
-          } else if (profile.is_approved !== true) {
-            router.push("/pending-approval");
-          } else {
-            const activeLogo = profile.logo_url || "";
-            setUserLogoUrl(activeLogo);
-            if (activeLogo) {
-              setUserLogos((prev) => (prev.includes(activeLogo) ? prev : [activeLogo, ...prev]));
-            }
-            setUserCredits(profile.credits !== undefined && profile.credits !== null ? profile.credits : 30);
-            setIsPlanActive(profile.plan_active !== undefined && profile.plan_active !== null ? profile.plan_active : false);
-            if (profile.primary_color || profile.secondary_color) {
-              setSavedFormValues((prev) => ({
-                ...prev,
-                primaryColor: profile.primary_color || "#4f46e5",
-                secondaryColor: profile.secondary_color || "#f59e0b",
-              }));
-            }
-            fetchUserLogos(user.id);
-          }
-        } catch (err) {
-          console.error("Erro ao verificar onboarding:", err);
-        }
-      }
-    });
-  }, [supabase, router]);
 
   // Scroll suave automático para a área de preview centralizada no mobile quando iniciar a geração
   useEffect(() => {
@@ -1623,11 +1627,11 @@ export default function Home() {
                 </div>
 
                 {/* Galeria de Logos Disponíveis */}
-                {userLogos.length > 0 && (
+                {displayedLogos.length > 0 && (
                   <div className="space-y-2 pt-1">
                     <div className="flex items-center justify-between">
                       <span className="text-[11px] font-semibold text-muted-foreground uppercase">
-                        Sua Galeria de Logos ({userLogos.length})
+                        Sua Galeria de Logos ({displayedLogos.length})
                       </span>
                       <span className="text-[10px] text-muted-foreground">
                         Clique para selecionar
@@ -1635,7 +1639,7 @@ export default function Home() {
                     </div>
 
                     <div className="grid grid-cols-4 sm:grid-cols-5 gap-2 max-h-36 overflow-y-auto p-1 border rounded-xl bg-muted/20">
-                      {userLogos.map((url, idx) => {
+                      {displayedLogos.map((url, idx) => {
                         const isSelected = userLogoUrl === url && showLogo;
                         return (
                           <div

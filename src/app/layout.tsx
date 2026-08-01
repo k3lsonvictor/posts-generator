@@ -19,6 +19,8 @@ export const metadata: Metadata = {
   description: "Transforme fotos de produtos em criativos profissionais para o Instagram instantaneamente utilizando DALL-E 3 e GPT-4o.",
 };
 
+import { Providers } from "@/components/providers";
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -45,7 +47,9 @@ export default function RootLayout({
             `
           }}
         />
-        {children}
+        <Providers>
+          {children}
+        </Providers>
         <Toaster position="top-right" richColors />
         <Analytics />
       </body>
