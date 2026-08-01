@@ -37,6 +37,12 @@ export async function proxy(request: NextRequest) {
 
   const path = request.nextUrl.pathname;
 
+  // Explicitly bypass auth checks for update-password page
+  if (path.startsWith("/update-password")) {
+    console.log(`[Middleware Check] Bypassing update-password path: ${path}`);
+    return supabaseResponse;
+  }
+
   // Define public auth-related routes
   const isAuthPage = path.startsWith("/login") || 
                      path.startsWith("/register") || 
