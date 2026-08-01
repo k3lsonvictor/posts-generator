@@ -38,7 +38,10 @@ export async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
 
   // Define public auth-related routes
-  const isAuthPage = path.startsWith("/login") || path.startsWith("/register") || path.startsWith("/auth");
+  const isAuthPage = path.startsWith("/login") || 
+                     path.startsWith("/register") || 
+                     path.startsWith("/auth") || 
+                     path.startsWith("/forgot-password");
 
   // Protect the dashboard/root page
   if (!user && !isAuthPage) {
