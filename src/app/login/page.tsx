@@ -14,6 +14,16 @@ export default function LoginPage() {
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  React.useEffect(() => {
+    if (typeof window !== "undefined" && window.location.hash) {
+      const hash = window.location.hash;
+      if (hash.includes("type=recovery") || hash.includes("access_token=")) {
+        console.log("[LoginPage] Recovery token detected in hash. Redirecting to /update-password");
+        router.push(`/update-password${hash}`);
+      }
+    }
+  }, [router]);
+
   const handleGoogleLogin = async () => {
     setIsGoogleLoading(true);
     try {
