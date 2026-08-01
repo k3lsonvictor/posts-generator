@@ -37,6 +37,18 @@ export async function proxy(request: NextRequest) {
 
   const path = request.nextUrl.pathname;
 
+  // Explicitly bypass auth checks for static assets (images, manifest, icons, etc.)
+  const isStaticAsset = path.endsWith(".png") || 
+                        path.endsWith(".jpg") || 
+                        path.endsWith(".jpeg") || 
+                        path.endsWith(".svg") || 
+                        path.endsWith(".ico") || 
+                        path.endsWith(".json");
+                        
+  if (isStaticAsset) {
+    return supabaseResponse;
+  }
+
   // Explicitly bypass auth checks for update-password page
   if (path.startsWith("/update-password")) {
     console.log(`[Middleware Check] Bypassing update-password path: ${path}`);
