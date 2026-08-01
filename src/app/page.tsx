@@ -265,10 +265,10 @@ async function createCompositeImage(mainImageUrl: string, insetBase64: string): 
   return new Promise((resolve, reject) => {
     const mainImg = new Image();
     const insetImg = new Image();
-    
+
     mainImg.crossOrigin = "anonymous";
     insetImg.crossOrigin = "anonymous";
-    
+
     let loadedCount = 0;
     const checkLoaded = () => {
       loadedCount++;
@@ -281,29 +281,29 @@ async function createCompositeImage(mainImageUrl: string, insetBase64: string): 
           reject(new Error("Could not get canvas context"));
           return;
         }
-        
+
         // Draw main image (generated front view model)
         ctx.drawImage(mainImg, 0, 0, 1024, 1024);
-        
+
         // Draw inset background block to make it distinct
         ctx.fillStyle = "#ffffff";
         ctx.fillRect(724, 20, 280, 280);
         ctx.strokeStyle = "#000000";
         ctx.lineWidth = 4;
         ctx.strokeRect(724, 20, 280, 280);
-        
+
         // Draw inset image (back clothing photo)
         ctx.drawImage(insetImg, 729, 25, 270, 270);
-        
+
         resolve(canvas.toDataURL("image/png"));
       }
     };
-    
+
     mainImg.onload = checkLoaded;
     insetImg.onload = checkLoaded;
     mainImg.onerror = () => reject(new Error("Failed to load front model image"));
     insetImg.onerror = () => reject(new Error("Failed to load back clothing image"));
-    
+
     mainImg.src = mainImageUrl;
     insetImg.src = insetBase64;
   });
@@ -689,7 +689,7 @@ export default function Home() {
                 console.error("Erro ao aplicar logo em post do lote:", err);
               }
             }
-            
+
             try {
               finalImageUrl = await applyWatermark(finalImageUrl, data.dimension);
             } catch (err) {
@@ -1253,8 +1253,8 @@ export default function Home() {
               )}
               {isPlanActive !== null && (
                 <div className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-bold shadow-sm ${isPlanActive
-                    ? "bg-emerald-50 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-900/50 text-emerald-700 dark:text-emerald-400"
-                    : "bg-rose-50 dark:bg-rose-950/20 border-rose-200 dark:border-rose-900/50 text-rose-700 dark:text-rose-400"
+                  ? "bg-emerald-50 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-900/50 text-emerald-700 dark:text-emerald-400"
+                  : "bg-rose-50 dark:bg-rose-950/20 border-rose-200 dark:border-rose-900/50 text-rose-700 dark:text-rose-400"
                   }`}>
                   <span className="relative flex h-2 w-2">
                     {isPlanActive && (
@@ -1311,17 +1311,17 @@ export default function Home() {
               </div>
 
               {/* Tabs Selector */}
-              <div className="grid grid-cols-5 p-1 bg-muted/20 border rounded-xl gap-1">
+              <div className="flex gap-2 overflow-x-auto pb-1 snap-x snap-mandatory md:grid md:grid-cols-5 md:gap-1 md:bg-muted/20 md:border md:rounded-xl md:p-1">
                 <button
                   type="button"
                   onClick={() => {
                     setActiveTab("create");
                     setResult(undefined);
                   }}
-                  className={`py-2 px-1 rounded-lg text-[11px] sm:text-xs font-bold transition-all cursor-pointer truncate ${activeTab === "create"
+                  className={`flex-shrink-0 min-h-[44px] snap-start rounded-xl px-3 py-2 text-[11px] sm:text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${activeTab === "create"
                     ? "bg-background text-foreground shadow-sm"
                     : "text-muted-foreground hover:text-foreground"
-                    }`}
+                    } md:rounded-lg md:px-1 md:py-2`}
                 >
                   Criar Post
                 </button>
@@ -1331,10 +1331,10 @@ export default function Home() {
                     setActiveTab("free-create");
                     setResult(undefined);
                   }}
-                  className={`py-2 px-1 rounded-lg text-[11px] sm:text-xs font-bold transition-all cursor-pointer truncate ${activeTab === "free-create"
+                  className={`flex-shrink-0 min-h-[44px] snap-start rounded-xl px-3 py-2 text-[11px] sm:text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${activeTab === "free-create"
                     ? "bg-background text-foreground shadow-sm"
                     : "text-muted-foreground hover:text-foreground"
-                    }`}
+                    } md:rounded-lg md:px-1 md:py-2`}
                 >
                   Criação Livre
                 </button>
@@ -1344,10 +1344,10 @@ export default function Home() {
                     setActiveTab("virtual-model");
                     setResult(undefined);
                   }}
-                  className={`py-2 px-1 rounded-lg text-[11px] sm:text-xs font-bold transition-all cursor-pointer truncate ${activeTab === "virtual-model"
+                  className={`flex-shrink-0 min-h-[44px] snap-start rounded-xl px-3 py-2 text-[11px] sm:text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${activeTab === "virtual-model"
                     ? "bg-background text-foreground shadow-sm"
                     : "text-muted-foreground hover:text-foreground"
-                    }`}
+                    } md:rounded-lg md:px-1 md:py-2`}
                 >
                   Modelo Virtual
                 </button>
@@ -1357,10 +1357,10 @@ export default function Home() {
                     setActiveTab("enhance");
                     setResult(undefined);
                   }}
-                  className={`py-2 px-1 rounded-lg text-[11px] sm:text-xs font-bold transition-all cursor-pointer truncate ${activeTab === "enhance"
+                  className={`flex-shrink-0 min-h-[44px] snap-start rounded-xl px-3 py-2 text-[11px] sm:text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${activeTab === "enhance"
                     ? "bg-background text-foreground shadow-sm"
                     : "text-muted-foreground hover:text-foreground"
-                    }`}
+                    } md:rounded-lg md:px-1 md:py-2`}
                 >
                   Melhorar Foto
                 </button>
@@ -1370,10 +1370,10 @@ export default function Home() {
                     setActiveTab("bg-remove");
                     setResult(undefined);
                   }}
-                  className={`py-2 px-1 rounded-lg text-[11px] sm:text-xs font-bold transition-all cursor-pointer truncate ${activeTab === "bg-remove"
+                  className={`flex-shrink-0 min-h-[44px] snap-start rounded-xl px-3 py-2 text-[11px] sm:text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${activeTab === "bg-remove"
                     ? "bg-background text-foreground shadow-sm"
                     : "text-muted-foreground hover:text-foreground"
-                    }`}
+                    } md:rounded-lg md:px-1 md:py-2`}
                 >
                   Remover Fundo
                 </button>
@@ -1478,11 +1478,10 @@ export default function Home() {
                         onModifyPrompt={handleModifyPrompt}
                         isGenerating={isGenerating}
                         dimension="3:4"
-                        productName={`${
-                          activeTab === "create"
+                        productName={`${activeTab === "create"
                             ? (savedFormValues?.productName || "peca")
                             : "modelo-virtual"
-                        }-frente`}
+                          }-frente`}
                       />
                     </div>
                     <div className="space-y-2">
@@ -1494,11 +1493,10 @@ export default function Home() {
                         onModifyPrompt={handleModifyPrompt}
                         isGenerating={isGenerating}
                         dimension="3:4"
-                        productName={`${
-                          activeTab === "create"
+                        productName={`${activeTab === "create"
                             ? (savedFormValues?.productName || "peca")
                             : "modelo-virtual"
-                        }-costas`}
+                          }-costas`}
                       />
                     </div>
                   </div>
@@ -1646,8 +1644,8 @@ export default function Home() {
                             key={url + idx}
                             onClick={() => handleSelectLogo(url)}
                             className={`group relative aspect-square rounded-xl border bg-stone-900/10 dark:bg-stone-100/10 flex items-center justify-center p-1.5 cursor-pointer transition-all ${isSelected
-                                ? "border-indigo-600 ring-2 ring-indigo-600/40 bg-indigo-50/30 dark:bg-indigo-950/30 shadow-sm"
-                                : "border-muted/80 hover:border-indigo-400 hover:bg-muted/50"
+                              ? "border-indigo-600 ring-2 ring-indigo-600/40 bg-indigo-50/30 dark:bg-indigo-950/30 shadow-sm"
+                              : "border-muted/80 hover:border-indigo-400 hover:bg-muted/50"
                               }`}
                             title="Selecionar esta logo"
                           >
