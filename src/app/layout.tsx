@@ -17,6 +17,11 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "Gerador de Posts com IA - Valide seu Produto",
   description: "Transforme fotos de produtos em criativos profissionais para o Instagram instantaneamente utilizando DALL-E 3 e GPT-4o.",
+  manifest: "/manifest.json",
+  icons: {
+    icon: "/favicon.png",
+    apple: "/apple-icon.png",
+  },
 };
 
 import { Providers } from "@/components/providers";
