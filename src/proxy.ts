@@ -43,8 +43,11 @@ export async function proxy(request: NextRequest) {
                      path.startsWith("/auth") || 
                      path.startsWith("/forgot-password");
 
+  console.log(`[Middleware Check] Path: ${path} | User: ${user ? user.email : "none"} | isAuthPage: ${isAuthPage}`);
+
   // Protect the dashboard/root page
   if (!user && !isAuthPage) {
+    console.log(`[Middleware Redirect] Unauthenticated user on protected page. Redirecting ${path} to /login`);
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     return NextResponse.redirect(url);
@@ -52,6 +55,7 @@ export async function proxy(request: NextRequest) {
 
   // If user is logged in, redirect them away from auth pages to home page
   if (user && isAuthPage) {
+    console.log(`[Middleware Redirect] Authenticated user on auth page. Redirecting ${path} to /`);
     const url = request.nextUrl.clone();
     url.pathname = "/";
     return NextResponse.redirect(url);
