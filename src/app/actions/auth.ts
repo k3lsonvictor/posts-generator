@@ -249,6 +249,13 @@ export async function forgotPasswordAction(formData: FormData): Promise<AuthResp
     const hasServiceRoleKey = !!process.env.SUPABASE_SERVICE_ROLE_KEY;
     const hasResendApiKey = !!process.env.RESEND_API_KEY;
 
+    console.log("[forgotPasswordAction] Keys status:", {
+      hasServiceRoleKey,
+      hasResendApiKey,
+      resendInitialized: !!resend,
+      resendKeyPrefix: process.env.RESEND_API_KEY ? process.env.RESEND_API_KEY.substring(0, 5) + "..." : "none"
+    });
+
     if (hasServiceRoleKey && hasResendApiKey && resend) {
       const adminClient = createAdminClient();
 
