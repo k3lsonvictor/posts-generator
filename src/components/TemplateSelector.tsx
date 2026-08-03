@@ -453,7 +453,7 @@ export function TemplateSelector({ value, onChange }: TemplateSelectorProps) {
                                   </div>
                                 )}
 
-                                {template.id === "grocery-color-block-spotlight" && (
+                                {template.id === "retail-cosmetics-delicate-promo" && (
                                   <div className="absolute inset-0 flex flex-col items-center justify-between p-2 bg-white text-white font-bold overflow-hidden">
                                     <img
                                       src={groceryColorBlockSpotlight.src}
