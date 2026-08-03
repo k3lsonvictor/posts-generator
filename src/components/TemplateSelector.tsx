@@ -32,6 +32,7 @@ import cakeShowcase from "@/assets/cake-showcase.jpg";
 import editorialFashionPromo from "@/assets/editorial-fashion-promo.png";
 import casualFashionPromo from "@/assets/casual-fashion-promo.png"
 import cleanCasualFathersDay from "@/assets/clean-casual-fathers-day.png"
+import groceryColorBlockSpotlight from "@/assets/grocery-color-block-spotlight.png"
 
 interface TemplateSelectorProps {
   value: string;
@@ -446,6 +447,16 @@ export function TemplateSelector({ value, onChange }: TemplateSelectorProps) {
                                   <div className="absolute inset-0 flex flex-col items-center justify-between p-2 bg-white text-white font-bold overflow-hidden">
                                     <img
                                       src={cleanCasualFathersDay.src}
+                                      alt="Dark Fashion"
+                                      className="absolute inset-0 w-full h-full object-cover"
+                                    />
+                                  </div>
+                                )}
+
+                                {template.id === "grocery-color-block-spotlight" && (
+                                  <div className="absolute inset-0 flex flex-col items-center justify-between p-2 bg-white text-white font-bold overflow-hidden">
+                                    <img
+                                      src={groceryColorBlockSpotlight.src}
                                       alt="Dark Fashion"
                                       className="absolute inset-0 w-full h-full object-cover"
                                     />

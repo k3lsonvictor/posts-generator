@@ -1,34 +1,34 @@
 import { Template } from "@/types";
 
 export const TEMPLATES: Template[] = [
-  {
-    id: "daily-story-good-morning",
-    title: "Story de Bom Dia & Rotina (Clean)",
-    description: "Layout vertical acolhedor e minimalista para aberturas de expediente, frases matinais e engajamento nos Stories.",
-    category: "Stories",
-    subcategory: "Engajamento Diário",
-    previewColor: "bg-orange-100 text-orange-900",
-    basePrompt: `
-Crie uma imagem vertical no formato 9:16 voltada para Stories do Instagram, transmitindo uma sensação acolhedora, autêntica e de rotina real de trabalho.
+  //   {
+  //     id: "daily-story-good-morning",
+  //     title: "Story de Bom Dia & Rotina (Clean)",
+  //     description: "Layout vertical acolhedor e minimalista para aberturas de expediente, frases matinais e engajamento nos Stories.",
+  //     category: "Stories",
+  //     subcategory: "Engajamento Diário",
+  //     previewColor: "bg-orange-100 text-orange-900",
+  //     basePrompt: `
+  // Crie uma imagem vertical no formato 9:16 voltada para Stories do Instagram, transmitindo uma sensação acolhedora, autêntica e de rotina real de trabalho.
 
-### 1. Fotografia de Fundo (Achegante e Natural)
-- Foto estilo lifestyle em alta definição com iluminação natural de manhã (ex: uma xícara de café quente em uma mesa de madeira clara, balcão de loja organizado com luz do sol entrando, ou ambiente de trabalho agradável).
-- Profundidade de campo suave (fundo levemente desfocado para dar destaque às texturas).
+  // ### 1. Fotografia de Fundo (Achegante e Natural)
+  // - Foto estilo lifestyle em alta definição com iluminação natural de manhã (ex: uma xícara de café quente em uma mesa de madeira clara, balcão de loja organizado com luz do sol entrando, ou ambiente de trabalho agradável).
+  // - Profundidade de campo suave (fundo levemente desfocado para dar destaque às texturas).
 
-### 2. Safe Zone & Composição
-- Mantenha os 15% superiores e os 20% inferiores completamente limpos de texto (área reservada para a interface do Instagram).
-- Posicione o texto estritamente na área central do Story.
+  // ### 2. Safe Zone & Composição
+  // - Mantenha os 15% superiores e os 20% inferiores completamente limpos de texto (área reservada para a interface do Instagram).
+  // - Posicione o texto estritamente na área central do Story.
 
-### 3. Tipografia e Mensagem
-- **Frase Principal:** Texto curto e amigável no centro (ex: "Bom dia! Loja aberta e cheia de novidades por aqui. ✨").
-- Tipografia minimalista, moderna, em cor contrastante legível (preto suave ou branco com leve sombra projetada).
-- Visual limpo, sem caixas de texto pesadas, botões de ação ou selos promocionais de varejo.
+  // ### 3. Tipografia e Mensagem
+  // - **Frase Principal:** Texto curto e amigável no centro (ex: "Bom dia! Loja aberta e cheia de novidades por aqui. ✨").
+  // - Tipografia minimalista, moderna, em cor contrastante legível (preto suave ou branco com leve sombra projetada).
+  // - Visual limpo, sem caixas de texto pesadas, botões de ação ou selos promocionais de varejo.
 
-### Estilo Visual
-- Estética: Orgânica, humana, clean e espontânea.
-- Não deve parecer um anúncio ou panfleto comercial, mas sim um registro autêntico do dia a dia da empresa.
-`,
-  },
+  // ### Estilo Visual
+  // - Estética: Orgânica, humana, clean e espontânea.
+  // - Não deve parecer um anúncio ou panfleto comercial, mas sim um registro autêntico do dia a dia da empresa.
+  // `,
+  //   },
   //   {
   //     id: "minimalist",
   //     title: "Minimalista",
