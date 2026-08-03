@@ -19,8 +19,8 @@ export const metadata: Metadata = {
   description: "Transforme fotos de produtos em criativos profissionais para o Instagram instantaneamente utilizando DALL-E 3 e GPT-4o.",
   manifest: "/manifest.json",
   icons: {
-    icon: "/favicon.png",
-    apple: "/apple-icon.png",
+    icon: "/icon-promto.png",
+    apple: "/icon-promto.png",
   },
 };
 
