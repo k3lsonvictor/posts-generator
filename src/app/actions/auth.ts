@@ -84,7 +84,7 @@ export async function signupAction(formData: FormData): Promise<AuthResponse> {
 
       // 3. Send email using Resend
       const { error: sendError } = await resend.emails.send({
-        from: "Promto IA <onboarding@resend.dev>",
+        from: "Promto IA <onboarding@promto.app.br>",
         to: email,
         subject: "Confirme seu cadastro no Promto IA",
         html: `
@@ -279,7 +279,7 @@ export async function forgotPasswordAction(formData: FormData): Promise<AuthResp
 
       // 2. Send email using Resend
       const { error: sendError } = await resend.emails.send({
-        from: "Promto IA <onboarding@resend.dev>",
+        from: "Promto IA <onboarding@promto.app.br>",
         to: email,
         subject: "Recupere sua senha - Promto IA",
         html: `
