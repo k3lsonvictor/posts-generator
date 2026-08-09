@@ -36,6 +36,21 @@ async function logGenerationInBackground(
   }
 }
 
+async function consumeGenerationCredit(supabase: Awaited<ReturnType<typeof createClient>>) {
+  const { data: remainingCredits, error } =
+    await supabase.rpc("consume_generation_credit");
+
+  if (error) {
+    throw new Error(error.message || "Não foi possível consumir o crédito da geração.");
+  }
+
+  if (typeof remainingCredits !== "number") {
+    throw new Error("O Supabase retornou um saldo de créditos inválido.");
+  }
+
+  return remainingCredits;
+}
+
 export async function generatePostAction(
   data: PostGenerationData
 ): Promise<ActionResponse<GeneratedPostResponse>> {
@@ -176,14 +191,9 @@ export async function generatePostAction(
     // Registra o log de geração em segundo plano (não-bloqueante)
     logGenerationInBackground(supabase, data.templateId, data.dimension, data.hasHumanModel);
 
-    // Deduct credits and update DB
-    const finalCredits = userCredits - 1;
-    if (user) {
-      await supabase
-        .from("profiles")
-        .update({ credits: finalCredits })
-        .eq("id", user.id);
-    }
+    const finalCredits = user
+      ? await consumeGenerationCredit(supabase)
+      : userCredits;
 
     return {
       success: true,
@@ -267,14 +277,9 @@ export async function enhanceImageAction(data: {
       data.dimension
     );
 
-    // Deduct credits and update DB
-    const finalCredits = userCredits - 1;
-    if (user) {
-      await supabase
-        .from("profiles")
-        .update({ credits: finalCredits })
-        .eq("id", user.id);
-    }
+    const finalCredits = user
+      ? await consumeGenerationCredit(supabase)
+      : userCredits;
 
     return {
       success: true,
@@ -348,14 +353,9 @@ export async function removeBackgroundAction(data: {
 
     const result = await removeProductBackground(data.productImage);
 
-    // Deduct credits and update DB
-    const finalCredits = userCredits - 1;
-    if (user) {
-      await supabase
-        .from("profiles")
-        .update({ credits: finalCredits })
-        .eq("id", user.id);
-    }
+    const finalCredits = user
+      ? await consumeGenerationCredit(supabase)
+      : userCredits;
 
     return {
       success: true,
@@ -439,14 +439,9 @@ export async function dressVirtualModelAction(data: {
       data.isBackView
     );
 
-    // Deduct credits and update DB
-    const finalCredits = userCredits - 1;
-    if (user) {
-      await supabase
-        .from("profiles")
-        .update({ credits: finalCredits })
-        .eq("id", user.id);
-    }
+    const finalCredits = user
+      ? await consumeGenerationCredit(supabase)
+      : userCredits;
 
     return {
       success: true,
@@ -543,14 +538,9 @@ export async function generateFreePostAction(data: {
     // Log generation in background
     logGenerationInBackground(supabase, "free-creation", data.dimension, false);
 
-    // Deduct credits and update DB
-    const finalCredits = userCredits - 1;
-    if (user) {
-      await supabase
-        .from("profiles")
-        .update({ credits: finalCredits })
-        .eq("id", user.id);
-    }
+    const finalCredits = user
+      ? await consumeGenerationCredit(supabase)
+      : userCredits;
 
     return {
       success: true,
@@ -565,5 +555,4 @@ export async function generateFreePostAction(data: {
     };
   }
 }
-
 
