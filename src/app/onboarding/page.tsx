@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
 import { User } from "@supabase/supabase-js";
 import { extractColorsFromImage } from "@/lib/colorExtractor";
+import { notifyPendingApprovalAction } from "@/app/actions/onboarding";
 
 export default function OnboardingPage() {
   const router = useRouter();
@@ -183,12 +184,21 @@ export default function OnboardingPage() {
         throw profileError;
       }
 
+      const notification = await notifyPendingApprovalAction();
+      if (!notification.success) {
+        console.error("Falha ao notificar o administrador:", notification.error);
+      }
+
       toast.success("Perfil enviado com sucesso! Sua conta está em análise.");
       router.push("/pending-approval");
       router.refresh();
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
-      toast.error(err.message || "Erro ao salvar as configurações. Verifique o console.");
+      toast.error(
+        err instanceof Error
+          ? err.message
+          : "Erro ao salvar as configurações. Verifique o console.",
+      );
     } finally {
       setIsLoading(false);
     }
