@@ -2,6 +2,7 @@
 
 import { createClient } from "@/lib/supabase/server";
 import { resend } from "@/lib/resend";
+import { getGeneratorContext } from "@/lib/supabase/generator-context";
 
 export interface ApprovalNotificationResponse {
   success: boolean;
@@ -48,22 +49,23 @@ export async function notifyPendingApprovalAction(): Promise<ApprovalNotificatio
     return { success: false, error: "Usuário não autenticado." };
   }
 
-  const { data: profile, error: profileError } = await supabase
-    .from("profiles")
-    .select("email, contact_number, instagram_profile, niche, is_approved")
-    .eq("id", user.id)
-    .single();
-
-  if (profileError || !profile) {
-    console.error("[notifyPendingApprovalAction] Perfil não encontrado:", profileError);
+  let generatorContext;
+  try {
+    generatorContext = await getGeneratorContext(supabase, user.id);
+  } catch (error) {
+    console.error("[notifyPendingApprovalAction] Contexto não encontrado:", error);
     return { success: false, error: "Perfil pendente não encontrado." };
   }
 
-  if (profile.is_approved === true) {
+  if (!generatorContext.brand) {
+    return { success: false, error: "Marca pendente não encontrada." };
+  }
+
+  if (generatorContext.isAccessActive) {
     return { success: true };
   }
 
-  const applicantEmail = profile.email || user.email || "Não informado";
+  const applicantEmail = user.email || "Não informado";
   const applicantName =
     typeof user.user_metadata?.full_name === "string"
       ? user.user_metadata.full_name
@@ -86,13 +88,14 @@ export async function notifyPendingApprovalAction(): Promise<ApprovalNotificatio
         <table style="width: 100%; border-collapse: collapse;">
           <tr><td style="padding: 8px 0; font-weight: 700;">Nome</td><td>${escapeHtml(applicantName)}</td></tr>
           <tr><td style="padding: 8px 0; font-weight: 700;">E-mail</td><td>${escapeHtml(applicantEmail)}</td></tr>
-          <tr><td style="padding: 8px 0; font-weight: 700;">Telefone</td><td>${escapeHtml(profile.contact_number || "Não informado")}</td></tr>
-          <tr><td style="padding: 8px 0; font-weight: 700;">Instagram</td><td>${escapeHtml(profile.instagram_profile || "Não informado")}</td></tr>
-          <tr><td style="padding: 8px 0; font-weight: 700;">Nicho</td><td>${escapeHtml(profile.niche || "Não informado")}</td></tr>
+          <tr><td style="padding: 8px 0; font-weight: 700;">Telefone</td><td>${escapeHtml(generatorContext.brand.contactNumber || "Não informado")}</td></tr>
+          <tr><td style="padding: 8px 0; font-weight: 700;">Instagram</td><td>${escapeHtml(generatorContext.brand.instagramHandle || "Não informado")}</td></tr>
+          <tr><td style="padding: 8px 0; font-weight: 700;">Nicho</td><td>${escapeHtml(generatorContext.brand.niche || "Não informado")}</td></tr>
           <tr><td style="padding: 8px 0; font-weight: 700;">ID do usuário</td><td style="font-family: monospace;">${escapeHtml(user.id)}</td></tr>
+          <tr><td style="padding: 8px 0; font-weight: 700;">ID da organização</td><td style="font-family: monospace;">${escapeHtml(generatorContext.organizationId || "Não informado")}</td></tr>
         </table>
         ${approvalButton}
-        <p style="margin-bottom: 0; font-size: 13px; color: #64748b;">Para liberar manualmente, altere <code>is_approved</code> para <code>true</code> no perfil deste usuário.</p>
+        <p style="margin-bottom: 0; font-size: 13px; color: #64748b;">Para liberar manualmente, altere o <code>status</code> de <code>product_access</code> para <code>active</code>, usando o produto <code>post_generator</code>.</p>
       </div>
     `,
   });

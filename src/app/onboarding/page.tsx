@@ -156,28 +156,29 @@ export default function OnboardingPage() {
 
       logoUrl = publicUrl;
 
-      // 3. Save profile to DB 'profiles'
+      // 3. Initialize the normalized generator context transactionally.
       const cleanInstagram = instagram.startsWith("@") ? instagram : `@${instagram}`;
 
-      const { error: profileError } = await supabase
-        .from("profiles")
-        .upsert({
-          id: user.id,
-          logo_url: logoUrl,
-          contact_number: phone,
-          instagram_profile: cleanInstagram,
-          email: email.trim() || null,
-          primary_color: primaryColor,
-          secondary_color: secondaryColor,
-          niche: niche,
-          credits: 30, // Default credit balance for new users
-          plan_active: true, // Default plan status to active
-          is_approved: false, // Default: Pending admin approval
-          updated_at: new Date().toISOString(),
-        });
+      const brandName =
+        typeof user.user_metadata?.full_name === "string"
+          ? user.user_metadata.full_name
+          : cleanInstagram;
 
-      if (profileError) {
-        throw profileError;
+      const { error: onboardingError } = await supabase.rpc(
+        "initialize_post_generator_onboarding",
+        {
+          p_brand_name: brandName,
+          p_phone: phone,
+          p_instagram_handle: cleanInstagram,
+          p_logo_path: logoUrl,
+          p_primary_color: primaryColor,
+          p_secondary_color: secondaryColor,
+          p_niche: niche,
+        },
+      );
+
+      if (onboardingError) {
+        throw onboardingError;
       }
 
       const notification = await notifyPendingApprovalAction();
