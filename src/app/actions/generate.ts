@@ -13,43 +13,69 @@ export interface ActionResponse<T> {
   updatedCredits?: number;
 }
 
-/**
- * Registra o log de geração na tabela 'geracoes_logs' em segundo plano de forma não-bloqueante.
- */
-async function logGenerationInBackground(
-  supabase: any,
-  templateId: string,
-  format: string,
-  hasHumanModel: boolean
-) {
-  try {
-    const template = TEMPLATES.find((t) => t.id === templateId);
-    const categoryName = template?.category || template?.subcategory || "Geral";
-
-    await supabase.from("geracoes_logs").insert({
-      template_id: templateId,
-      category: categoryName,
-      format: format,
-      has_human_model: hasHumanModel ?? false,
-    });
-  } catch (err) {
-    console.error("[geracoes_logs] Erro ao gravar log de geração em segundo plano:", err);
-  }
+function errorMessage(error: unknown, fallback: string) {
+  return error instanceof Error ? error.message : fallback;
 }
 
-async function consumeGenerationCredit(supabase: Awaited<ReturnType<typeof createClient>>) {
-  const { data: remainingCredits, error } =
-    await supabase.rpc("consume_generation_credit");
+type GeneratorSupabaseClient = Awaited<ReturnType<typeof createClient>>;
 
-  if (error) {
-    throw new Error(error.message || "Não foi possível consumir o crédito da geração.");
+type GenerationTracking = {
+  templateId: string,
+  category: string,
+  format: string,
+  inputMetadata?: Record<string, unknown>,
+};
+
+async function executeTrackedGeneration<T>(
+  supabase: GeneratorSupabaseClient,
+  tracking: GenerationTracking,
+  operation: () => Promise<T>,
+): Promise<{ result: T; remainingCredits: number }> {
+  const { data: generationJobId, error: startError } = await supabase.rpc(
+    "start_generation_job",
+    {
+      p_template_id: tracking.templateId,
+      p_category: tracking.category,
+      p_format: tracking.format,
+      p_input_metadata: tracking.inputMetadata ?? {},
+    },
+  );
+
+  if (startError || typeof generationJobId !== "string") {
+    throw new Error(startError?.message || "Não foi possível iniciar o registro da geração.");
   }
 
-  if (typeof remainingCredits !== "number") {
-    throw new Error("O Supabase retornou um saldo de créditos inválido.");
-  }
+  try {
+    const result = await operation();
+    const { data: remainingCredits, error: completeError } = await supabase.rpc(
+      "complete_generation_job",
+      {
+        p_generation_job_id: generationJobId,
+        p_output_metadata: { result_type: "generated_image" },
+      },
+    );
 
-  return remainingCredits;
+    if (completeError || typeof remainingCredits !== "number") {
+      throw new Error(
+        completeError?.message || "O Supabase retornou um saldo de créditos inválido.",
+      );
+    }
+
+    return { result, remainingCredits };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Falha não informada";
+    const { error: failError } = await supabase.rpc("fail_generation_job", {
+      p_generation_job_id: generationJobId,
+      p_error_message: message,
+      p_error_metadata: {},
+    });
+
+    if (failError) {
+      console.error("[generation_jobs] Não foi possível registrar a falha:", failError);
+    }
+
+    throw error;
+  }
 }
 
 export async function generatePostAction(
@@ -61,7 +87,7 @@ export async function generatePostAction(
     if (data.productImages) {
       try {
         productImages = JSON.parse(data.productImages);
-      } catch (e) {
+      } catch {
         return { success: false, error: "Formato de imagem inválido." };
       }
     }
@@ -181,26 +207,31 @@ export async function generatePostAction(
       };
     }
 
-    // 3. Execute the post generation orchestration
-    const result = await generatePost(data, { logoUrl, contactNumber, instagramProfile, niche: userNiche });
-
-    // Registra o log de geração em segundo plano (não-bloqueante)
-    logGenerationInBackground(supabase, data.templateId, data.dimension, data.hasHumanModel);
-
-    const finalCredits = user
-      ? await consumeGenerationCredit(supabase)
-      : userCredits;
+    const { result, remainingCredits: finalCredits } = await executeTrackedGeneration(
+      supabase,
+      {
+        templateId: data.templateId,
+        category: categoryName,
+        format: data.dimension,
+        inputMetadata: {
+          has_human_model: data.hasHumanModel ?? false,
+          image_count: productImages.length,
+          is_wish_post: data.isWishPost ?? false,
+        },
+      },
+      () => generatePost(data, { logoUrl, contactNumber, instagramProfile, niche: userNiche }),
+    );
 
     return {
       success: true,
       data: result,
       updatedCredits: finalCredits,
     };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Erro na Server Action generatePostAction:", error);
     return {
       success: false,
-      error: error.message || "Ocorreu um erro inesperado ao gerar o post.",
+      error: errorMessage(error, "Ocorreu um erro inesperado ao gerar o post."),
     };
   }
 }
@@ -258,28 +289,33 @@ export async function enhanceImageAction(data: {
       };
     }
 
-    const result = await enhanceProductImage(
-      data.productImage,
-      data.instructions,
-      data.primaryColor,
-      data.secondaryColor,
-      data.dimension
+    const { result, remainingCredits: finalCredits } = await executeTrackedGeneration(
+      supabase,
+      {
+        templateId: "enhance-image",
+        category: "Aprimoramento",
+        format: data.dimension ?? "original",
+        inputMetadata: { has_instructions: Boolean(data.instructions) },
+      },
+      () => enhanceProductImage(
+        data.productImage,
+        data.instructions,
+        data.primaryColor,
+        data.secondaryColor,
+        data.dimension,
+      ),
     );
-
-    const finalCredits = user
-      ? await consumeGenerationCredit(supabase)
-      : userCredits;
 
     return {
       success: true,
       data: result,
       updatedCredits: finalCredits,
     };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Erro na Server Action enhanceImageAction:", error);
     return {
       success: false,
-      error: error.message || "Ocorreu um erro inesperado ao melhorar a imagem.",
+      error: errorMessage(error, "Ocorreu um erro inesperado ao melhorar a imagem."),
     };
   }
 }
@@ -333,22 +369,26 @@ export async function removeBackgroundAction(data: {
       };
     }
 
-    const result = await removeProductBackground(data.productImage);
-
-    const finalCredits = user
-      ? await consumeGenerationCredit(supabase)
-      : userCredits;
+    const { result, remainingCredits: finalCredits } = await executeTrackedGeneration(
+      supabase,
+      {
+        templateId: "remove-background",
+        category: "Edição de imagem",
+        format: "original",
+      },
+      () => removeProductBackground(data.productImage),
+    );
 
     return {
       success: true,
       data: result,
       updatedCredits: finalCredits,
     };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Erro na Server Action removeBackgroundAction:", error);
     return {
       success: false,
-      error: error.message || "Ocorreu um erro inesperado ao remover o fundo da imagem.",
+      error: errorMessage(error, "Ocorreu um erro inesperado ao remover o fundo da imagem."),
     };
   }
 }
@@ -406,28 +446,36 @@ export async function dressVirtualModelAction(data: {
       };
     }
 
-    const result = await dressVirtualModel(
-      data.productImage,
-      data.gender,
-      data.styleType,
-      data.poseScenario,
-      data.isBackView
+    const { result, remainingCredits: finalCredits } = await executeTrackedGeneration(
+      supabase,
+      {
+        templateId: "virtual-model",
+        category: "Modelo virtual",
+        format: data.styleType,
+        inputMetadata: {
+          gender: data.gender,
+          is_back_view: data.isBackView ?? false,
+        },
+      },
+      () => dressVirtualModel(
+        data.productImage,
+        data.gender,
+        data.styleType,
+        data.poseScenario,
+        data.isBackView,
+      ),
     );
-
-    const finalCredits = user
-      ? await consumeGenerationCredit(supabase)
-      : userCredits;
 
     return {
       success: true,
       data: result,
       updatedCredits: finalCredits,
     };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Erro na Server Action dressVirtualModelAction:", error);
     return {
       success: false,
-      error: error.message || "Ocorreu um erro inesperado ao vestir o modelo virtual.",
+      error: errorMessage(error, "Ocorreu um erro inesperado ao vestir o modelo virtual."),
     };
   }
 }
@@ -502,25 +550,30 @@ export async function generateFreePostAction(data: {
       };
     }
 
-    const result = await generateFreePost(data, { logoUrl, contactNumber, instagramProfile, niche: userNiche });
-
-    // Log generation in background
-    logGenerationInBackground(supabase, "free-creation", data.dimension, false);
-
-    const finalCredits = user
-      ? await consumeGenerationCredit(supabase)
-      : userCredits;
+    const { result, remainingCredits: finalCredits } = await executeTrackedGeneration(
+      supabase,
+      {
+        templateId: "free-creation",
+        category: "Criação livre",
+        format: data.dimension,
+        inputMetadata: { has_product_image: Boolean(data.productImage) },
+      },
+      () => generateFreePost(
+        data,
+        { logoUrl, contactNumber, instagramProfile, niche: userNiche },
+      ),
+    );
 
     return {
       success: true,
       data: result,
       updatedCredits: finalCredits,
     };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Erro na Server Action generateFreePostAction:", error);
     return {
       success: false,
-      error: error.message || "Ocorreu um erro inesperado ao gerar o post.",
+      error: errorMessage(error, "Ocorreu um erro inesperado ao gerar o post."),
     };
   }
 }
