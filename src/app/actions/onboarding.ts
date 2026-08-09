@@ -17,8 +17,19 @@ function escapeHtml(value: string) {
     .replaceAll("'", "&#039;");
 }
 
+function envValue(value: string | undefined) {
+  const normalized = value?.trim();
+  if (!normalized) return undefined;
+
+  const hasWrappingQuotes =
+    (normalized.startsWith('"') && normalized.endsWith('"')) ||
+    (normalized.startsWith("'") && normalized.endsWith("'"));
+
+  return hasWrappingQuotes ? normalized.slice(1, -1).trim() : normalized;
+}
+
 export async function notifyPendingApprovalAction(): Promise<ApprovalNotificationResponse> {
-  const notificationEmail = process.env.ADMIN_NOTIFICATION_EMAIL;
+  const notificationEmail = envValue(process.env.ADMIN_NOTIFICATION_EMAIL);
 
   if (!resend || !notificationEmail) {
     console.error(
@@ -57,7 +68,7 @@ export async function notifyPendingApprovalAction(): Promise<ApprovalNotificatio
     typeof user.user_metadata?.full_name === "string"
       ? user.user_metadata.full_name
       : "Não informado";
-  const approvalUrl = process.env.ADMIN_APPROVAL_URL;
+  const approvalUrl = envValue(process.env.ADMIN_APPROVAL_URL);
   const approvalButton = approvalUrl
     ? `<div style="margin: 28px 0; text-align: center;">
         <a href="${escapeHtml(approvalUrl)}" style="display: inline-block; padding: 12px 20px; border-radius: 8px; background: #4f46e5; color: #ffffff; text-decoration: none; font-weight: 700;">Abrir painel de aprovação</a>
@@ -65,7 +76,7 @@ export async function notifyPendingApprovalAction(): Promise<ApprovalNotificatio
     : "";
 
   const { error: sendError } = await resend.emails.send({
-    from: process.env.RESEND_FROM_EMAIL || "Promto IA <onboarding@promto.app.br>",
+    from: envValue(process.env.RESEND_FROM_EMAIL) || "Promto IA <onboarding@promto.app.br>",
     to: notificationEmail,
     subject: `Novo cadastro aguardando aprovação: ${applicantEmail}`,
     html: `
