@@ -3,6 +3,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { resend } from "@/lib/resend";
+import { getGeneratorContext } from "@/lib/supabase/generator-context";
 
 export interface AuthResponse {
   success: boolean;
@@ -192,15 +193,10 @@ export async function deleteUserLogoAction(logoUrl: string): Promise<AuthRespons
       }
     }
 
-    // Check profile logo_url in DB 'profiles'
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("logo_url")
-      .eq("id", user.id)
-      .single();
+    const generatorContext = await getGeneratorContext(supabase, user.id);
 
-    if (profile) {
-      const currentLogo = profile.logo_url || "";
+    if (generatorContext.brand) {
+      const currentLogo = generatorContext.brand.logoPath;
       const isMatch = currentLogo === logoUrl || (filePath && currentLogo.includes(filePath));
 
       if (isMatch) {
@@ -223,10 +219,12 @@ export async function deleteUserLogoAction(logoUrl: string): Promise<AuthRespons
           }
         }
 
-        await supabase
-          .from("profiles")
-          .update({ logo_url: nextLogoUrl })
-          .eq("id", user.id);
+        const { error: brandError } = await supabase
+          .from("brands")
+          .update({ logo_path: nextLogoUrl, updated_at: new Date().toISOString() })
+          .eq("id", generatorContext.brand.id);
+
+        if (brandError) throw brandError;
       }
     }
 

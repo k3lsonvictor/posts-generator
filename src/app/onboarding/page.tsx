@@ -8,6 +8,7 @@ import { createClient } from "@/lib/supabase/client";
 import { User } from "@supabase/supabase-js";
 import { extractColorsFromImage } from "@/lib/colorExtractor";
 import { notifyPendingApprovalAction } from "@/app/actions/onboarding";
+import { getGeneratorContext } from "@/lib/supabase/generator-context";
 
 export default function OnboardingPage() {
   const router = useRouter();
@@ -33,15 +34,10 @@ export default function OnboardingPage() {
         setUser(user);
         setEmail(user.email || "");
 
-        // Checa se o usuário já concluiu o onboarding
-        const { data: profile } = await supabase
-          .from("profiles")
-          .select("instagram_profile, is_approved")
-          .eq("id", user.id)
-          .single();
+        const generatorContext = await getGeneratorContext(supabase, user.id);
 
-        if (profile && profile.instagram_profile) {
-          if (profile.is_approved === true) {
+        if (generatorContext.brand?.instagramHandle) {
+          if (generatorContext.isAccessActive) {
             router.push("/");
           } else {
             router.push("/pending-approval");

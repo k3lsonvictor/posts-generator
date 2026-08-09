@@ -4,6 +4,7 @@ import { generatePost, validateApiKey, enhanceProductImage, removeProductBackgro
 import { PostGenerationData, GeneratedPostResponse } from "@/types";
 import { TEMPLATES, isMultiImageTemplate, getMaxImagesForTemplate, isStoryTextOnlyTemplate } from "@/lib/templates";
 import { createClient } from "@/lib/supabase/server";
+import { getGeneratorContext } from "@/lib/supabase/generator-context";
 
 export interface ActionResponse<T> {
   success: boolean;
@@ -128,11 +129,11 @@ export async function generatePostAction(
       };
     }
 
-    // Fetch profile details from Supabase if user is logged in
+    // Fetch the generator access, brand and credit account for the logged-in user.
     let logoUrl = "";
     let contactNumber = "";
     let instagramProfile = "";
-    let userCredits = 30;
+    let userCredits = 0;
     let isPlanActive = false;
     let userNiche = "";
 
@@ -140,32 +141,27 @@ export async function generatePostAction(
     const { data: { user } } = await supabase.auth.getUser();
 
     if (user) {
-      const { data: profile } = await supabase
-        .from("profiles")
-        .select("*")
-        .eq("id", user.id)
-        .single();
+      const generatorContext = await getGeneratorContext(supabase, user.id);
 
-      if (profile) {
-        if (profile.is_approved !== true) {
-          return {
-            success: false,
-            error: "Sua conta ainda está em análise pela nossa equipe. Aguarde a aprovação do cadastro.",
-          };
-        }
-        logoUrl = profile.logo_url || "";
-        contactNumber = profile.display_phone || "";
-        instagramProfile = profile.instagram_profile || "";
-        userNiche = profile.niche || "";
-        userCredits = profile.credits !== undefined && profile.credits !== null ? profile.credits : 30;
-        isPlanActive = profile.plan_active !== undefined && profile.plan_active !== null ? profile.plan_active : false;
+      if (generatorContext.accessStatus === "pending" || !generatorContext.organizationId) {
+        return {
+          success: false,
+          error: "Sua conta ainda está em análise pela nossa equipe. Aguarde a aprovação do cadastro.",
+        };
+      }
 
-        if (!data.primaryColor && profile.primary_color) {
-          data.primaryColor = profile.primary_color;
-        }
-        if (!data.secondaryColor && profile.secondary_color) {
-          data.secondaryColor = profile.secondary_color;
-        }
+      logoUrl = generatorContext.brand?.logoPath ?? "";
+      contactNumber = generatorContext.brand?.contactNumber ?? "";
+      instagramProfile = generatorContext.brand?.instagramHandle ?? "";
+      userNiche = generatorContext.brand?.niche ?? "";
+      userCredits = generatorContext.credits;
+      isPlanActive = generatorContext.isAccessActive;
+
+      if (!data.primaryColor && generatorContext.brand?.primaryColor) {
+        data.primaryColor = generatorContext.brand.primaryColor;
+      }
+      if (!data.secondaryColor && generatorContext.brand?.secondaryColor) {
+        data.secondaryColor = generatorContext.brand.secondaryColor;
       }
     }
 
@@ -233,25 +229,18 @@ export async function enhanceImageAction(data: {
     const supabase = await createClient();
     const { data: { user } } = await supabase.auth.getUser();
 
-    let userCredits = 30;
+    let userCredits = 0;
     let isPlanActive = false;
     if (user) {
-      const { data: profile } = await supabase
-        .from("profiles")
-        .select("*")
-        .eq("id", user.id)
-        .single();
-      
-      if (profile) {
-        if (profile.is_approved !== true) {
-          return {
-            success: false,
-            error: "Sua conta ainda está em análise pela nossa equipe. Aguarde a aprovação do cadastro.",
-          };
-        }
-        userCredits = profile.credits !== undefined && profile.credits !== null ? profile.credits : 30;
-        isPlanActive = profile.plan_active !== undefined && profile.plan_active !== null ? profile.plan_active : false;
+      const generatorContext = await getGeneratorContext(supabase, user.id);
+      if (generatorContext.accessStatus === "pending" || !generatorContext.organizationId) {
+        return {
+          success: false,
+          error: "Sua conta ainda está em análise pela nossa equipe. Aguarde a aprovação do cadastro.",
+        };
       }
+      userCredits = generatorContext.credits;
+      isPlanActive = generatorContext.isAccessActive;
     }
 
     // Check if plan is active
@@ -315,25 +304,18 @@ export async function removeBackgroundAction(data: {
     const supabase = await createClient();
     const { data: { user } } = await supabase.auth.getUser();
 
-    let userCredits = 30;
+    let userCredits = 0;
     let isPlanActive = false;
     if (user) {
-      const { data: profile } = await supabase
-        .from("profiles")
-        .select("*")
-        .eq("id", user.id)
-        .single();
-      
-      if (profile) {
-        if (profile.is_approved !== true) {
-          return {
-            success: false,
-            error: "Sua conta ainda está em análise pela nossa equipe. Aguarde a aprovação do cadastro.",
-          };
-        }
-        userCredits = profile.credits !== undefined && profile.credits !== null ? profile.credits : 30;
-        isPlanActive = profile.plan_active !== undefined && profile.plan_active !== null ? profile.plan_active : false;
+      const generatorContext = await getGeneratorContext(supabase, user.id);
+      if (generatorContext.accessStatus === "pending" || !generatorContext.organizationId) {
+        return {
+          success: false,
+          error: "Sua conta ainda está em análise pela nossa equipe. Aguarde a aprovação do cadastro.",
+        };
       }
+      userCredits = generatorContext.credits;
+      isPlanActive = generatorContext.isAccessActive;
     }
 
     // Check if plan is active
@@ -395,25 +377,18 @@ export async function dressVirtualModelAction(data: {
     const supabase = await createClient();
     const { data: { user } } = await supabase.auth.getUser();
 
-    let userCredits = 30;
+    let userCredits = 0;
     let isPlanActive = false;
     if (user) {
-      const { data: profile } = await supabase
-        .from("profiles")
-        .select("*")
-        .eq("id", user.id)
-        .single();
-      
-      if (profile) {
-        if (profile.is_approved !== true) {
-          return {
-            success: false,
-            error: "Sua conta ainda está em análise pela nossa equipe. Aguarde a aprovação do cadastro.",
-          };
-        }
-        userCredits = profile.credits !== undefined && profile.credits !== null ? profile.credits : 30;
-        isPlanActive = profile.plan_active !== undefined && profile.plan_active !== null ? profile.plan_active : false;
+      const generatorContext = await getGeneratorContext(supabase, user.id);
+      if (generatorContext.accessStatus === "pending" || !generatorContext.organizationId) {
+        return {
+          success: false,
+          error: "Sua conta ainda está em análise pela nossa equipe. Aguarde a aprovação do cadastro.",
+        };
       }
+      userCredits = generatorContext.credits;
+      isPlanActive = generatorContext.isAccessActive;
     }
 
     // Check if plan is active
@@ -484,37 +459,31 @@ export async function generateFreePostAction(data: {
     let logoUrl = "";
     let contactNumber = "";
     let instagramProfile = "";
-    let userCredits = 30;
+    let userCredits = 0;
     let isPlanActive = false;
     let userNiche = "";
 
     if (user) {
-      const { data: profile } = await supabase
-        .from("profiles")
-        .select("*")
-        .eq("id", user.id)
-        .single();
-      
-      if (profile) {
-        if (profile.is_approved !== true) {
-          return {
-            success: false,
-            error: "Sua conta ainda está em análise pela nossa equipe. Aguarde a aprovação do cadastro.",
-          };
-        }
-        logoUrl = profile.logo_url || "";
-        contactNumber = profile.display_phone || "";
-        instagramProfile = profile.instagram_profile || "";
-        userNiche = profile.niche || "";
-        userCredits = profile.credits !== undefined && profile.credits !== null ? profile.credits : 30;
-        isPlanActive = profile.plan_active !== undefined && profile.plan_active !== null ? profile.plan_active : false;
+      const generatorContext = await getGeneratorContext(supabase, user.id);
+      if (generatorContext.accessStatus === "pending" || !generatorContext.organizationId) {
+        return {
+          success: false,
+          error: "Sua conta ainda está em análise pela nossa equipe. Aguarde a aprovação do cadastro.",
+        };
+      }
 
-        if (!data.primaryColor && profile.primary_color) {
-          data.primaryColor = profile.primary_color;
-        }
-        if (!data.secondaryColor && profile.secondary_color) {
-          data.secondaryColor = profile.secondary_color;
-        }
+      logoUrl = generatorContext.brand?.logoPath ?? "";
+      contactNumber = generatorContext.brand?.contactNumber ?? "";
+      instagramProfile = generatorContext.brand?.instagramHandle ?? "";
+      userNiche = generatorContext.brand?.niche ?? "";
+      userCredits = generatorContext.credits;
+      isPlanActive = generatorContext.isAccessActive;
+
+      if (!data.primaryColor && generatorContext.brand?.primaryColor) {
+        data.primaryColor = generatorContext.brand.primaryColor;
+      }
+      if (!data.secondaryColor && generatorContext.brand?.secondaryColor) {
+        data.secondaryColor = generatorContext.brand.secondaryColor;
       }
     }
 
@@ -555,4 +524,3 @@ export async function generateFreePostAction(data: {
     };
   }
 }
-

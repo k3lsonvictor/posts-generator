@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Clock, RefreshCw, LogOut, CheckCircle2, ShieldAlert, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
+import { getGeneratorContext } from "@/lib/supabase/generator-context";
 
 export default function PendingApprovalPage() {
   const [userEmail, setUserEmail] = useState<string | null>(null);
@@ -23,17 +24,9 @@ export default function PendingApprovalPage() {
 
       setUserEmail(user.email || null);
 
-      const { data: profile, error } = await supabase
-        .from("profiles")
-        .select("is_approved")
-        .eq("id", user.id)
-        .single();
+      const generatorContext = await getGeneratorContext(supabase, user.id);
 
-      if (error) {
-        console.error("Erro ao verificar status da conta:", error);
-      }
-
-      if (profile && profile.is_approved === true) {
+      if (generatorContext.isAccessActive) {
         toast.success("Sua conta foi aprovada! Bem-vindo(a).");
         router.push("/");
         router.refresh();

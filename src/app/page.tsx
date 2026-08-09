@@ -14,6 +14,7 @@ import { generatePostAction, enhanceImageAction, removeBackgroundAction, dressVi
 import { deleteUserLogoAction } from "@/app/actions/auth";
 import { GeneratedPostResponse, BatchPostResult } from "@/types";
 import { createClient } from "@/lib/supabase/client";
+import { getGeneratorContext } from "@/lib/supabase/generator-context";
 import { User } from "@supabase/supabase-js";
 import { playSuccessSound } from "@/lib/audio";
 import { makeBackgroundTransparent } from "@/lib/transparentBg";
@@ -348,18 +349,12 @@ export default function Home() {
 
   const userId = user?.id;
 
-  // 2. Fetch user profile query
-  const { data: profile } = useQuery({
-    queryKey: ["user-profile", userId],
+  // 2. Fetch product access, brand and credits from the normalized schema.
+  const { data: generatorContext } = useQuery({
+    queryKey: ["generator-context", userId],
     queryFn: async () => {
       if (!userId) return null;
-      const { data, error } = await supabase
-        .from("profiles")
-        .select("*")
-        .eq("id", userId)
-        .single();
-      if (error) throw error;
-      return data;
+      return getGeneratorContext(supabase, userId);
     },
     enabled: !!userId,
   });
@@ -400,28 +395,31 @@ export default function Home() {
     return Array.from(new Set(list));
   }, [logos, userLogoUrl]);
 
-  // Effect to redirect or configure settings once profile is fetched
+  // Redirect or configure settings once the generator context is fetched.
   useEffect(() => {
-    if (user && profile) {
-      if (!profile.instagram_profile) {
+    if (user && generatorContext) {
+      if (!generatorContext.brand?.instagramHandle) {
         router.push("/onboarding");
-      } else if (profile.is_approved !== true) {
+      } else if (
+        generatorContext.accessStatus === "pending" ||
+        !generatorContext.organizationId
+      ) {
         router.push("/pending-approval");
       } else {
-        const activeLogo = profile.logo_url || "";
+        const activeLogo = generatorContext.brand.logoPath;
         setUserLogoUrl(activeLogo);
-        setUserCredits(profile.credits !== undefined && profile.credits !== null ? profile.credits : 30);
-        setIsPlanActive(profile.plan_active !== undefined && profile.plan_active !== null ? profile.plan_active : false);
-        if (profile.primary_color || profile.secondary_color) {
+        setUserCredits(generatorContext.credits);
+        setIsPlanActive(generatorContext.isAccessActive);
+        if (generatorContext.brand.primaryColor || generatorContext.brand.secondaryColor) {
           setSavedFormValues((prev) => ({
             ...prev,
-            primaryColor: profile.primary_color || "#4f46e5",
-            secondaryColor: profile.secondary_color || "#f59e0b",
+            primaryColor: generatorContext.brand?.primaryColor || "#4f46e5",
+            secondaryColor: generatorContext.brand?.secondaryColor || "#f59e0b",
           }));
         }
       }
     }
-  }, [user, profile, router]);
+  }, [user, generatorContext, router]);
 
   const handleLogoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -456,12 +454,18 @@ export default function Home() {
 
           setUserLogoUrl(publicUrl);
 
-          await supabase
-            .from("profiles")
-            .update({ logo_url: publicUrl })
-            .eq("id", user.id);
+          if (!generatorContext?.brand) {
+            throw new Error("Marca principal não encontrada.");
+          }
 
-          queryClient.invalidateQueries({ queryKey: ["user-profile", user.id] });
+          const { error: brandError } = await supabase
+            .from("brands")
+            .update({ logo_path: publicUrl, updated_at: new Date().toISOString() })
+            .eq("id", generatorContext.brand.id);
+
+          if (brandError) throw brandError;
+
+          queryClient.invalidateQueries({ queryKey: ["generator-context", user.id] });
           queryClient.invalidateQueries({ queryKey: ["user-logos", user.id] });
         } else {
           console.warn("Aviso: Upload da logo no Supabase falhou, usando preview local:", uploadError.message);
@@ -483,14 +487,16 @@ export default function Home() {
     setShowLogo(true);
     toast.success("Logotipo selecionado!");
 
-    if (user) {
+    if (user && generatorContext?.brand) {
       try {
-        await supabase
-          .from("profiles")
-          .update({ logo_url: url })
-          .eq("id", user.id);
+        const { error } = await supabase
+          .from("brands")
+          .update({ logo_path: url, updated_at: new Date().toISOString() })
+          .eq("id", generatorContext.brand.id);
 
-        queryClient.invalidateQueries({ queryKey: ["user-profile", user.id] });
+        if (error) throw error;
+
+        queryClient.invalidateQueries({ queryKey: ["generator-context", user.id] });
       } catch (err) {
         console.error("Erro ao atualizar logo padrão do perfil:", err);
       }
@@ -524,7 +530,7 @@ export default function Home() {
 
       if (user) {
         queryClient.invalidateQueries({ queryKey: ["user-logos", user.id] });
-        queryClient.invalidateQueries({ queryKey: ["user-profile", user.id] });
+        queryClient.invalidateQueries({ queryKey: ["generator-context", user.id] });
       }
 
       toast.success("Logotipo excluído permanentemente!");
