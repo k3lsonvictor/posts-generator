@@ -3,6 +3,25 @@ import crypto from "node:crypto";
 import { TEMPLATES, SYSTEM_PROMPT_TEMPLATE } from "@/lib/templates";
 import { PostGenerationData, GeneratedPostResponse } from "@/types";
 
+type PostDimension = PostGenerationData["dimension"];
+
+const imageSizes = {
+  "1:1": "1024x1024",
+  "3:4": "960x1280",
+  "9:16": "864x1536",
+} as const;
+
+function formatInstructions(dimension: PostDimension): string {
+  const size = imageSizes[dimension];
+  if (dimension === "9:16") {
+    return `Stories vertical 9:16 (${size}). Componha diretamente no quadro vertical, com fundo até as bordas. Deixe 15% da altura no topo e no rodapé livres de informações para acomodar a interface dos Stories. Mantenha produto, preço e texto dentro das margens.`;
+  }
+  if (dimension === "3:4") {
+    return `Retrato 3:4 para o feed (${size}). Componha diretamente no quadro vertical, com fundo até as bordas e margens para o produto e os textos.`;
+  }
+  return `Formato quadrado ${size}.`;
+}
+
 // Initialize OpenAI client lazily
 let openaiClient: OpenAI | null = null;
 
@@ -168,12 +187,7 @@ ORDEM DE PRIORIDADE MÁXIMA DE EDIÇÃO: RE-IMAGINAR ROUPA EM MODELO HUMANA IA R
 • Use a fotografia original como está e crie apenas o layout gráfico ao redor dela. Não adicione modelo humano.`;
   }
   prompt = prompt.replace("{{human_model_prompt}}", humanModelPrompt);
-  let formatStr = "Formato quadrado 1080x1080.";
-  if (data.dimension === "3:4") {
-    formatStr = "Proporção do design final: Retrato 3:4 (Feed do Instagram, 1080x1440). Como o tamanho de saída da imagem será cortado nas laterais para se ajustar ao formato 3:4, você DEVE concentrar e alinhar todos os elementos importantes do design (textos de títulos, slogans, preços, ofertas, produto e botão de CTA) estritamente no centro horizontal da imagem. Deixe margens laterais esquerda e direita generosas e vazias (pelo menos 15% de cada lateral limpa, contendo apenas a cor de fundo sólida). Evite posicionar elementos importantes muito próximos das bordas superior e inferior, deixando uma margem de segurança de pelo menos 10% livre.";
-  } else if (data.dimension === "9:16") {
-    formatStr = "Proporção do design final: Stories/Vertical 9:16 (Stories do Instagram, 1080x1920). IMPORTANTE: Como a imagem original de saída é quadrada e será cortada nas laterais esquerda e direita para se ajustar ao formato vertical de Stories (9:16), e também para evitar que os elementos fiquem sob a interface nativa do Instagram (cabeçalho de usuário no topo e campo de mensagens no rodapé), você DEVE obrigatoriamente: 1) Agrupar e centralizar TODOS os elementos informativos (textos de títulos, slogans, preços, ofertas, produtos e botão de CTA) estritamente na faixa vertical central da imagem. Deixe margens vazias gigantes nas laterais esquerda e direita (pelo menos 25% de largura livre em cada lateral, contendo apenas o fundo sólido). 2) Manter margens de segurança verticais generosas no topo e no rodapé (deixando pelo menos 15% de altura vazia no topo e no rodapé). NENHUM texto, produto, CTA ou preço deve se aproximar das bordas superior, inferior, esquerda ou direita. Tudo deve estar concentrado em uma 'ilha central vertical' segura para que nada seja cortado ou coberto pelas interfaces dos Stories.";
-  }
+  const formatStr = formatInstructions(data.dimension);
   prompt = prompt.replace("• Formato quadrado 1080x1080.", `• ${formatStr}`);
 
   let postTypePrompt = "";
@@ -198,7 +212,8 @@ ORDEM DE PRIORIDADE MÁXIMA DE EDIÇÃO: RE-IMAGINAR ROUPA EM MODELO HUMANA IA R
 export async function editImage(
   prompt: string,
   base64Image: string,
-  quality: "low" | "medium" | "high" = "medium"
+  quality: "low" | "medium" | "high" = "medium",
+  dimension: PostDimension = "1:1",
 ): Promise<string> {
   const openai = getOpenAIClient();
 
@@ -236,7 +251,7 @@ export async function editImage(
       image: file,
       prompt: prompt,
       n: 1,
-      size: "1024x1024",
+      size: imageSizes[dimension],
       quality: quality,
     });
 
@@ -329,7 +344,7 @@ export async function generatePost(
     const targetImage = images && images.length > 0 && images[0] ? images[0] : DEFAULT_CANVAS_BASE64;
     // 2. Generate the image strictly using editImage with model "gpt-image-2"
     console.log(`[generatePost] Gerando imagem do post usando gpt-image-2...`);
-    const imageUrl = await editImage(finalPrompt, targetImage, quality);
+    const imageUrl = await editImage(finalPrompt, targetImage, quality, data.dimension);
 
     const elapsed = (Date.now() - startTime) / 1000;
     const tokenUsage = {
@@ -477,12 +492,7 @@ ${stockImagePromptNote}
   * Integre elementos visuais de alta qualidade adequados ao produto (ex: fumaça saindo do hambúrguer, ingredientes frescos ao fundo discretamente desfocados com profundidade de campo rasa).
 `;
 
-    let formatStr = "Formato quadrado 1080x1080.";
-    if (data.dimension === "3:4") {
-      formatStr = "Proporção do design final: Retrato 3:4 (Feed do Instagram, 1080x1440). Como o tamanho de saída da imagem será cortado nas laterais para se ajustar ao formato 3:4, você DEVE concentrar e alinhar todos os elementos importantes do design (textos de títulos, slogans, produto) estritamente no centro horizontal da imagem. Deixe margens laterais esquerda e direita generosas e vazias (pelo menos 15% de cada lateral limpa, contendo apenas a cor de fundo sólida). Evite posicionar elementos importantes muito próximos das bordas superior e inferior, deixando uma margem de segurança de pelo menos 10% livre.";
-    } else if (data.dimension === "9:16") {
-      formatStr = "Proporção do design final: Stories/Vertical 9:16 (Stories do Instagram, 1080x1920). IMPORTANTE: Como a imagem original de saída é quadrada e será cortada nas laterais esquerda e direita para se ajustar ao formato vertical de Stories (9:16), e também para evitar que os elementos fiquem sob a interface nativa do Instagram (cabeçalho de usuário no topo e campo de mensagens no rodapé), você DEVE obrigatoriamente: 1) Agrupar e centralizar TODOS os elementos informativos (textos de títulos, slogans, produtos) estritamente na faixa vertical central da imagem. Deixe margens vazias gigantes nas laterais esquerda e direita (pelo menos 25% de largura livre in each lateral, contendo apenas o fundo sólido). 2) Manter margens de segurança verticais generosas no topo e no rodapé (deixando pelo menos 15% de altura vazia no topo e no rodapé). NENHUM texto ou produto deve se aproximar das bordas superior, inferior, esquerda ou direita. Tudo deve estar concentrado em uma 'ilha central vertical' segura para que nada seja cortado ou coberto pelas interfaces dos Stories.";
-    }
+    const formatStr = formatInstructions(data.dimension);
 
     const colorInstructions = `
 ### PALETA DE CORES:
@@ -500,7 +510,7 @@ ${stockImagePromptNote}
 
     const finalPrompt = `${basePrompt}\n\n• ${formatStr}\n${colorInstructions}\n${contactText}\n${instagramText}`;
 
-    const imageUrl = await editImage(finalPrompt, targetImage, "medium");
+    const imageUrl = await editImage(finalPrompt, targetImage, "medium", data.dimension);
 
     const elapsed = (Date.now() - startTime) / 1000;
     const tokenUsage = {
@@ -565,12 +575,7 @@ Preservar integralmente:
 
 É proibido inventar, remover, substituir ou modificar qualquer elemento da fotografia.`;
 
-    let formatStr = "Formato quadrado 1080x1080.";
-    if (dimension === "3:4") {
-      formatStr = "Proporção do design final: Retrato 3:4 (Feed do Instagram, 1080x1440). Como o tamanho de saída da imagem será cortado nas laterais para se ajustar ao formato 3:4, você DEVE concentrar e alinhar todos os elementos importantes do design (o produto e textos) estritamente no centro horizontal da imagem. Deixe margens laterais esquerda e direita generosas e vazias (pelo menos 15% de cada lateral limpa, contendo apenas a cor de fundo sólida).";
-    } else if (dimension === "9:16") {
-      formatStr = "Proporção do design final: Stories/Vertical 9:16 (Stories do Instagram, 1080x1920). IMPORTANTE: Como a imagem original de saída é quadrada e será cortada nas laterais esquerda e direita para se ajustar ao formato vertical de Stories (9:16), e também para evitar que os elementos fiquem sob a interface nativa do Instagram, você DEVE obrigatoriamente: 1) Agrupar e centralizar o produto e elementos importantes estritamente na faixa vertical central da imagem. Deixe margens vazias gigantes nas laterais esquerda e direita (pelo menos 25% de largura livre in each lateral, contendo apenas o fundo sólido). 2) Manter margens de segurança verticais generosas no topo e no rodapé (deixando pelo menos 15% de altura vazia no topo e no rodapé).";
-    }
+    const formatStr = formatInstructions(dimension);
     prompt += `\n\n• ${formatStr}`;
 
     if (primaryColor || secondaryColor) {
@@ -584,7 +589,7 @@ Preservar integralmente:
     }
 
 
-    const imageUrl = await editImage(prompt, base64Image);
+    const imageUrl = await editImage(prompt, base64Image, "medium", dimension);
 
     const elapsed = (Date.now() - startTime) / 1000;
     const tokenUsage = {

@@ -79,6 +79,10 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Envie as imagens como PNG, JPEG ou WebP em base64." }, { status: 400 });
     }
 
+    if (dimension !== "1:1" && dimension !== "3:4" && dimension !== "9:16") {
+      return NextResponse.json({ error: "Dimensão inválida." }, { status: 400 });
+    }
+
     const template = TEMPLATES.find((t) => t.id === templateId);
     if (!template) {
       return NextResponse.json(

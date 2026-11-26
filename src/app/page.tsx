@@ -64,8 +64,8 @@ async function overlayLogoOnPost(
       logoImg.onload = () => {
         console.log("[overlayLogoOnPost] Logo carregada com sucesso. Iniciando desenho no canvas.");
         canvas = document.createElement("canvas");
-        canvas.width = 1024;
-        canvas.height = 1024;
+        canvas.width = postImg.naturalWidth;
+        canvas.height = postImg.naturalHeight;
         const ctx = canvas.getContext("2d");
         if (!ctx) {
           console.error("[overlayLogoOnPost] Falha ao obter contexto 2D do canvas.");
@@ -75,7 +75,7 @@ async function overlayLogoOnPost(
         }
 
         // Draw generated post image
-        ctx.drawImage(postImg, 0, 0, 1024, 1024);
+        ctx.drawImage(postImg, 0, 0);
 
         // Determine size: based on base width of 140px scaled by logoScale percentage
         const baseLogoWidth = 140;
@@ -84,34 +84,24 @@ async function overlayLogoOnPost(
         const logoWidth = logoImg.width * scale;
         const logoHeight = logoImg.height * scale;
 
-        // Calculate horizontal bounds of the visible area
-        let startX = 0;
-        let visibleWidth = 1024;
-
-        if (dimension === "3:4") {
-          startX = 128;
-          visibleWidth = 768;
-        } else if (dimension === "9:16") {
-          startX = 224;
-          visibleWidth = 576;
-        }
-
         const marginX = (dimension === "1:1") ? 40 : 24;
-        const marginY = (dimension === "1:1") ? 40 : 24;
+        const marginY = dimension === "9:16"
+          ? Math.round(canvas.height * 0.15)
+          : dimension === "1:1" ? 40 : 24;
 
-        let x = startX + marginX;
+        let x = marginX;
         let y = marginY;
 
         // Calculate x based on horizontal alignment
         if (position === "top-center" || position === "bottom-center") {
-          x = startX + (visibleWidth / 2) - (logoWidth / 2);
+          x = (canvas.width - logoWidth) / 2;
         } else if (position === "top-right" || position === "bottom-right") {
-          x = startX + visibleWidth - logoWidth - marginX;
+          x = canvas.width - logoWidth - marginX;
         }
 
         // Calculate y based on vertical alignment
         if (position.startsWith("bottom")) {
-          y = 1024 - logoHeight - marginY;
+          y = canvas.height - logoHeight - marginY;
         }
 
         // Apply fine offsets
