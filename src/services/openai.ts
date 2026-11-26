@@ -197,7 +197,11 @@ ORDEM DE PRIORIDADE MÁXIMA DE EDIÇÃO: RE-IMAGINAR ROUPA EM MODELO HUMANA IA R
   prompt = prompt.replace("• Formato quadrado 1080x1080.", `• ${formatStr}`);
 
   let postTypePrompt = "";
-  if (data.postType === "combo") {
+  if (data.campaignIdea) {
+    postTypePrompt = `\n\nOBJETIVO DA CAMPANHA APROVADA PELO CLIENTE: ${data.campaignIdea}.
+- A chamada principal deve comunicar essa campanha de forma curta e natural. Se a ideia for uma promoção para o fim de semana, esse período deve aparecer na chamada da arte.
+- Use somente o produto e o preço confirmados. Não invente descontos, preços anteriores, datas exatas, estoque ou condições. Preserve a marca e o formato solicitados.`;
+  } else if (data.postType === "combo") {
     postTypePrompt = "\n\nFORMATO E OBJETIVO DO POST: Combo / Kit de Produtos.\n- Apresente os itens dispostos de forma composta/agrupada em conjunto, sugerindo um kit promocional completo e harmonioso.";
   } else if (data.postType === "promocao") {
     postTypePrompt = "\n\nFORMATO E OBJETIVO DO POST: Promoção / Oferta Imperdível.\n- Destaque bem grande e visível um selo ou faixa de 'OFERTA IMPERDÍVEL', 'PROMOÇÃO' ou 'DESCONTO ESPECIAL' de alto impacto.";
@@ -322,6 +326,7 @@ export async function generatePost(
       {
         productName: data.productName,
         description: data.description,
+        campaignIdea: data.campaignIdea,
         price: data.price,
         primaryColor: data.primaryColor,
         secondaryColor: data.secondaryColor,

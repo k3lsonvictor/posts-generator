@@ -47,6 +47,7 @@ export async function POST(request: Request) {
       productName,
       price,
       description,
+      campaignIdea,
       primaryColor,
       secondaryColor,
       cta,
@@ -104,6 +105,7 @@ export async function POST(request: Request) {
         description: typeof description === "string"
           ? description.replace(/(?:^|\. )Estilo: (?:UGC \(Foto caseira realista de cliente\)|Estúdio \(Foto profissional de catálogo em estúdio\))\s*$/, "").trim()
           : undefined,
+        campaignIdea: typeof campaignIdea === "string" ? campaignIdea.trim().slice(0, 240) : undefined,
         primaryColor,
         secondaryColor,
         cta,

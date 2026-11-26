@@ -27,6 +27,7 @@ export interface PostGenerationData {
   cta?: string;
   templateId: string;
   campaignTitle?: string;
+  campaignIdea?: string;
   hasHumanModel: boolean;
   humanModelGender?: "man" | "woman" | "kids" | "child" | string;
   modelStyle?: "ugc" | "studio";
