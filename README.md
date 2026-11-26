@@ -1,3 +1,14 @@
+## Integração com o Promto WhatsApp
+
+Configure o mesmo segredo `PROMTO_STUDIO_API_KEY` neste serviço e no Promto
+WhatsApp. O bot envia o segredo no cabeçalho `Authorization`. Configure os
+dois serviços antes de publicar as versões em conjunto. Em produção, use uma
+URL HTTPS para o gerador.
+
+O download aceita as logos públicas do bucket `logos` do Supabase configurado.
+Se o serviço entregar imagens por URL externa, adicione as respectivas origens
+HTTPS exatas em `PROMTO_IMAGE_DOWNLOAD_ORIGINS`.
+
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
 ## Getting Started

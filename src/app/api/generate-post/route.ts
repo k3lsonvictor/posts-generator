@@ -1,10 +1,44 @@
 import { NextResponse } from "next/server";
+import { createHash, timingSafeEqual } from "node:crypto";
 import { generatePost, imageFingerprint } from "@/services/openai";
 import { TEMPLATES } from "@/lib/templates";
+import { readBoundedBody } from "@/lib/read-bounded-body";
+
+const MAX_REQUEST_BYTES = 12 * 1024 * 1024;
+const MAX_CONCURRENT_GENERATIONS = 3;
+let activeGenerations = 0;
+
+function hash(value: string) {
+  return createHash("sha256").update(value).digest();
+}
 
 export async function POST(request: Request) {
+  const secret = process.env.PROMTO_STUDIO_API_KEY;
+  if (!secret) {
+    return NextResponse.json({ error: "Serviço indisponível." }, { status: 503 });
+  }
+  const authorization = request.headers.get("authorization");
+  if (!authorization || !timingSafeEqual(hash(authorization), hash(`Bearer ${secret}`))) {
+    return NextResponse.json({ error: "Não autorizado." }, { status: 401 });
+  }
+  if (activeGenerations >= MAX_CONCURRENT_GENERATIONS) {
+    return NextResponse.json({ error: "Gerador ocupado. Tente novamente." }, { status: 429 });
+  }
+  activeGenerations += 1;
   try {
-    const body = await request.json();
+    const bytes = await readBoundedBody(request, MAX_REQUEST_BYTES);
+    if (!bytes) {
+      return NextResponse.json({ error: "Requisição excede o limite de 12 MiB." }, { status: 413 });
+    }
+    let body;
+    try {
+      body = JSON.parse(bytes.toString("utf8"));
+    } catch {
+      return NextResponse.json({ error: "JSON inválido." }, { status: 400 });
+    }
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return NextResponse.json({ error: "JSON inválido." }, { status: 400 });
+    }
 
     const {
       templateId,
@@ -24,11 +58,23 @@ export async function POST(request: Request) {
       logoUrl,
     } = body;
 
-    if (!templateId || !productName || !price) {
+    if (![templateId, productName, price].every((value) => typeof value === "string" && value.trim())) {
       return NextResponse.json(
         { error: "templateId, productName e price são campos obrigatórios." },
         { status: 400 }
       );
+    }
+
+    let parsedImages: unknown;
+    try {
+      parsedImages = typeof productImages === "string" ? JSON.parse(productImages) : productImages;
+    } catch {
+      return NextResponse.json({ error: "Formato de imagens inválido." }, { status: 400 });
+    }
+    if (!Array.isArray(parsedImages) || !parsedImages.every(
+      (image) => typeof image === "string" && /^data:image\/(?:png|jpe?g|webp);base64,[A-Za-z0-9+/]+={0,2}$/i.test(image),
+    )) {
+      return NextResponse.json({ error: "Envie as imagens como PNG, JPEG ou WebP em base64." }, { status: 400 });
     }
 
     const template = TEMPLATES.find((t) => t.id === templateId);
@@ -45,7 +91,7 @@ export async function POST(request: Request) {
 
     const result = await generatePost(
       {
-        productImages: typeof productImages === "string" ? productImages : JSON.stringify(productImages),
+        productImages: JSON.stringify(parsedImages),
         productName,
         price,
         description,
@@ -61,17 +107,16 @@ export async function POST(request: Request) {
       userProfile
     );
 
-    const parsedImages = typeof productImages === "string" ? JSON.parse(productImages) : productImages;
-    const inputImageFingerprints = Array.isArray(parsedImages)
-      ? parsedImages.filter((image): image is string => typeof image === "string").map(imageFingerprint)
-      : [];
+    const inputImageFingerprints = parsedImages.map(imageFingerprint);
 
     return NextResponse.json({ success: true, ...result, inputImageFingerprints });
-  } catch (error: any) {
-    console.error("Erro na rota /api/generate-post do gerador-posts-ia:", error);
+  } catch {
+    console.error("[generate-post] Falha na geração.");
     return NextResponse.json(
-      { error: error.message || "Erro ao gerar post no gerador-posts-ia." },
+      { error: "Erro ao gerar post." },
       { status: 500 }
     );
+  } finally {
+    activeGenerations -= 1;
   }
 }

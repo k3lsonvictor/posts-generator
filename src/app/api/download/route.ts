@@ -1,66 +1,69 @@
-import { NextRequest, NextResponse } from "next/server";
+import type { NextRequest } from "next/server";
+import { readBoundedBody } from "@/lib/read-bounded-body";
+import { createClient } from "@/lib/supabase/server";
+
+const MAX_IMAGE_BYTES = 12 * 1024 * 1024;
+const IMAGE_TYPES = new Set(["image/png", "image/jpeg", "image/webp", "image/gif"]);
+
+function canDownload(url: URL) {
+  if (url.username || url.password) return false;
+
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  if (
+    supabaseUrl &&
+    url.origin === new URL(supabaseUrl).origin &&
+    url.pathname.startsWith("/storage/v1/object/public/logos/")
+  ) {
+    return true;
+  }
+
+  return url.protocol === "https:" &&
+    (process.env.PROMTO_IMAGE_DOWNLOAD_ORIGINS ?? "")
+      .split(",")
+      .some((origin) => origin.trim() === url.origin);
+}
 
 export async function GET(request: NextRequest) {
-  const { searchParams } = new URL(request.url);
-  const imageUrl = searchParams.get("url");
-  const filename = searchParams.get("filename");
-
-  if (!imageUrl) {
-    return NextResponse.json({ error: "Parâmetro 'url' é obrigatório." }, { status: 400 });
+  const imageUrl = request.nextUrl.searchParams.get("url");
+  const filename = request.nextUrl.searchParams.get("filename");
+  let url: URL;
+  try {
+    url = new URL(imageUrl ?? "");
+    if (!canDownload(url)) throw new Error("Origem não autorizada.");
+  } catch {
+    return Response.json({ error: "Origem da imagem inválida." }, { status: 400 });
   }
 
   try {
-    if (imageUrl.startsWith("data:image/")) {
-      const matches = imageUrl.match(/^data:([a-zA-Z0-9]+\/[a-zA-Z0-9-.+]+);base64,(.*)$/);
-      if (!matches) {
-        return NextResponse.json({ error: "Formato de data URL inválido." }, { status: 400 });
-      }
-      const contentType = matches[1];
-      const base64Data = matches[2];
-      const buffer = Buffer.from(base64Data, "base64");
-      
-      const headers = new Headers();
-      headers.set("Content-Type", contentType);
-      headers.set("Cache-Control", "no-store, max-age=0, must-revalidate");
-      if (filename) {
-        headers.set("Content-Disposition", `attachment; filename="${filename}"`);
-      } else {
-        headers.set("Content-Disposition", "inline");
-      }
-      
-      return new NextResponse(buffer, {
-        status: 200,
-        headers,
-      });
-    }
+    const supabase = await createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return Response.json({ error: "Não autorizado." }, { status: 401 });
 
-    const response = await fetch(imageUrl);
-    if (!response.ok) {
-      throw new Error(`Falha ao buscar imagem da origem: ${response.statusText}`);
-    }
-
-    const arrayBuffer = await response.arrayBuffer();
-    const headers = new Headers();
-    
-    // Copy content-type from the origin response or default to image/png
-    const contentType = response.headers.get("content-type") || "image/png";
-    headers.set("Content-Type", contentType);
-    headers.set("Cache-Control", "no-store, max-age=0, must-revalidate");
-    if (filename) {
-      headers.set("Content-Disposition", `attachment; filename="${filename}"`);
-    } else {
-      headers.set("Content-Disposition", "inline");
-    }
-
-    return new NextResponse(Buffer.from(arrayBuffer), {
-      status: 200,
-      headers,
+    const response = await fetch(url, {
+      redirect: "error",
+      signal: AbortSignal.timeout(10_000),
+      cache: "no-store",
     });
-  } catch (error: any) {
-    console.error("Erro na API de download de imagem:", error);
-    return NextResponse.json(
-      { error: "Falha ao processar o download da imagem." },
-      { status: 500 }
-    );
+    const contentType = response.headers.get("content-type")?.split(";")[0]?.trim().toLowerCase();
+    if (!response.ok || !contentType || !IMAGE_TYPES.has(contentType)) {
+      await response.body?.cancel();
+      return Response.json({ error: "Imagem indisponível." }, { status: 502 });
+    }
+
+    const body = await readBoundedBody(response, MAX_IMAGE_BYTES);
+    if (!body) return Response.json({ error: "Imagem excede o limite de 12 MiB." }, { status: 413 });
+
+    return new Response(new Uint8Array(body), {
+      headers: {
+        "Content-Type": contentType,
+        "Cache-Control": "private, no-store",
+        "X-Content-Type-Options": "nosniff",
+        "Content-Disposition": filename
+          ? `attachment; filename="${filename.slice(0, 128).replace(/[^a-zA-Z0-9._-]/g, "_")}"`
+          : "inline",
+      },
+    });
+  } catch {
+    return Response.json({ error: "Falha ao processar o download da imagem." }, { status: 502 });
   }
 }

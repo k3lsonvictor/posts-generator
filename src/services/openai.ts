@@ -323,22 +323,10 @@ export async function generatePost(
     const quality: "low" | "medium" | "medium" = isFashion ? "medium" : "medium";
 
     console.log(`[generatePost] Categoria do Template: "${template?.category || "Geral"}" -> Qualidade enviada à API: "${quality}"`);
-    console.log("Prompt gerado para a edição da imagem:\n", finalPrompt);
 
     // Base64 de imagem canvas neutra de fallback caso nenhuma foto de produto tenha sido enviada
     const DEFAULT_CANVAS_BASE64 = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
     const targetImage = images && images.length > 0 && images[0] ? images[0] : DEFAULT_CANVAS_BASE64;
-    const inputImageFingerprints = images.map(imageFingerprint);
-
-    console.log(`[generatePost] 📦 RECEBIDAS ${images.length} IMAGENS NO PAYLOAD DO gerador-posts-ia!`);
-    console.log(`[generatePost] Impressões das fotos recebidas: ${inputImageFingerprints.join(", ") || "nenhuma"}`);
-    images.forEach((img, idx) => {
-        const preview = img.length > 50 ? img.substring(0, 50) + `... [Total de ${img.length} caracteres]` : img;
-        console.log(`  -> gerador-posts-ia Imagem ${idx + 1}: ${preview}`);
-    });
-    console.log(`⚠️ ATENÇÃO: A API da OpenAI (gpt-image-2) NÃO suporta múltiplas imagens!`);
-    console.log(`⚠️ O gerador-posts-ia está enviando APENAS a Imagem 1 (targetImage) para a OpenAI! A Imagem 2 foi descartada pelo código!`);
-
     // 2. Generate the image strictly using editImage with model "gpt-image-2"
     console.log(`[generatePost] Gerando imagem do post usando gpt-image-2...`);
     const imageUrl = await editImage(finalPrompt, targetImage, quality);
@@ -446,12 +434,9 @@ export async function generateFreePost(
     let stockImagePromptNote = "";
 
     if (!data.productImage) {
-      console.log(`[generateFreePost] Nenhuma imagem enviada pelo usuário. Buscando imagem real do produto para: "${data.prompt}"`);
       const keyword = await extractProductKeyword(data.prompt);
-      console.log(`[generateFreePost] Palavra-chave do Unsplash: "${keyword}"`);
       const stockImageUrl = await fetchFreeStockImageUrl(keyword);
       if (stockImageUrl) {
-        console.log(`[generateFreePost] Usando imagem real de stock: ${stockImageUrl}`);
         targetImage = stockImageUrl;
         stockImagePromptNote = `
 ### IMAGEM REAL DO PRODUTO FORNECIDA:
@@ -515,7 +500,6 @@ ${stockImagePromptNote}
 
     const finalPrompt = `${basePrompt}\n\n• ${formatStr}\n${colorInstructions}\n${contactText}\n${instagramText}`;
 
-    console.log("[generateFreePost] Prompt gerado:\n", finalPrompt);
     const imageUrl = await editImage(finalPrompt, targetImage, "medium");
 
     const elapsed = (Date.now() - startTime) / 1000;
@@ -599,7 +583,6 @@ Preservar integralmente:
       prompt += `\n\nInstruções específicas de melhoria fornecidas pelo usuário:\n${instructions}`;
     }
 
-    console.log("Prompt gerado para a melhoria de imagem:\n", prompt);
 
     const imageUrl = await editImage(prompt, base64Image);
 
@@ -649,7 +632,6 @@ REGRAS RÍGIDAS DE PRESERVAÇÃO INTEGRAL DO PRODUTO:
 - Preencha TODO o fundo atrás do produto com uma superfície totalmente plana, lisa e uniforme na cor verde puro #00FF00, sem gradientes, sem sombras complexas do ambiente, sem objetos secundários e sem texturas.
 - O resultado deve ser o produto perfeitamente isolado sobre a cor verde pura #00FF00.`;
 
-    console.log("Prompt gerado para remoção de fundo:\n", prompt);
 
     const imageUrl = await editImage(prompt, base64Image);
 
@@ -763,7 +745,6 @@ HUMANIZATION DETAILS:
       prompt += " Remova e substitua completamente qualquer manequim, busto ou cabide da imagem de entrada. Vista a peça de roupa da foto de entrada perfeitamente no corpo do modelo humano de IA, preservando fielmente a cor, corte, estampa, tecido e modelagem original da roupa.";
     }
 
-    console.log("Prompt gerado para vestir modelo virtual:\n", prompt);
 
     const imageUrl = await editImage(prompt, base64Image, "medium");
 
