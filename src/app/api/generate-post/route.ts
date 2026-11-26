@@ -3,6 +3,7 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import { generatePost, imageFingerprint } from "@/services/openai";
 import { TEMPLATES } from "@/lib/templates";
 import { readBoundedBody } from "@/lib/read-bounded-body";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 const MAX_REQUEST_BYTES = 12 * 1024 * 1024;
 const MAX_CONCURRENT_GENERATIONS = 3;
@@ -42,6 +43,7 @@ export async function POST(request: Request) {
 
     const {
       templateId,
+      requestId,
       productName,
       price,
       description,
@@ -106,6 +108,19 @@ export async function POST(request: Request) {
       },
       userProfile
     );
+
+    if (typeof requestId === "string" && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(requestId)) {
+      try {
+        const { error } = await createAdminClient().from("whatsapp_generation_events")
+          .insert({ request_id: requestId, event_type: "image_generated" })
+          .abortSignal(AbortSignal.timeout(2000));
+        if (error && error.code !== "23505") {
+          console.warn("[generate-post] Falha ao registrar imagem do WhatsApp.", error.code);
+        }
+      } catch {
+        console.warn("[generate-post] Falha ao registrar imagem do WhatsApp.");
+      }
+    }
 
     const inputImageFingerprints = parsedImages.map(imageFingerprint);
 

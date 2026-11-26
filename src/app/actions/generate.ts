@@ -37,7 +37,7 @@ async function executeTrackedGeneration<T>(
       p_template_id: tracking.templateId,
       p_category: tracking.category,
       p_format: tracking.format,
-      p_input_metadata: tracking.inputMetadata ?? {},
+      p_input_metadata: { ...tracking.inputMetadata, channel: "web" },
     },
   );
 
@@ -47,6 +47,14 @@ async function executeTrackedGeneration<T>(
 
   try {
     const result = await operation();
+    try {
+      const { error } = await supabase.rpc("record_web_generation_image", {
+        p_generation_job_id: generationJobId,
+      });
+      if (error) console.warn("[generation_jobs] Falha ao registrar imagem gerada.", error.code);
+    } catch {
+      console.warn("[generation_jobs] Falha ao registrar imagem gerada.");
+    }
     const { data: remainingCredits, error: completeError } = await supabase.rpc(
       "complete_generation_job",
       {
