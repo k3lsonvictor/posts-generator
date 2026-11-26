@@ -14,6 +14,7 @@ export interface GeneratorContext {
     contactNumber: string;
     instagramHandle: string;
     niche: string;
+    businessDescription: string;
     primaryColor: string;
     secondaryColor: string;
   } | null;
@@ -49,7 +50,7 @@ export async function getGeneratorContext(
     await Promise.all([
       supabase
         .from("brands")
-        .select("id, logo_path, contact_number, instagram_handle, niche, primary_color, secondary_color")
+        .select("id, logo_path, contact_number, instagram_handle, niche, primary_color, secondary_color, business_description")
         .eq("organization_id", access.organization_id)
         .order("created_at", { ascending: true })
         .limit(1)
@@ -87,6 +88,7 @@ export async function getGeneratorContext(
           contactNumber: brand.contact_number ?? "",
           instagramHandle: brand.instagram_handle ?? "",
           niche: brand.niche ?? "",
+          businessDescription: brand.business_description ?? "",
           primaryColor: brand.primary_color ?? "",
           secondaryColor: brand.secondary_color ?? "",
         }

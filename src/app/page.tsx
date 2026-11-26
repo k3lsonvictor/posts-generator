@@ -493,6 +493,27 @@ export default function Home() {
     }
   };
 
+  const [savingBusinessDescription, setSavingBusinessDescription] = useState(false);
+
+  const saveBusinessDescription = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!user || !generatorContext?.brand || savingBusinessDescription) return;
+    const description = String(new FormData(event.currentTarget).get("businessDescription") ?? "").trim();
+    setSavingBusinessDescription(true);
+    try {
+      const { data, error } = await supabase.from("brands")
+        .update({ business_description: description || null, updated_at: new Date().toISOString() })
+        .eq("id", generatorContext.brand.id).select("id").maybeSingle();
+      if (error || !data) throw error ?? new Error("A marca não foi atualizada.");
+      await queryClient.invalidateQueries({ queryKey: ["generator-context", user.id] });
+      toast.success("Descrição do negócio salva.");
+    } catch {
+      toast.error("Não foi possível salvar a descrição do negócio.");
+    } finally {
+      setSavingBusinessDescription(false);
+    }
+  };
+
   const handleDeleteLogoClick = (urlToDelete: string, e: React.MouseEvent) => {
     e.stopPropagation();
     setLogoToDelete(urlToDelete);
@@ -1281,6 +1302,32 @@ export default function Home() {
           )}
         </div>
       </header>
+
+      {generatorContext?.brand && (
+        <details className="mx-auto my-4 w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+          <summary className="w-fit cursor-pointer text-sm font-semibold">Meu negócio</summary>
+          <form onSubmit={saveBusinessDescription} className="mt-3 max-w-xl space-y-2">
+            <label htmlFor="business-description" className="block text-sm font-medium">Descrição do negócio</label>
+            <p id="business-description-help" className="text-sm text-stone-600 dark:text-stone-400">
+              Conte em até 300 caracteres o que você vende e quem costuma comprar. Isso ajuda o Promto a sugerir ideias pelo WhatsApp.
+            </p>
+            <textarea
+              key={generatorContext.brand.id}
+              id="business-description"
+              name="businessDescription"
+              aria-describedby="business-description-help"
+              className="w-full rounded-lg border border-stone-300 bg-transparent p-2 text-sm dark:border-stone-700"
+              defaultValue={generatorContext.brand.businessDescription}
+              placeholder="Loja de bairro com foco em perfumes, presentes e utilitários do dia a dia."
+              maxLength={300}
+              rows={3}
+            />
+            <button type="submit" disabled={savingBusinessDescription} className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60">
+              {savingBusinessDescription ? "Salvando…" : "Salvar descrição"}
+            </button>
+          </form>
+        </details>
+      )}
 
       {/* Main Content Area */}
       <main className="flex-1 container max-w-7xl mx-auto py-8 px-4 sm:px-6">
