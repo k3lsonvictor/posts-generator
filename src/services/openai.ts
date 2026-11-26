@@ -58,14 +58,41 @@ export async function validateApiKey(): Promise<boolean> {
   }
 }
 
-/**
- * Generates the full detailed prompt for DALL-E 3 based on input fields and product description.
- */
+function generateAdaptiveCampaignPrompt(
+  data: Omit<PostGenerationData, "productImages">,
+  profile?: { contactNumber?: string; instagramProfile?: string; niche?: string },
+): string {
+  const price = data.price?.trim();
+  const showPrice = !data.isWishPost && price && !/consulte|desejo|sem pre[çc]o/i.test(price);
+  return `Crie uma arte publicitária em português para a campanha abaixo.
+
+Campanha aceita: ${data.campaignIdea}
+Produto confirmado: ${data.productName}
+${showPrice ? `Preço confirmado (reproduza exatamente, inclusive a unidade): ${price}` : "Sem preço na arte."}
+Formato: ${formatInstructions(data.dimension)}
+Cores da marca, quando informadas: ${[data.primaryColor, data.secondaryColor].filter(Boolean).join(", ") || "escolha cores adequadas ao produto e à campanha"}
+Segmento comercial, como referência secundária: ${profile?.niche || "não informado"}
+${profile?.contactNumber?.trim() ? `Telefone comercial: ${profile.contactNumber.trim()}` : "Omita o telefone."}
+${profile?.instagramProfile?.trim() ? `Instagram: ${profile.instagramProfile.trim()}` : "Omita o Instagram."}
+
+Identifique a categoria pelo nome confirmado e pela foto. Crie uma composição própria para esse produto e para o objetivo da campanha, com fundo, iluminação e tipografia coerentes. Se a marca atuar em outro segmento, preserve suas cores e dados comerciais, mas dê prioridade ao produto para definir o estilo visual.
+- Para alimentos como panetone, use uma direção de varejo alimentar ou padaria com iluminação convidativa. Preserve a embalagem e seus rótulos. Evite estética de editorial de moda e cenários escuros dramáticos nesse contexto.
+- Para outros tipos de produto, adapte o cenário e o contraste às características da foto e ao contexto da oferta.
+- Use a foto original como referência fiel. Preserve produto, embalagem, rótulos, marcas e proporções. Não acrescente pessoas, acessórios ou outros produtos.
+- Escreva uma chamada curta que identifique a campanha aceita. Se a campanha é para o fim de semana, indique o período sem inventar datas.
+- Não invente ingredientes, peso, desconto, preço anterior, estoque ou condições. Não desenhe um logotipo novo nem imprima estas instruções de composição.`;
+}
+
+/** Builds the prompt for the requested artwork. */
 export function generatePrompt(
   data: Omit<PostGenerationData, "productImages">,
   productDescription: string,
   profile?: { logoUrl?: string; contactNumber?: string; instagramProfile?: string; niche?: string }
 ): string {
+  if (data.campaignIdea && process.env.STUDIO_ADAPTIVE_CAMPAIGN_LAYOUT !== "false") {
+    return generateAdaptiveCampaignPrompt(data, profile);
+  }
+
   const template = TEMPLATES.find((t) => t.id === data.templateId) || TEMPLATES[0];
 
   let prompt = SYSTEM_PROMPT_TEMPLATE;

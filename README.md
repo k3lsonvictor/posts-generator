@@ -11,6 +11,18 @@ HTTPS exatas em `PROMTO_IMAGE_DOWNLOAD_ORIGINS`.
 
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+## Layout das campanhas sugeridas
+
+Quando o bot envia `campaignIdea`, o Studio cria a composição com base no nome
+do produto, na foto, na identidade da marca e na campanha aceita. O campo
+`templateId` continua aceito no contrato com o bot. Nesse modo, ele não define
+o estilo visual. A escolha manual de template no Studio segue pela biblioteca.
+
+Para rever o piloto, compare uma arte de alimento e outra de moda, conferindo
+o produto, a chamada da campanha, o preço e as dimensões. Para reverter, defina
+`STUDIO_ADAPTIVE_CAMPAIGN_LAYOUT=false` no Studio e redeploye. Não há migração de
+banco ou alteração de créditos para esse ajuste.
+
 ## Getting Started
 
 First, run the development server:
