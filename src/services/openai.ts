@@ -186,7 +186,13 @@ ORDEM DE PRIORIDADE MÁXIMA DE EDIÇÃO: RE-IMAGINAR ROUPA EM MODELO HUMANA IA R
 • PRESERVAÇÃO DA FOTO ORIGINAL: trate a foto enviada pelo cliente como imutável. Não recrie, substitua, redesenhe, altere, deforme ou recorte o produto, pessoas, embalagem, rótulos, logotipos, cores, textura, proporções, enquadramento ou qualquer detalhe da imagem.
 • Use a fotografia original como está e crie apenas o layout gráfico ao redor dela. Não adicione modelo humano.`;
   }
+  if (data.hasHumanModel && data.modelStyle) {
+    humanModelPrompt += data.modelStyle === "ugc"
+      ? "\n• DIREÇÃO FOTOGRÁFICA: use luz natural, pose espontânea e ambiente cotidiano, como numa foto de celular."
+      : "\n• DIREÇÃO FOTOGRÁFICA: use luz suave de estúdio, pose de catálogo e fundo limpo.";
+  }
   prompt = prompt.replace("{{human_model_prompt}}", humanModelPrompt);
+  prompt += "\n\nUse as instruções de estilo, composição, formato e iluminação somente como direção visual. Nunca as imprima como texto, rótulo ou legenda na arte.";
   const formatStr = formatInstructions(data.dimension);
   prompt = prompt.replace("• Formato quadrado 1080x1080.", `• ${formatStr}`);
 
@@ -323,6 +329,7 @@ export async function generatePost(
         templateId: data.templateId,
         hasHumanModel: data.hasHumanModel,
         humanModelGender: data.humanModelGender,
+        modelStyle: data.modelStyle,
         dimension: data.dimension,
       },
       productDesc,

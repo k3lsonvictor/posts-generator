@@ -29,6 +29,7 @@ export interface PostGenerationData {
   campaignTitle?: string;
   hasHumanModel: boolean;
   humanModelGender?: "man" | "woman" | "kids" | "child" | string;
+  modelStyle?: "ugc" | "studio";
   postType?: "produto" | "combo" | "promocao" | "encarte" | string;
   products?: ProductInfo[];
   dimension: "1:1" | "3:4" | "9:16";
