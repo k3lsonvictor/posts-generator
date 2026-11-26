@@ -4,6 +4,7 @@ import { generatePost, imageFingerprint } from "@/services/openai";
 import { TEMPLATES } from "@/lib/templates";
 import { readBoundedBody } from "@/lib/read-bounded-body";
 import { createAdminClient } from "@/lib/supabase/admin";
+import type { CampaignBrief } from "@/types";
 
 const MAX_REQUEST_BYTES = 12 * 1024 * 1024;
 const MAX_CONCURRENT_GENERATIONS = 3;
@@ -11,6 +12,17 @@ let activeGenerations = 0;
 
 function hash(value: string) {
   return createHash("sha256").update(value).digest();
+}
+
+function readCampaignBrief(value: unknown): CampaignBrief | undefined {
+  if (typeof value !== "object" || !value) return undefined;
+  const { type, objective, tone, headline, secondary, cta, pricePriority } = value as Record<string, unknown>;
+  if (typeof type !== "string" || typeof objective !== "string" || typeof tone !== "string"
+    || typeof headline !== "string" || typeof secondary !== "string" || typeof cta !== "string"
+    || (pricePriority !== "primary" && pricePriority !== "support" && pricePriority !== "omit")) return undefined;
+  const limit = (entry: string) => entry.trim().slice(0, 240);
+  return { type: limit(type), objective: limit(objective), tone: limit(tone), headline: limit(headline),
+    secondary: limit(secondary), cta: limit(cta), pricePriority };
 }
 
 export async function POST(request: Request) {
@@ -48,6 +60,7 @@ export async function POST(request: Request) {
       price,
       description,
       campaignIdea,
+      campaignBrief,
       primaryColor,
       secondaryColor,
       cta,
@@ -85,8 +98,9 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Dimensão inválida." }, { status: 400 });
     }
 
-    const template = TEMPLATES.find((t) => t.id === templateId);
-    if (!template) {
+    const acceptedIdea = typeof campaignIdea === "string" ? campaignIdea.trim().slice(0, 240) : undefined;
+    const adaptiveCampaign = acceptedIdea && process.env.STUDIO_ADAPTIVE_CAMPAIGN_LAYOUT !== "false";
+    if (!adaptiveCampaign && !TEMPLATES.some((template) => template.id === templateId)) {
       return NextResponse.json(
         { error: `Template com ID '${templateId}' não encontrado.` },
         { status: 404 }
@@ -105,7 +119,8 @@ export async function POST(request: Request) {
         description: typeof description === "string"
           ? description.replace(/(?:^|\. )Estilo: (?:UGC \(Foto caseira realista de cliente\)|Estúdio \(Foto profissional de catálogo em estúdio\))\s*$/, "").trim()
           : undefined,
-        campaignIdea: typeof campaignIdea === "string" ? campaignIdea.trim().slice(0, 240) : undefined,
+        campaignIdea: acceptedIdea,
+        campaignBrief: readCampaignBrief(campaignBrief),
         primaryColor,
         secondaryColor,
         cta,

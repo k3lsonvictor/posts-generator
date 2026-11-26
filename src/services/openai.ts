@@ -1,7 +1,7 @@
 import OpenAI, { toFile } from "openai";
 import crypto from "node:crypto";
 import { TEMPLATES, SYSTEM_PROMPT_TEMPLATE } from "@/lib/templates";
-import { PostGenerationData, GeneratedPostResponse } from "@/types";
+import type { PostGenerationData, GeneratedPostResponse } from "@/types";
 
 type PostDimension = PostGenerationData["dimension"];
 
@@ -58,16 +58,32 @@ export async function validateApiKey(): Promise<boolean> {
   }
 }
 
+function campaignDirection(brief: PostGenerationData["campaignBrief"]): string {
+  if (!brief) return "";
+  return [
+    `Tipo: ${brief.type}. Objetivo: ${brief.objective}. Tom: ${brief.tone}.`,
+    brief.headline && `Chamada principal (reproduza exatamente): ${brief.headline}`,
+    brief.secondary && `Mensagem de apoio: ${brief.secondary}`,
+    brief.cta && `Chamada para ação: ${brief.cta}`,
+    {
+      primary: "Dê destaque comercial ao preço confirmado, preservando a chamada da campanha.",
+      support: "A chamada e a ocasião são o foco. Se informado, coloque o preço em tamanho secundário.",
+      omit: "Não inclua preço.",
+    }[brief.pricePriority],
+  ].filter(Boolean).join("\n");
+}
+
 function generateAdaptiveCampaignPrompt(
   data: Omit<PostGenerationData, "productImages">,
   profile?: { contactNumber?: string; instagramProfile?: string; niche?: string },
 ): string {
   const price = data.price?.trim();
-  const showPrice = !data.isWishPost && price && !/consulte|desejo|sem pre[çc]o/i.test(price);
+  const showPrice = data.campaignBrief?.pricePriority !== "omit" && !data.isWishPost && price && !/consulte|desejo|sem pre[çc]o/i.test(price);
   return `Crie uma arte publicitária em português para a campanha abaixo.
 
 Campanha aceita: ${data.campaignIdea}
-Produto confirmado: ${data.productName}
+${campaignDirection(data.campaignBrief)}
+${data.productName === "Produto da foto" ? "Identifique somente o que estiver visível na foto. Se não for possível identificar o produto com segurança, use a chamada da campanha sem nomear o produto." : `Produto confirmado: ${data.productName}`}
 ${showPrice ? `Preço confirmado (reproduza exatamente, inclusive a unidade): ${price}` : "Sem preço na arte."}
 Formato: ${formatInstructions(data.dimension)}
 Cores da marca, quando informadas: ${[data.primaryColor, data.secondaryColor].filter(Boolean).join(", ") || "escolha cores adequadas ao produto e à campanha"}
@@ -76,10 +92,10 @@ ${profile?.contactNumber?.trim() ? `Telefone comercial: ${profile.contactNumber.
 ${profile?.instagramProfile?.trim() ? `Instagram: ${profile.instagramProfile.trim()}` : "Omita o Instagram."}
 
 Identifique a categoria pelo nome confirmado e pela foto. Crie uma composição própria para esse produto e para o objetivo da campanha, com fundo, iluminação e tipografia coerentes. Se a marca atuar em outro segmento, preserve suas cores e dados comerciais, mas dê prioridade ao produto para definir o estilo visual.
-- Para alimentos como panetone, use uma direção de varejo alimentar ou padaria com iluminação convidativa. Preserve a embalagem e seus rótulos. Evite estética de editorial de moda e cenários escuros dramáticos nesse contexto.
-- Para outros tipos de produto, adapte o cenário e o contraste às características da foto e ao contexto da oferta.
+- Para alimentos, use uma direção de varejo alimentar ou padaria com iluminação convidativa. Preserve a embalagem e seus rótulos. Evite estética de editorial de moda e cenários escuros dramáticos nesse contexto.
+- Para outros tipos de produto, adapte o cenário e o contraste às características da foto e à ocasião aprovada.
 - Use a foto original como referência fiel. Preserve produto, embalagem, rótulos, marcas e proporções. Não acrescente pessoas, acessórios ou outros produtos.
-- Escreva uma chamada curta que identifique a campanha aceita. Se a campanha é para o fim de semana, indique o período sem inventar datas.
+- Respeite a chamada fornecida. Se ela estiver em branco, escreva uma chamada curta que comunique a ideia aceita. Traduza o tom em iluminação, cenário e tipografia, preservando a ocasião e o momento de consumo.
 - Não invente ingredientes, peso, desconto, preço anterior, estoque ou condições. Não desenhe um logotipo novo nem imprima estas instruções de composição.`;
 }
 
@@ -226,6 +242,7 @@ ORDEM DE PRIORIDADE MÁXIMA DE EDIÇÃO: RE-IMAGINAR ROUPA EM MODELO HUMANA IA R
   let postTypePrompt = "";
   if (data.campaignIdea) {
     postTypePrompt = `\n\nOBJETIVO DA CAMPANHA APROVADA PELO CLIENTE: ${data.campaignIdea}.
+${campaignDirection(data.campaignBrief)}
 - A chamada principal deve comunicar essa campanha de forma curta e natural. Se a ideia for uma promoção para o fim de semana, esse período deve aparecer na chamada da arte.
 - Use somente o produto e o preço confirmados. Não invente descontos, preços anteriores, datas exatas, estoque ou condições. Preserve a marca e o formato solicitados.`;
   } else if (data.postType === "combo") {
@@ -354,6 +371,7 @@ export async function generatePost(
         productName: data.productName,
         description: data.description,
         campaignIdea: data.campaignIdea,
+        campaignBrief: data.campaignBrief,
         price: data.price,
         primaryColor: data.primaryColor,
         secondaryColor: data.secondaryColor,

@@ -28,6 +28,7 @@ export interface PostGenerationData {
   templateId: string;
   campaignTitle?: string;
   campaignIdea?: string;
+  campaignBrief?: CampaignBrief;
   hasHumanModel: boolean;
   humanModelGender?: "man" | "woman" | "kids" | "child" | string;
   modelStyle?: "ugc" | "studio";
@@ -77,3 +78,12 @@ export interface BatchGenerationData {
   humanModelGender?: "man" | "woman" | "kids" | "child" | string;
   dimension: "1:1" | "3:4" | "9:16";
 }
+export type CampaignBrief = {
+  type: string;
+  objective: string;
+  tone: string;
+  headline: string;
+  secondary: string;
+  cta: string;
+  pricePriority: "primary" | "support" | "omit";
+};
